@@ -52,31 +52,35 @@ export function NotificationInbox({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="space-y-4 md:space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="page-title">{pt.notifications.title}</h1>
+    <div className="space-y-3 md:space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 md:gap-4">
+        <h1 className="page-title hidden md:block">{pt.notifications.title}</h1>
         {unread > 0 && (
-          <Button variant="outline" onClick={() => markAll.mutate()} disabled={markAll.isPending}>
+          <Button variant="outline" size="sm" className="ml-auto" onClick={() => markAll.mutate()} disabled={markAll.isPending}>
             {pt.notifications.markAllRead}
           </Button>
         )}
       </div>
       {query.isLoading && <LoadingSpinner />}
       {!query.data?.length && !query.isLoading && <EmptyState title={pt.notifications.empty} />}
-      <div className="space-y-3">
+      <div className="overflow-hidden rounded-2xl bg-[var(--color-card)] md:space-y-3 md:rounded-none md:bg-transparent">
         {query.data?.map((n) => (
           <button
             key={n.id}
             type="button"
-            className="surface-tape w-full bg-[var(--color-card)] p-4 text-left"
+            className="app-list-row w-full border-b border-[var(--color-border)]/50 text-left last:border-0 hover:bg-[var(--color-accent)] md:rounded-xl md:border-0 md:bg-[var(--color-card)] md:p-4"
             onClick={() => openNotification(n as Notification)}
           >
-            <div className="flex items-start justify-between gap-2">
-              <p className="font-medium">{n.title}</p>
-              {!n.read_at && <span className="h-2 w-2 rounded-full bg-[var(--color-primary)]" />}
+            <div className="min-w-0 flex-1">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-sm font-medium md:text-base">{n.title}</p>
+                {!n.read_at && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--color-primary)]" />}
+              </div>
+              <p className="text-sm text-[var(--color-muted-foreground)]">{n.body}</p>
+              <p className="mt-0.5 text-xs tabular-nums text-[var(--color-muted-foreground)]">
+                {formatDateTime(n.created_at)}
+              </p>
             </div>
-            <p className="text-sm text-[var(--color-muted-foreground)]">{n.body}</p>
-            <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">{formatDateTime(n.created_at)}</p>
           </button>
         ))}
       </div>

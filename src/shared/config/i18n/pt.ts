@@ -75,8 +75,10 @@ export const pt = {
   },
   patient: {
     dashboard: 'Meu painel',
-    home: 'Início',
+    home: 'Hoje',
     today: 'Hoje',
+    account: 'Conta',
+    more: 'Mais',
     bookAppointment: 'Agendar consulta',
     nextAppointment: 'Próxima consulta',
     myPhysio: 'Fisioterapeuta responsável',

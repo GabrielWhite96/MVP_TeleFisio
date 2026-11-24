@@ -7,8 +7,6 @@ import {
   Dumbbell,
   Users,
   ClipboardList,
-  Menu,
-  X,
   LogOut,
   HeartPulse,
   Bell,
@@ -18,35 +16,33 @@ import {
   BarChart3,
   Library,
   CreditCard,
+  MoreHorizontal,
 } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from '@/features/auth/hooks/use-auth'
 import { signOut } from '@/features/auth/api/auth-api'
 import { ConsentModal } from '@/features/consent/ui/consent-modal'
 import { SubscriptionBanner } from '@/features/billing/ui/subscription-banner'
 import { getPhysiotherapistByProfileId } from '@/entities/physiotherapist/api/physiotherapist-api'
 import { canManagePractice } from '@/entities/physiotherapist/model/subscription-access'
+import { getNotifications } from '@/entities/notification/api/notification-api'
 import { queryKeys } from '@/shared/api/query-keys'
 import { useRealtimeNotifications } from '@/features/notifications/hooks/use-realtime-notifications'
 import { useTranslation } from '@/shared/config/i18n/use-translation'
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/button'
 import { BrandMark } from '@/shared/ui/brand'
 import { MotionArc } from '@/shared/ui/motion-arc'
 import { pt } from '@/shared/config/i18n/pt'
 import { ROUTES } from '@/shared/config/routes'
 import type { UserRole } from '@/shared/types/database'
-
-interface NavItem {
-  label: string
-  shortLabel?: string
-  href: string
-  icon: React.ComponentType<{ className?: string }>
-}
+import { AccountSheet } from './mobile/account-sheet'
+import { MobileTabBar } from './mobile/mobile-tab-bar'
+import { MobileTopBar } from './mobile/mobile-top-bar'
+import type { NavItem, TabItem } from './mobile/types'
 
 const navByRole: Record<UserRole, NavItem[]> = {
   patient: [
-    { label: pt.patient.home, shortLabel: pt.patient.home, href: ROUTES.patient.dashboard, icon: LayoutDashboard },
+    { label: pt.patient.home, shortLabel: pt.patient.today, href: ROUTES.patient.dashboard, icon: LayoutDashboard },
     { label: pt.patient.appointments, shortLabel: pt.patient.appointments, href: ROUTES.patient.appointments, icon: Calendar },
     { label: pt.patient.exercises, shortLabel: 'Exercícios', href: ROUTES.patient.exercises, icon: Dumbbell },
     { label: pt.patient.howAmI, shortLabel: pt.patient.howAmI, href: ROUTES.patient.checkIn, icon: HeartPulse },
@@ -55,13 +51,14 @@ const navByRole: Record<UserRole, NavItem[]> = {
     { label: pt.patient.profile, href: ROUTES.patient.profile, icon: User },
   ],
   physiotherapist: [
-    { label: pt.physio.dashboard, href: ROUTES.physio.dashboard, icon: LayoutDashboard },
+    { label: pt.physio.dashboard, shortLabel: pt.patient.today, href: ROUTES.physio.dashboard, icon: LayoutDashboard },
     { label: pt.physio.agenda, href: ROUTES.physio.agenda, icon: Calendar },
-    { label: pt.physio.patients, href: ROUTES.physio.patients, icon: Users },
+    { label: pt.physio.patients, shortLabel: 'Pacientes', href: ROUTES.physio.patients, icon: Users },
     { label: pt.tools.nav, shortLabel: pt.tools.nav, href: ROUTES.physio.tools, icon: Library },
     { label: pt.physio.billing, href: ROUTES.physio.billing, icon: Wallet },
     { label: pt.physio.reports, href: ROUTES.physio.reports, icon: BarChart3 },
     { label: pt.patient.notifications, href: ROUTES.physio.notifications, icon: Bell },
+    { label: pt.saas.status, href: ROUTES.physio.subscription, icon: CreditCard },
     { label: pt.patient.profile, href: ROUTES.physio.profile, icon: User },
   ],
   caregiver: [
@@ -76,11 +73,50 @@ const navByRole: Record<UserRole, NavItem[]> = {
 }
 
 const physioHubNav: NavItem[] = [
-  { label: pt.physio.dashboard, href: ROUTES.physio.dashboard, icon: LayoutDashboard },
-  { label: pt.saas.status, href: ROUTES.physio.subscription, icon: CreditCard },
-  { label: pt.patient.notifications, href: ROUTES.physio.notifications, icon: Bell },
-  { label: pt.patient.profile, href: ROUTES.physio.profile, icon: User },
+  { label: pt.physio.dashboard, shortLabel: 'Painel', href: ROUTES.physio.dashboard, icon: LayoutDashboard },
+  { label: pt.saas.status, shortLabel: 'Assinatura', href: ROUTES.physio.subscription, icon: CreditCard },
+  { label: pt.patient.notifications, shortLabel: 'Alertas', href: ROUTES.physio.notifications, icon: Bell },
+  { label: pt.patient.profile, shortLabel: 'Perfil', href: ROUTES.physio.profile, icon: User },
 ]
+
+const patientTabHrefs = [
+  ROUTES.patient.dashboard,
+  ROUTES.patient.appointments,
+  ROUTES.patient.exercises,
+  ROUTES.patient.checkIn,
+] as const
+
+const patientSheetHrefs = [
+  ROUTES.patient.caregivers,
+  ROUTES.patient.profile,
+] as const
+
+const physioTabHrefs = [
+  ROUTES.physio.dashboard,
+  ROUTES.physio.agenda,
+  ROUTES.physio.patients,
+] as const
+
+const physioSheetHrefs = [
+  ROUTES.physio.tools,
+  ROUTES.physio.billing,
+  ROUTES.physio.reports,
+  ROUTES.physio.notifications,
+  ROUTES.physio.subscription,
+  ROUTES.physio.profile,
+] as const
+
+function pageTitleForPath(pathname: string, role: UserRole): string | undefined {
+  const all = role === 'physiotherapist'
+    ? [...navByRole.physiotherapist, ...physioHubNav]
+    : navByRole[role]
+  const match = all.find((item) => pathname.startsWith(item.href))
+  if (!match) return undefined
+  if (match.href === ROUTES.patient.dashboard || match.href === ROUTES.physio.dashboard) {
+    return pt.patient.today
+  }
+  return match.shortLabel ?? match.label
+}
 
 export function AppLayout({ children }: { children?: ReactNode }) {
   const { profile, user } = useAuth()
@@ -91,20 +127,30 @@ export function AppLayout({ children }: { children?: ReactNode }) {
     queryFn: () => getPhysiotherapistByProfileId(user!.id),
     enabled: profile?.role === 'physiotherapist' && !!user?.id,
   })
+  const notificationsQuery = useQuery({
+    queryKey: queryKeys.notifications(user?.id ?? ''),
+    queryFn: () => getNotifications(user!.id),
+    enabled: !!user?.id && !!profile,
+  })
   const clinicOpen = profile?.role !== 'physiotherapist'
     || physioQuery.isLoading
     || !physioQuery.data
     || canManagePractice(physioQuery.data)
   const mainRef = useRef<HTMLElement>(null)
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
   const { locale, setLocale } = useTranslation()
   useRealtimeNotifications()
   const content = children ?? <Outlet />
 
   useEffect(() => {
-    setMobileOpen(false)
+    setAccountOpen(false)
     mainRef.current?.scrollTo({ top: 0 })
   }, [location.pathname])
+
+  const unreadCount = useMemo(
+    () => notificationsQuery.data?.filter((n) => !n.read_at).length ?? 0,
+    [notificationsQuery.data]
+  )
 
   if (!profile) return <>{content}</>
 
@@ -112,30 +158,49 @@ export function AppLayout({ children }: { children?: ReactNode }) {
     ? physioHubNav
     : navByRole[profile.role]
   const isPatient = profile.role === 'patient'
-  const patientMobileHrefs: string[] = [
-    ROUTES.patient.dashboard,
-    ROUTES.patient.appointments,
-    ROUTES.patient.exercises,
-    ROUTES.patient.checkIn,
-  ]
-  const physioMobileHrefs: string[] = clinicOpen
-    ? [
-      ROUTES.physio.dashboard,
-      ROUTES.physio.agenda,
-      ROUTES.physio.patients,
-      ROUTES.physio.tools,
-    ]
-    : [
-      ROUTES.physio.dashboard,
-      ROUTES.physio.subscription,
-      ROUTES.physio.notifications,
-      ROUTES.physio.profile,
-    ]
-  const mobileNavItems = isPatient
-    ? navItems.filter((item) => patientMobileHrefs.includes(item.href))
-    : profile.role === 'physiotherapist'
-      ? navItems.filter((item) => physioMobileHrefs.includes(item.href))
-      : navItems.slice(0, 4)
+  const isPhysio = profile.role === 'physiotherapist'
+  const notificationsHref = isPatient
+    ? ROUTES.patient.notifications
+    : isPhysio
+      ? ROUTES.physio.notifications
+      : navItems.find((item) => item.href.includes('notific'))?.href ?? navItems[0]?.href ?? '/'
+
+  const mobileTabs: TabItem[] = (() => {
+    if (isPatient) {
+      return navItems
+        .filter((item) => (patientTabHrefs as readonly string[]).includes(item.href))
+        .map((item) => ({ ...item, kind: 'link' as const }))
+    }
+    if (isPhysio && clinicOpen) {
+      const links = navItems
+        .filter((item) => (physioTabHrefs as readonly string[]).includes(item.href))
+        .map((item) => ({ ...item, kind: 'link' as const }))
+      return [
+        ...links,
+        {
+          kind: 'action' as const,
+          id: 'more',
+          label: pt.patient.more,
+          shortLabel: pt.patient.more,
+          icon: MoreHorizontal,
+        },
+      ]
+    }
+    if (isPhysio && !clinicOpen) {
+      return physioHubNav.map((item) => ({ ...item, kind: 'link' as const }))
+    }
+    return navItems.slice(0, 4).map((item) => ({ ...item, kind: 'link' as const }))
+  })()
+
+  const sheetItems: NavItem[] = (() => {
+    if (isPatient) {
+      return navItems.filter((item) => (patientSheetHrefs as readonly string[]).includes(item.href))
+    }
+    if (isPhysio && clinicOpen) {
+      return navItems.filter((item) => (physioSheetHrefs as readonly string[]).includes(item.href))
+    }
+    return navItems.filter((item) => item.href === ROUTES.physio.profile || item.href.includes('perfil'))
+  })()
 
   const handleLogout = async () => {
     await signOut()
@@ -149,23 +214,21 @@ export function AppLayout({ children }: { children?: ReactNode }) {
     return location.pathname.startsWith(href)
   }
 
-  const NavLinks = ({ surface }: { surface: 'dock' | 'sheet' }) => (
+  const topTitle = pageTitleForPath(location.pathname, profile.role)
+
+  const NavLinks = ({ surface }: { surface: 'dock' }) => (
     <>
       {navItems.map((item) => {
         const Icon = item.icon
         const active = isActive(item.href)
-        const dock = surface === 'dock'
         return (
           <Link
             key={item.href}
             to={item.href}
-            onClick={() => surface === 'sheet' && setMobileOpen(false)}
             className={cn(
               'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-bold transition-colors',
-              dock && active && 'relative bg-white/10 text-[var(--color-ink-foreground)] before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-[var(--color-primary)]',
-              dock && !active && 'text-[var(--color-ink-foreground)]/65 hover:bg-white/8 hover:text-[var(--color-ink-foreground)]',
-              !dock && active && 'bg-[var(--color-secondary)] text-[var(--color-secondary-foreground)]',
-              !dock && !active && 'text-[var(--color-muted-foreground)] hover:bg-[var(--color-accent)] hover:text-[var(--color-foreground)]'
+              surface === 'dock' && active && 'relative bg-white/10 text-[var(--color-ink-foreground)] before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-[var(--color-primary)]',
+              surface === 'dock' && !active && 'text-[var(--color-ink-foreground)]/65 hover:bg-white/8 hover:text-[var(--color-ink-foreground)]'
             )}
           >
             <Icon className="h-4 w-4 shrink-0" />
@@ -177,7 +240,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
   )
 
   return (
-    <div className="flex h-dvh overflow-hidden print:h-auto print:overflow-visible">
+    <div className="app-shell flex h-dvh overflow-hidden print:h-auto print:overflow-visible">
       <ConsentModal />
       <aside className="studio-field relative hidden h-full w-64 shrink-0 flex-col overflow-hidden text-[var(--color-ink-foreground)] md:flex">
         <MotionArc
@@ -226,59 +289,43 @@ export function AppLayout({ children }: { children?: ReactNode }) {
       </aside>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden print:overflow-visible">
-        <header className="studio-field flex min-h-12 shrink-0 items-center justify-between px-3 pt-[env(safe-area-inset-top)] pb-1 text-[var(--color-ink-foreground)] md:hidden">
-          <BrandMark size="sm" layout="horizontal" tone="onDark" className="max-w-[9.5rem]" />
-          <Button
-            variant="ghost"
-            size="icon"
-            data-compact
-            className="size-9 min-h-9 min-w-9 text-[var(--color-ink-foreground)] hover:bg-white/10 hover:text-[var(--color-ink-foreground)]"
-            onClick={() => setMobileOpen(!mobileOpen)}
-          >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </Button>
-        </header>
-
-        {mobileOpen && (
-          <div className="shrink-0 border-b bg-[var(--color-card)] p-3 md:hidden">
-            <nav className="flex flex-col gap-0.5">
-              <NavLinks surface="sheet" />
-            </nav>
-            <Button variant="ghost" size="sm" className="mt-3 w-full justify-start" onClick={handleLogout}>
-              <LogOut className="mr-2 h-4 w-4" />
-              {pt.auth.logout}
-            </Button>
-          </div>
-        )}
+        <MobileTopBar
+          title={topTitle}
+          notificationsHref={notificationsHref}
+          unreadCount={unreadCount}
+          onOpenAccount={() => setAccountOpen(true)}
+          userName={profile.full_name}
+        />
 
         <main
           ref={mainRef}
-          className="min-h-0 flex-1 overflow-y-auto px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-8 lg:p-10 print:overflow-visible"
+          key={location.pathname}
+          className="app-main min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-8 lg:p-10 print:overflow-visible"
         >
           <SubscriptionBanner />
           {content}
         </main>
 
-        <nav className="flex shrink-0 bg-[var(--color-ink)] pb-[env(safe-area-inset-bottom)] text-[var(--color-ink-foreground)] md:hidden">
-          {mobileNavItems.map((item) => {
-            const Icon = item.icon
-            const active = isActive(item.href)
-            return (
-              <Link
-                key={item.href}
-                to={item.href}
-                className={cn(
-                  'flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[10px] font-bold leading-tight',
-                  active ? 'text-[var(--color-primary)]' : 'text-[var(--color-ink-foreground)]/55'
-                )}
-              >
-                <Icon className="h-4 w-4" />
-                <span className="truncate px-0.5">{item.shortLabel ?? item.label.split(' ')[0]}</span>
-              </Link>
-            )
-          })}
-        </nav>
+        <MobileTabBar
+          items={mobileTabs}
+          isActive={isActive}
+          onAction={(id) => {
+            if (id === 'more') setAccountOpen(true)
+          }}
+        />
       </div>
+
+      <AccountSheet
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        title={profile.full_name}
+        subtitle={isPhysio ? pt.physio.accountLabel : pt.patient.account}
+        items={sheetItems}
+        isActive={isActive}
+        locale={locale}
+        onLocaleChange={setLocale}
+        onLogout={handleLogout}
+      />
     </div>
   )
 }

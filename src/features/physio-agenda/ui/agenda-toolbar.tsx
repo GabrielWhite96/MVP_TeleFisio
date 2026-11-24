@@ -26,16 +26,18 @@ export function AgendaToolbar({
   physiotherapistId: string
 }) {
   return (
-    <div className="flex flex-col gap-3 md:gap-4">
+    <div className="flex flex-col gap-2.5 md:gap-4">
       <div className="flex flex-wrap items-start justify-between gap-2 md:gap-3">
-        <div>
+        <div className="hidden md:block">
           <h1 className="page-title">{pt.physio.agenda}</h1>
           <p className="page-kicker">{pt.agenda.subtitle}</p>
         </div>
-        <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-end">
-          {physiotherapistId ? (
-            <GoogleCalendarConnectButton physiotherapistId={physiotherapistId} />
-          ) : null}
+        <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-end md:ml-auto">
+          <div className="hidden sm:block">
+            {physiotherapistId ? (
+              <GoogleCalendarConnectButton physiotherapistId={physiotherapistId} />
+            ) : null}
+          </div>
           <Button asChild size="sm" className="md:h-10 md:px-5 md:text-sm">
             <Link to={ROUTES.physio.appointmentNew}>
               <Plus className="mr-1.5 h-4 w-4" />

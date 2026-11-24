@@ -118,57 +118,59 @@ export function PatientDashboardPage() {
   const physioName = (physioQuery.data as { profiles?: { full_name?: string } | null } | undefined)?.profiles?.full_name
 
   return (
-    
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 md:gap-6">
-        <div className="grid gap-3 lg:grid-cols-12 lg:items-end lg:gap-6">
-          <div className="flex flex-col gap-3 md:gap-6 lg:col-span-8">
-            <PatientGreeting firstName={firstName} />
-            {patientQuery.data && (
-              <PatientTodayHero
-                loading={exercisesQuery.isLoading || checkInQuery.isLoading || appointmentsQuery.isLoading}
-                todayCheckIn={todayCheckIn}
-                dueExercises={dueExercises}
-                nextAppointment={upcoming[0]}
-              />
-            )}
-          </div>
+    <div className="app-hoje-stagger mx-auto flex w-full max-w-6xl flex-col gap-3 md:gap-6">
+      <div className="grid gap-3 lg:grid-cols-12 lg:items-end lg:gap-6">
+        <div className="flex flex-col gap-3 md:gap-6 lg:col-span-8">
+          <PatientGreeting firstName={firstName} />
           {patientQuery.data && (
-            <div className="flex flex-col gap-4 lg:col-span-4">
-              <PatientNextVisit appointment={upcoming[0]} loading={appointmentsQuery.isLoading} />
+            <PatientTodayHero
+              loading={exercisesQuery.isLoading || checkInQuery.isLoading || appointmentsQuery.isLoading}
+              todayCheckIn={todayCheckIn}
+              dueExercises={dueExercises}
+              nextAppointment={upcoming[0]}
+            />
+          )}
+        </div>
+        {patientQuery.data && (
+          <div className="flex flex-col gap-3 md:gap-4 lg:col-span-4">
+            <PatientNextVisit appointment={upcoming[0]} loading={appointmentsQuery.isLoading} />
+            <div className="hidden md:block">
               <PatientCareSummary
                 clinicalStatus={patientQuery.data.clinical_status}
                 physioName={physioName}
                 loading={physioQuery.isLoading}
               />
             </div>
-          )}
-        </div>
-
-        {patientQuery.data && (
-          <PatientProgressCard
-            progress={progress}
-            adherence={adherenceQuery.data ?? 0}
-            checkIn={todayCheckIn}
-            loading={exercisesQuery.isLoading || adherenceQuery.isLoading}
-          />
-        )}
-
-        {patientQuery.data && (
-          <div className="grid gap-3 md:gap-6 lg:grid-cols-2">
-            <RecoveryProgressWidget patientId={patientQuery.data.id} />
-            <TreatmentPlanCard patientId={patientQuery.data.id} />
           </div>
         )}
+      </div>
 
-        <div className="grid gap-3 md:gap-6 lg:grid-cols-2">
-          <PatientPanel title={pt.patient.history}>
-            <AppointmentList
-              appointments={history}
-              loading={appointmentsQuery.isLoading}
-              role="patient"
-              emptyMessage="Nenhuma consulta no histórico"
-            />
-          </PatientPanel>
+      {patientQuery.data && (
+        <PatientProgressCard
+          progress={progress}
+          adherence={adherenceQuery.data ?? 0}
+          checkIn={todayCheckIn}
+          loading={exercisesQuery.isLoading || adherenceQuery.isLoading}
+        />
+      )}
+
+      {patientQuery.data && (
+        <div className="hidden gap-3 md:grid md:gap-6 lg:grid-cols-2">
+          <RecoveryProgressWidget patientId={patientQuery.data.id} />
+          <TreatmentPlanCard patientId={patientQuery.data.id} />
+        </div>
+      )}
+
+      <div className="grid gap-3 md:gap-6 lg:grid-cols-2">
+        <PatientPanel title={pt.patient.history}>
+          <AppointmentList
+            appointments={history}
+            loading={appointmentsQuery.isLoading}
+            role="patient"
+            emptyMessage="Nenhuma consulta no histórico"
+          />
+        </PatientPanel>
+        <div className="hidden md:block">
           <PatientPanel
             title={pt.patient.notifications}
             action={
@@ -208,7 +210,7 @@ export function PatientDashboardPage() {
           </PatientPanel>
         </div>
       </div>
-    
+    </div>
   )
 }
 
@@ -255,9 +257,8 @@ export function PatientProfilePage() {
   })
 
   return (
-    
-      <div className="mx-auto max-w-lg space-y-6">
-        <h1 className="page-title">{pt.patient.profile}</h1>
+    <div className="mx-auto max-w-lg space-y-3 md:space-y-6">
+        <h1 className="page-title hidden md:block">{pt.patient.profile}</h1>
         <Card>
           <CardContent className="pt-6">
             <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
@@ -330,11 +331,10 @@ export function PatientAppointmentsPage() {
   const past = appointments.filter((appointment) => !upcoming.some((item) => item.id === appointment.id))
 
   return (
-    
-      <div className="space-y-4 md:space-y-8">
-        <h1 className="page-title">Minhas consultas</h1>
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold">{pt.patient.upcoming}</h2>
+    <div className="space-y-3 md:space-y-8">
+        <h1 className="page-title hidden md:block">Minhas consultas</h1>
+        <section className="space-y-2 md:space-y-3">
+          <h2 className="text-sm font-bold text-[var(--color-muted-foreground)] md:text-lg md:font-semibold md:text-[var(--color-foreground)]">{pt.patient.upcoming}</h2>
           <AppointmentList
             appointments={upcoming}
             loading={appointmentsQuery.isLoading}
@@ -342,8 +342,8 @@ export function PatientAppointmentsPage() {
             emptyMessage={pt.common.noAppointment}
           />
         </section>
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold">{pt.patient.past}</h2>
+        <section className="space-y-2 md:space-y-3">
+          <h2 className="text-sm font-bold text-[var(--color-muted-foreground)] md:text-lg md:font-semibold md:text-[var(--color-foreground)]">{pt.patient.past}</h2>
           <AppointmentList
             appointments={past}
             loading={appointmentsQuery.isLoading}
@@ -383,12 +383,10 @@ export function PatientExercisesPage() {
   })
 
   return (
-    
-      <div className="space-y-6">
-        <h1 className="page-title">{pt.patient.exercises}</h1>
-        {patientQuery.data && <PatientExerciseList patientId={patientQuery.data.id} canComplete />}
-      </div>
-    
+    <div className="space-y-3 md:space-y-6">
+      <h1 className="page-title hidden md:block">{pt.patient.exercises}</h1>
+      {patientQuery.data && <PatientExerciseList patientId={patientQuery.data.id} canComplete />}
+    </div>
   )
 }
 
@@ -409,9 +407,8 @@ export function PatientCheckInPage() {
     : null
 
   return (
-    
-      <div className="mx-auto max-w-lg space-y-6">
-        <h1 className="page-title">{pt.checkIn.title}</h1>
+    <div className="mx-auto max-w-lg space-y-3 md:space-y-6">
+        <h1 className="page-title hidden md:block">{pt.checkIn.title}</h1>
         {(patientQuery.isLoading || checkInQuery.isLoading) && <LoadingSpinner />}
         {patientQuery.data && todayCheckIn && <CheckInTodaySummary checkIn={todayCheckIn} />}
         {patientQuery.data && !checkInQuery.isLoading && !todayCheckIn && (
@@ -458,9 +455,8 @@ export function PatientCaregiversPage() {
   })
 
   return (
-    
-      <div className="mx-auto max-w-lg space-y-6">
-        <h1 className="page-title">{pt.patient.caregivers}</h1>
+    <div className="mx-auto max-w-lg space-y-3 md:space-y-6">
+        <h1 className="page-title hidden md:block">{pt.patient.caregivers}</h1>
         {patientQuery.data && <CaregiverInviteForm patientId={patientQuery.data.id} />}
         {patientQuery.data && <CaregiverAuthorizeForm patientId={patientQuery.data.id} />}
         <Card>

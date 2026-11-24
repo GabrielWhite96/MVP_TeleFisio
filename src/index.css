@@ -1226,3 +1226,184 @@ html.is-native main {
   white-space: nowrap;
   border: 0;
 }
+
+/* Authenticated mobile shell — density + chrome motion */
+.app-shell {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell .app-list-row {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.app-shell .app-chrome-btn,
+.app-shell .app-tab-item,
+.app-shell .app-sheet-link {
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.app-shell .app-chrome-btn:active,
+.app-shell .app-tab-item:active,
+.app-shell .app-sheet-link:active {
+  transform: scale(0.96);
+}
+
+.app-main {
+  animation: app-main-fade 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes app-main-fade {
+  from {
+    opacity: 0.86;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.app-sheet-backdrop {
+  opacity: 0;
+  transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.app-sheet-backdrop.is-visible {
+  opacity: 1;
+}
+
+.app-sheet-panel {
+  transform: translateY(108%);
+  transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: transform;
+}
+
+.app-sheet-panel.is-visible {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-main,
+  .app-sheet-backdrop,
+  .app-sheet-panel {
+    animation: none;
+    transition: none;
+  }
+
+  .app-sheet-panel {
+    transform: none;
+  }
+
+  .app-shell .app-chrome-btn:active,
+  .app-shell .app-tab-item:active,
+  .app-shell .app-sheet-link:active {
+    transform: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .app-shell .app-main {
+    padding-bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 4.25rem));
+  }
+
+  .app-shell h1.font-display,
+  .app-shell .app-page-title {
+    font-size: 1.3125rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  /* Top bar owns section titles; keep detail titles with .app-keep-title */
+  .app-shell .page-title:not(.app-keep-title) {
+    display: none;
+  }
+
+  .app-shell .page-kicker {
+    display: none;
+  }
+
+  .app-shell .page-title.app-keep-title {
+    display: block;
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
+  .app-shell .app-hoje-stagger > * {
+    animation: app-hoje-rise 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .app-shell .app-hoje-stagger > *:nth-child(1) { animation-delay: 0ms; }
+  .app-shell .app-hoje-stagger > *:nth-child(2) { animation-delay: 40ms; }
+  .app-shell .app-hoje-stagger > *:nth-child(3) { animation-delay: 80ms; }
+  .app-shell .app-hoje-stagger > *:nth-child(4) { animation-delay: 120ms; }
+  .app-shell .app-hoje-stagger > *:nth-child(5) { animation-delay: 160ms; }
+
+  @keyframes app-hoje-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.4rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-shell .app-hoje-stagger > * {
+      animation: none;
+    }
+  }
+
+  .app-shell .app-stat-rail {
+    display: flex;
+    gap: 0.625rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    padding-bottom: 0.25rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .app-shell .app-stat-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app-shell .app-stat-rail > * {
+    flex: 0 0 auto;
+    min-width: 7.5rem;
+    scroll-snap-align: start;
+  }
+
+  .app-shell .app-fab {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(5.25rem, calc(env(safe-area-inset-bottom) + 4.5rem));
+    z-index: 40;
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.75rem 1.1rem;
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+    font-size: 0.875rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-lift);
+    transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .app-shell .app-fab:active {
+    transform: scale(0.97);
+  }
+
+}

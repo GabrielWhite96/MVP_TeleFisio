@@ -128,8 +128,8 @@ export function PhysioDashboardPage() {
   }
 
   return (
-    
-      <div className="space-y-4 md:space-y-6">
+    <div className="app-hoje-stagger relative space-y-3 md:space-y-6">
+      <div className="hidden md:block">
         <PageHeader.Root>
           <PageHeader.Copy>
             <PageHeader.Title>{pt.physio.dashboard}</PageHeader.Title>
@@ -167,91 +167,123 @@ export function PhysioDashboardPage() {
             </Button>
           </PageHeader.Actions>
         </PageHeader.Root>
+      </div>
 
-        {onboardingQuery.data &&
-          !(onboardingQuery.data.hasAvailability && onboardingQuery.data.hasPatient && onboardingQuery.data.hasAssessment) && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{pt.physio.onboardingTitle}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {!onboardingQuery.data.hasAvailability && (
-                <Link to={ROUTES.physio.profile} className="block rounded-2xl bg-[var(--color-muted)] p-3 hover:bg-[var(--color-accent)]">
-                  {pt.physio.onboardingAvailability}
-                </Link>
-              )}
-              {!onboardingQuery.data.hasPatient && (
-                <Link to={ROUTES.physio.patientNew} className="block rounded-2xl bg-[var(--color-muted)] p-3 hover:bg-[var(--color-accent)]">
-                  {pt.physio.onboardingPatient}
-                </Link>
-              )}
-              {!onboardingQuery.data.hasAssessment && (
-                <Link to={ROUTES.physio.patients} className="block rounded-2xl bg-[var(--color-muted)] p-3 hover:bg-[var(--color-accent)]">
-                  {pt.physio.onboardingAssessment}
-                </Link>
-              )}
-            </CardContent>
-          </Card>
-        )}
+      <header className="md:hidden">
+        <p className="text-xs font-bold tracking-wide text-[var(--color-muted-foreground)] uppercase">
+          {pt.patient.today}
+        </p>
+        <h1 className="app-page-title font-display text-[1.3125rem] font-semibold tracking-tight">
+          {pt.physio.whatToDoToday}
+        </h1>
+      </header>
 
-        <div>
-          <h2 className="mb-3 text-lg font-semibold">{pt.physio.whatToDoToday}</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <StatCard title={pt.physio.todayAppointments} value={today.length} loading={appointmentsQuery.isLoading} />
-            <StatCard title={pt.physio.awaitingAssessment} value={statsQuery.data?.awaiting ?? 0} loading={statsQuery.isLoading} />
-            <StatCard title={pt.physio.atRisk} value={statsQuery.data?.atRisk ?? 0} loading={statsQuery.isLoading} />
-            <StatCard title={pt.physio.activePatients} value={statsQuery.data?.active ?? 0} loading={statsQuery.isLoading} />
-            <StatCard title={pt.physio.pausedPatients} value={statsQuery.data?.paused ?? 0} loading={statsQuery.isLoading} />
-            <StatCard title={pt.physio.reassessmentPatients} value={statsQuery.data?.reassessment ?? 0} loading={statsQuery.isLoading} />
+      {onboardingQuery.data &&
+        !(onboardingQuery.data.hasAvailability && onboardingQuery.data.hasPatient && onboardingQuery.data.hasAssessment) && (
+        <Card>
+          <CardHeader className="p-4 pb-2">
+            <CardTitle className="text-base">{pt.physio.onboardingTitle}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1.5 p-4 pt-0">
+            {!onboardingQuery.data.hasAvailability && (
+              <Link to={ROUTES.physio.profile} className="app-list-row bg-[var(--color-muted)] hover:bg-[var(--color-accent)]">
+                {pt.physio.onboardingAvailability}
+                <ChevronRight className="size-4 shrink-0 text-[var(--color-muted-foreground)]" />
+              </Link>
+            )}
+            {!onboardingQuery.data.hasPatient && (
+              <Link to={ROUTES.physio.patientNew} className="app-list-row bg-[var(--color-muted)] hover:bg-[var(--color-accent)]">
+                {pt.physio.onboardingPatient}
+                <ChevronRight className="size-4 shrink-0 text-[var(--color-muted-foreground)]" />
+              </Link>
+            )}
+            {!onboardingQuery.data.hasAssessment && (
+              <Link to={ROUTES.physio.patients} className="app-list-row bg-[var(--color-muted)] hover:bg-[var(--color-accent)]">
+                {pt.physio.onboardingAssessment}
+                <ChevronRight className="size-4 shrink-0 text-[var(--color-muted-foreground)]" />
+              </Link>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="app-stat-rail md:hidden">
+        <StatCard title={pt.physio.todayAppointments} value={today.length} loading={appointmentsQuery.isLoading} />
+        <StatCard title={pt.physio.awaitingAssessment} value={statsQuery.data?.awaiting ?? 0} loading={statsQuery.isLoading} />
+        <StatCard title={pt.physio.atRisk} value={statsQuery.data?.atRisk ?? 0} loading={statsQuery.isLoading} />
+        <StatCard title={pt.physio.activePatients} value={statsQuery.data?.active ?? 0} loading={statsQuery.isLoading} />
+      </div>
+      <div className="hidden gap-4 sm:grid-cols-2 md:grid lg:grid-cols-3">
+        <StatCard title={pt.physio.todayAppointments} value={today.length} loading={appointmentsQuery.isLoading} />
+        <StatCard title={pt.physio.awaitingAssessment} value={statsQuery.data?.awaiting ?? 0} loading={statsQuery.isLoading} />
+        <StatCard title={pt.physio.atRisk} value={statsQuery.data?.atRisk ?? 0} loading={statsQuery.isLoading} />
+        <StatCard title={pt.physio.activePatients} value={statsQuery.data?.active ?? 0} loading={statsQuery.isLoading} />
+        <StatCard title={pt.physio.pausedPatients} value={statsQuery.data?.paused ?? 0} loading={statsQuery.isLoading} />
+        <StatCard title={pt.physio.reassessmentPatients} value={statsQuery.data?.reassessment ?? 0} loading={statsQuery.isLoading} />
+      </div>
+
+      <Card>
+        <CardHeader className="p-4 pb-2">
+          <CardTitle className="text-base">{pt.physio.todayAppointments}</CardTitle>
+        </CardHeader>
+        <CardContent className="p-4 pt-0">
+          <AppointmentList appointments={today} loading={appointmentsQuery.isLoading} role="physiotherapist" emptyMessage="Sem consultas hoje" />
+        </CardContent>
+      </Card>
+
+      {(unreadReminders.length > 0 || awaitingPatients.length > 0 || !!atRiskQuery.data?.length) && (
+        <section className="space-y-2">
+          <h2 className="text-sm font-bold text-[var(--color-muted-foreground)]">{pt.physio.atRisk}</h2>
+          <div className="overflow-hidden rounded-2xl bg-[var(--color-card)]">
+            {unreadReminders.slice(0, 3).map((n) => (
+              <Link
+                key={n.id}
+                to={ROUTES.physio.notifications}
+                className="app-list-row border-b border-[var(--color-border)]/50 last:border-0 hover:bg-[var(--color-accent)]"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{n.title}</p>
+                  <p className="truncate text-sm text-[var(--color-muted-foreground)]">{n.body}</p>
+                </div>
+                <ChevronRight className="size-4 shrink-0 text-[var(--color-muted-foreground)]" />
+              </Link>
+            ))}
+            {awaitingPatients.slice(0, 3).map((p) => (
+              <Link
+                key={p.id}
+                to={ROUTES.physio.patient(p.id)}
+                className="app-list-row border-b border-[var(--color-border)]/50 last:border-0 hover:bg-[var(--color-accent)]"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{p.full_name}</p>
+                  <p className="text-sm text-[var(--color-muted-foreground)]">{pt.physio.startAssessment}</p>
+                </div>
+                <ChevronRight className="size-4 shrink-0 text-[var(--color-muted-foreground)]" />
+              </Link>
+            ))}
+            {atRiskQuery.data?.slice(0, 3).map((p) => (
+              <Link
+                key={p.patientId}
+                to={ROUTES.physio.patient(p.patientId)}
+                className="app-list-row border-b border-[var(--color-border)]/50 last:border-0 hover:bg-[var(--color-accent)]"
+              >
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 truncate font-medium">
+                    <AlertTriangle className="size-3.5 shrink-0 text-amber-600" />
+                    {p.patientName}
+                  </p>
+                  <p className="truncate text-sm text-[var(--color-muted-foreground)]">
+                    {p.reasons.map((r) => reasonLabels[r] ?? r).join(' · ')}
+                  </p>
+                </div>
+                <ChevronRight className="size-4 shrink-0 text-[var(--color-muted-foreground)]" />
+              </Link>
+            ))}
           </div>
-        </div>
+        </section>
+      )}
 
-        {unreadReminders.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{pt.notifications.unreadReminders}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {unreadReminders.slice(0, 5).map((n) => (
-                <Link
-                  key={n.id}
-                  to={ROUTES.physio.notifications}
-                  className="flex items-center justify-between rounded-2xl bg-[var(--color-muted)] p-3 hover:bg-[var(--color-accent)]"
-                >
-                  <div>
-                    <p className="font-medium">{n.title}</p>
-                    <p className="text-sm text-[var(--color-muted-foreground)]">{n.body}</p>
-                  </div>
-                  <ChevronRight className="h-5 w-5" />
-                </Link>
-              ))}
-            </CardContent>
-          </Card>
-        )}
-
-        {awaitingPatients.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{pt.physio.awaitingAssessment}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {awaitingPatients.slice(0, 5).map((p) => (
-                <Link
-                  key={p.id}
-                  to={ROUTES.physio.patient(p.id)}
-                  className="flex items-center justify-between rounded-2xl bg-[var(--color-muted)] p-3 hover:bg-[var(--color-accent)]"
-                >
-                  <div>
-                    <p className="font-medium">{p.full_name}</p>
-                    <p className="text-sm text-[var(--color-muted-foreground)]">{pt.physio.startAssessment}</p>
-                  </div>
-                  <ChevronRight className="h-5 w-5" />
-                </Link>
-              ))}
-            </CardContent>
-          </Card>
-        )}
-
+      <div className="hidden space-y-4 md:block">
         {pausedPatients.length > 0 && (
           <Card>
             <CardHeader>
@@ -298,41 +330,7 @@ export function PhysioDashboardPage() {
           </Card>
         )}
 
-        {!!atRiskQuery.data?.length && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
-                {pt.physio.atRisk}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {atRiskQuery.data.map((p) => (
-                <Link
-                  key={p.patientId}
-                  to={ROUTES.physio.patient(p.patientId)}
-                  className="flex items-center justify-between rounded-2xl bg-[var(--color-muted)] p-3 hover:bg-[var(--color-accent)]"
-                >
-                  <div>
-                    <p className="font-medium">{p.patientName}</p>
-                    <p className="text-sm text-[var(--color-muted-foreground)]">
-                      {p.reasons.map((r) => reasonLabels[r] ?? r).join(' · ')}
-                    </p>
-                  </div>
-                  <ChevronRight className="h-5 w-5" />
-                </Link>
-              ))}
-            </CardContent>
-          </Card>
-        )}
-
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader><CardTitle className="text-base">{pt.physio.todayAppointments}</CardTitle></CardHeader>
-            <CardContent>
-              <AppointmentList appointments={today} loading={appointmentsQuery.isLoading} role="physiotherapist" emptyMessage="Sem consultas hoje" />
-            </CardContent>
-          </Card>
           <Card>
             <CardHeader><CardTitle className="text-base">{pt.physio.upcoming}</CardTitle></CardHeader>
             <CardContent>
@@ -341,7 +339,14 @@ export function PhysioDashboardPage() {
           </Card>
         </div>
       </div>
-    
+
+      {practiceOpen ? (
+        <Link to={ROUTES.physio.appointmentNew} className="app-fab md:hidden">
+          <CalendarPlus className="size-4" aria-hidden="true" />
+          {pt.physio.newAppointment}
+        </Link>
+      ) : null}
+    </div>
   )
 }
 
@@ -382,15 +387,13 @@ export function PhysioBillingPage() {
   }
 
   return (
-    
-      <div className="space-y-6">
-        <div>
-          <h1 className="page-title">{pt.physio.billing}</h1>
-          <p className="page-kicker">{pt.physio.billingTagline}</p>
-        </div>
-        <PhysioBillingOverview physiotherapistId={physioQuery.data.id} />
+    <div className="space-y-3 md:space-y-6">
+      <div className="hidden md:block">
+        <h1 className="page-title">{pt.physio.billing}</h1>
+        <p className="page-kicker">{pt.physio.billingTagline}</p>
       </div>
-    
+      <PhysioBillingOverview physiotherapistId={physioQuery.data.id} />
+    </div>
   )
 }
 
@@ -428,83 +431,81 @@ export function PhysioPatientsPage() {
   const practiceOpen = !physioQuery.data || canManagePractice(physioQuery.data)
 
   return (
-    
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="page-title">{pt.physio.patients}</h1>
-          <Button asChild={practiceOpen} disabled={!practiceOpen}>
-            {practiceOpen ? (
-              <Link to={ROUTES.physio.patientNew}>
-                <UserPlus className="mr-2 h-4 w-4" />
-                {pt.physio.newPatient}
-              </Link>
-            ) : (
-              <span>
-                <UserPlus className="mr-2 h-4 w-4" />
-                {pt.physio.newPatient}
-              </span>
-            )}
-          </Button>
-        </div>
-
-        <div className="grid gap-3 md:grid-cols-3">
-          <Input
-            placeholder="Buscar por nome, e-mail ou telefone"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <Select value={clinicalFilter} onValueChange={setClinicalFilter}>
-            <SelectTrigger><SelectValue placeholder="Status clínico" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos os status clínicos</SelectItem>
-              {(Object.keys(CLINICAL_STATUS_LABELS) as PatientClinicalStatus[]).map((s) => (
-                <SelectItem key={s} value={s}>{CLINICAL_STATUS_LABELS[s]}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={accountFilter} onValueChange={setAccountFilter}>
-            <SelectTrigger><SelectValue placeholder="Status da conta" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todas as contas</SelectItem>
-              {(Object.keys(ACCOUNT_STATUS_LABELS) as PatientAccountStatus[]).map((s) => (
-                <SelectItem key={s} value={s}>{ACCOUNT_STATUS_LABELS[s]}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {patientsQuery.isLoading && <LoadingSpinner />}
-        {!filtered.length && !patientsQuery.isLoading && (
-          <EmptyState
-            title="Nenhum paciente encontrado"
-            description="Cadastre seu primeiro paciente para iniciar avaliações e tratamentos."
-          />
-        )}
-        <div className="space-y-3">
-          {filtered.map((patient) => (
-            <Link
-              key={patient.id}
-              to={ROUTES.physio.patient(patient.id)}
-              className="flex items-center justify-between rounded-lg border p-4 hover:bg-[var(--color-accent)]"
-            >
-              <div className="space-y-1">
-                <p className="font-medium">{patient.full_name}</p>
-                <p className="text-sm text-[var(--color-muted-foreground)]">
-                  {[patient.email, patient.city].filter(Boolean).join(' · ')}
-                </p>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <Badge variant="secondary">{CLINICAL_STATUS_LABELS[patient.clinical_status]}</Badge>
-                  <Badge variant={patient.account_status === 'active' ? 'success' : 'outline'}>
-                    {ACCOUNT_STATUS_LABELS[patient.account_status]}
-                  </Badge>
-                </div>
-              </div>
-              <ChevronRight className="h-5 w-5" />
+    <div className="space-y-3 md:space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 md:gap-4">
+        <h1 className="page-title hidden md:block">{pt.physio.patients}</h1>
+        <Button asChild={practiceOpen} disabled={!practiceOpen} size="sm" className="ml-auto">
+          {practiceOpen ? (
+            <Link to={ROUTES.physio.patientNew}>
+              <UserPlus className="mr-1.5 h-4 w-4" />
+              {pt.physio.newPatient}
             </Link>
-          ))}
-        </div>
+          ) : (
+            <span>
+              <UserPlus className="mr-1.5 h-4 w-4" />
+              {pt.physio.newPatient}
+            </span>
+          )}
+        </Button>
       </div>
-    
+
+      <div className="grid gap-2 md:grid-cols-3 md:gap-3">
+        <Input
+          placeholder="Buscar por nome, e-mail ou telefone"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <Select value={clinicalFilter} onValueChange={setClinicalFilter}>
+          <SelectTrigger><SelectValue placeholder="Status clínico" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos os status clínicos</SelectItem>
+            {(Object.keys(CLINICAL_STATUS_LABELS) as PatientClinicalStatus[]).map((s) => (
+              <SelectItem key={s} value={s}>{CLINICAL_STATUS_LABELS[s]}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={accountFilter} onValueChange={setAccountFilter}>
+          <SelectTrigger><SelectValue placeholder="Status da conta" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todas as contas</SelectItem>
+            {(Object.keys(ACCOUNT_STATUS_LABELS) as PatientAccountStatus[]).map((s) => (
+              <SelectItem key={s} value={s}>{ACCOUNT_STATUS_LABELS[s]}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {patientsQuery.isLoading && <LoadingSpinner />}
+      {!filtered.length && !patientsQuery.isLoading && (
+        <EmptyState
+          title="Nenhum paciente encontrado"
+          description="Cadastre seu primeiro paciente para iniciar avaliações e tratamentos."
+        />
+      )}
+      <div className="overflow-hidden rounded-2xl bg-[var(--color-card)] md:space-y-0 md:rounded-none md:bg-transparent">
+        {filtered.map((patient) => (
+          <Link
+            key={patient.id}
+            to={ROUTES.physio.patient(patient.id)}
+            className="app-list-row border-b border-[var(--color-border)]/50 last:border-0 hover:bg-[var(--color-accent)] md:mb-3 md:rounded-lg md:border md:border-[var(--color-border)] md:p-4"
+          >
+            <div className="min-w-0 space-y-0.5">
+              <p className="truncate text-sm font-medium md:text-base">{patient.full_name}</p>
+              <p className="truncate text-sm text-[var(--color-muted-foreground)]">
+                {[patient.email, patient.city].filter(Boolean).join(' · ')}
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                <Badge variant="secondary">{CLINICAL_STATUS_LABELS[patient.clinical_status]}</Badge>
+                <Badge variant={patient.account_status === 'active' ? 'success' : 'outline'}>
+                  {ACCOUNT_STATUS_LABELS[patient.account_status]}
+                </Badge>
+              </div>
+            </div>
+            <ChevronRight className="size-4 shrink-0 text-[var(--color-muted-foreground)] md:size-5" />
+          </Link>
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -525,11 +526,10 @@ export function PhysioPatientNewPage() {
   }
 
   return (
-    
-      <div className="mx-auto max-w-2xl space-y-6">
-        <h1 className="page-title">{pt.physio.newPatient}</h1>
-        <CreatePatientForm physiotherapistId={physioQuery.data.id} />
-      </div>
+    <div className="mx-auto max-w-2xl space-y-3 md:space-y-6">
+      <h1 className="page-title app-keep-title">{pt.physio.newPatient}</h1>
+      <CreatePatientForm physiotherapistId={physioQuery.data.id} />
+    </div>
     
   )
 }
@@ -579,8 +579,7 @@ export function PhysioPatientDetailPage() {
   )
 
   return (
-    
-      <div className="space-y-6">
+    <div className="space-y-3 md:space-y-6">
         {inviteSent === true && (
           <p className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
             {pt.physio.inviteSentOnCreate}
@@ -591,9 +590,9 @@ export function PhysioPatientDetailPage() {
             {pt.physio.inviteNotSentOnCreate}
           </p>
         )}
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 md:gap-4">
           <div className="space-y-2">
-            <h1 className="page-title">{patient.full_name}</h1>
+            <h1 className="page-title app-keep-title">{patient.full_name}</h1>
             <div className="flex flex-wrap gap-2">
               <Badge variant="secondary">{CLINICAL_STATUS_LABELS[patient.clinical_status]}</Badge>
               <Badge variant={patient.account_status === 'active' ? 'success' : 'outline'}>
@@ -756,17 +755,15 @@ export function PhysioAppointmentNewPage() {
   }
 
   return (
-    
-      <div className="mx-auto max-w-2xl space-y-6">
-        <h1 className="page-title">{pt.physio.newAppointment}</h1>
-        <PhysioCreateAppointmentForm
-          physiotherapistId={physioQuery.data.id}
-          preselectedPatientId={preselectedPatientId}
-          preselectedDate={preselectedDate}
-          preselectedTime={preselectedTime}
-        />
-      </div>
-    
+    <div className="mx-auto max-w-2xl space-y-3 md:space-y-6">
+      <h1 className="page-title app-keep-title">{pt.physio.newAppointment}</h1>
+      <PhysioCreateAppointmentForm
+        physiotherapistId={physioQuery.data.id}
+        preselectedPatientId={preselectedPatientId}
+        preselectedDate={preselectedDate}
+        preselectedTime={preselectedTime}
+      />
+    </div>
   )
 }
 
@@ -841,9 +838,8 @@ export function PhysioProfilePage() {
   })
 
   return (
-    
-      <div className="mx-auto max-w-2xl space-y-6">
-        <h1 className="page-title">{pt.physio.professionalProfile}</h1>
+    <div className="mx-auto max-w-2xl space-y-3 md:space-y-6">
+        <h1 className="page-title hidden md:block">{pt.physio.professionalProfile}</h1>
         <Card>
           <CardContent className="pt-6">
             <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
