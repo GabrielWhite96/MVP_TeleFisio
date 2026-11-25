@@ -5,6 +5,7 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_ANON_KEY: string
   readonly VITE_SITE_URL?: string
   readonly VITE_WHATSAPP_PHONE?: string
+  readonly VITE_SUPPORT_EMAIL?: string
   readonly VITE_GA_MEASUREMENT_ID?: string
   readonly VITE_REVENUECAT_IOS_API_KEY?: string
   readonly VITE_REVENUECAT_ANDROID_API_KEY?: string

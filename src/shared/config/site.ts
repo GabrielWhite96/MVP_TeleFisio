@@ -27,9 +27,16 @@ export const OG_IMAGE_HEIGHT = 630
 export const WHATSAPP_DEMO_MESSAGE =
   'Olá! Quero uma demonstração do Fisionotes, sistema para fisioterapeutas.'
 
-function readPublicEnv(key: 'VITE_SITE_URL' | 'VITE_WHATSAPP_PHONE'): string {
+/** Public support inbox for store listings + legal pages (override via env). */
+export const DEFAULT_SUPPORT_EMAIL = 'fisionotes.white@gmail.com'
+
+function readPublicEnv(key: 'VITE_SITE_URL' | 'VITE_WHATSAPP_PHONE' | 'VITE_SUPPORT_EMAIL'): string {
   const value = import.meta.env?.[key]
   return typeof value === 'string' ? value.trim() : ''
+}
+
+export function getSupportEmail(): string {
+  return readPublicEnv('VITE_SUPPORT_EMAIL') || DEFAULT_SUPPORT_EMAIL
 }
 
 export function getSiteUrl(): string {

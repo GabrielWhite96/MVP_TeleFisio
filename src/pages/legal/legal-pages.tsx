@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ROUTES } from '@/shared/config/routes'
 import { BRAND_NAME } from '@/shared/config/brand'
 import { BrandMark } from '@/shared/ui/brand'
-import { DEFAULT_SITE_URL, getSiteUrl } from '@/shared/config/site'
+import { DEFAULT_SITE_URL, getSiteUrl, getSupportEmail } from '@/shared/config/site'
 
 const UPDATED_AT = '8 de novembro de 2026'
 
@@ -67,6 +67,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export function PrivacyPolicyPage() {
   const site = getSiteUrl() || DEFAULT_SITE_URL
+  const supportEmail = getSupportEmail()
 
   return (
     <LegalShell title="Política de Privacidade">
@@ -156,8 +157,11 @@ export function PrivacyPolicyPage() {
 
       <Section title="9. Contato">
         <p>
-          Dúvidas sobre privacidade: utilize o suporte do {BRAND_NAME} disponível em {site}. Substitua este
-          contato pelo canal oficial (e-mail/DPO) após revisão jurídica.
+          Dúvidas sobre privacidade ou dados pessoais:{' '}
+          <a href={`mailto:${supportEmail}`} className="font-medium text-[var(--color-primary)] hover:underline">
+            {supportEmail}
+          </a>
+          . Site: {site}.
         </p>
       </Section>
     </LegalShell>
@@ -166,6 +170,7 @@ export function PrivacyPolicyPage() {
 
 export function TermsOfUsePage() {
   const site = getSiteUrl() || DEFAULT_SITE_URL
+  const supportEmail = getSupportEmail()
 
   return (
     <LegalShell title="Termos de Uso">
@@ -250,7 +255,11 @@ export function TermsOfUsePage() {
 
       <Section title="10. Contato">
         <p>
-          Contato: suporte do {BRAND_NAME} em {site}. Atualize este campo com o canal oficial após revisão.
+          Contato: {' '}
+          <a href={`mailto:${supportEmail}`} className="font-medium text-[var(--color-primary)] hover:underline">
+            {supportEmail}
+          </a>
+          {' '}· {site}.
         </p>
       </Section>
     </LegalShell>
