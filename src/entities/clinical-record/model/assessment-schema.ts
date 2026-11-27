@@ -1,3 +1,4 @@
+import type { MrcMovementId } from './clinical-options'
 import type { ExamStatus } from './exam-status'
 import type { VitalSigns } from './vital-signs'
 
@@ -5,10 +6,20 @@ import type { VitalSigns } from './vital-signs'
 export interface ExamFinding {
   status: ExamStatus
   notes: string
-  /** Future catalog selections (e.g. ausculta findings, MRC muscles). */
+  /** Catalog selections (e.g. ausculta findings). */
   items: string[]
-  /** Future numeric/structured values (e.g. goniometry degrees). */
+  /** Numeric/structured values (e.g. goniometry degrees). */
   values: Record<string, number | string | null>
+}
+
+/** Grades 0–5 for the fixed MRC movements on one body side. */
+export type MrcSideScores = Record<MrcMovementId, number | null>
+
+export interface MrcFinding {
+  status: ExamStatus
+  notes: string
+  left: MrcSideScores
+  right: MrcSideScores
 }
 
 export interface YesNoDetail {
@@ -40,7 +51,7 @@ export interface Anamnese {
 export interface PhysicalExam {
   vitals: VitalSigns
   ausculta: ExamFinding
-  mrc: ExamFinding
+  mrc: MrcFinding
   goniometria: ExamFinding
   posturalChanges: ExamFinding
   gaitChanges: ExamFinding
@@ -70,4 +81,4 @@ export interface AssessmentStructuredData {
   therapeuticPlan: TherapeuticPlan
 }
 
-export type PhysicalExamFindingKey = Exclude<keyof PhysicalExam, 'vitals'>
+export type PhysicalExamFindingKey = Exclude<keyof PhysicalExam, 'vitals' | 'mrc'>

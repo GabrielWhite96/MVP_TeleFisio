@@ -139,7 +139,7 @@ describe('buildPatientReport', () => {
     expect(report.comparison.latest?.chiefComplaint).toBe('Dor leve')
     expect(report.comparison.initial?.deficits).toEqual(['Perda de força: quadríceps'])
     expect(report.comparison.examRows).toEqual([
-      { label: 'Marcha', initial: 'Com alteração — claudicante', latest: 'Sem alteração' },
+      { label: 'Marcha', initial: 'claudicante', latest: '—' },
     ])
     expect(report.nextEvaluationAt).toBe('2026-12-01T12:00:00.000Z')
     expect(report.vitals.map((point) => point.hr)).toEqual([72, 75])

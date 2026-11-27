@@ -1407,3 +1407,198 @@ html.is-native main {
   }
 
 }
+
+/* Dialog open/close — transitions.dev modal token scale */
+:root {
+  --modal-open-dur: 250ms;
+  --modal-close-dur: 150ms;
+  --modal-scale: 0.96;
+  --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes t-dialog-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes t-dialog-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes t-dialog-content-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(var(--modal-scale));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes t-dialog-content-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(var(--modal-scale));
+  }
+}
+
+.t-dialog-overlay[data-state='open'] {
+  animation: t-dialog-overlay-in var(--modal-open-dur) var(--modal-ease) both;
+}
+
+.t-dialog-overlay[data-state='closed'] {
+  animation: t-dialog-overlay-out var(--modal-close-dur) var(--modal-ease) both;
+}
+
+.t-dialog-content[data-state='open'] {
+  animation: t-dialog-content-in var(--modal-open-dur) var(--modal-ease) both;
+}
+
+.t-dialog-content[data-state='closed'] {
+  animation: t-dialog-content-out var(--modal-close-dur) var(--modal-ease) both;
+}
+
+/* MRC bilateral field */
+@keyframes mrc-side-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mrc-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mrc-total-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes mrc-help-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.mrc-side-panel {
+  animation: mrc-side-in 420ms var(--ease-out) both;
+}
+
+.mrc-side-panel:nth-child(2) {
+  animation-delay: 70ms;
+}
+
+.mrc-row {
+  animation: mrc-row-in 380ms var(--ease-out) both;
+}
+
+.mrc-grade-input {
+  transition:
+    transform 150ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    background-color 150ms ease;
+}
+
+.mrc-grade-input:focus-visible {
+  transform: scale(1.03);
+}
+
+.mrc-side-total.is-popping {
+  display: inline-block;
+  animation: mrc-total-pop 480ms var(--ease-out) both;
+}
+
+.mrc-help-btn {
+  display: inline-flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1.5px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.mrc-help-btn:hover {
+  color: var(--color-foreground);
+  border-color: color-mix(in oklab, var(--color-primary) 40%, var(--color-border));
+  background: color-mix(in oklab, var(--color-primary) 10%, var(--color-muted));
+  transform: translateY(-1px);
+}
+
+.mrc-help-btn:active {
+  transform: scale(0.94);
+}
+
+.mrc-help-block {
+  animation: mrc-help-item-in 420ms var(--ease-out) both;
+}
+
+.mrc-help-item {
+  animation: mrc-help-item-in 420ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-dialog-overlay[data-state='open'],
+  .t-dialog-overlay[data-state='closed'],
+  .t-dialog-content[data-state='open'],
+  .t-dialog-content[data-state='closed'],
+  .mrc-side-panel,
+  .mrc-row,
+  .mrc-side-total.is-popping,
+  .mrc-help-block,
+  .mrc-help-item {
+    animation: none !important;
+  }
+
+  .mrc-grade-input,
+  .mrc-help-btn {
+    transition: none !important;
+  }
+}

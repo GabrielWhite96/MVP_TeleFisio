@@ -1,4 +1,4 @@
-import { GONIOMETRY_JOINTS, MRC_MUSCLE_GROUPS } from '@/entities/clinical-record/model/clinical-options'
+import { GONIOMETRY_JOINTS } from '@/entities/clinical-record/model/clinical-options'
 import type { ClinicalTool } from '../types'
 
 export const assessmentTools: ClinicalTool[] = [
@@ -49,8 +49,8 @@ export const assessmentTools: ClinicalTool[] = [
     slug: 'forca-muscular-mrc',
     kind: 'physical_assessment',
     name: 'Força muscular pela escala MRC',
-    shortDescription: 'Como aplicar os graus 0 a 5 nos grupos que o prontuário já lista.',
-    purpose: 'Conduzir o teste manual de força com a escala MRC e os grupos musculares do prontuário.',
+    shortDescription: 'Como aplicar os graus 0 a 5 em cada movimento avaliado.',
+    purpose: 'Conduzir o teste manual de força com a escala MRC, registrando movimento e grau no prontuário.',
     categoryId: 'physical_assessment',
     subcategoryId: 'forca',
     specialties: ['neurologia', 'musculoesqueletica', 'geriatria'],
@@ -83,6 +83,7 @@ export const assessmentTools: ClinicalTool[] = [
       'Só então aplique resistência para separar os graus 4 e 5.',
       'Registre grupo, lado e grau. Não use 4+ ou 4− se quiser manter a escala original.',
     ],
-    interpretation: `Grupos já nomeados no prontuário: ${MRC_MUSCLE_GROUPS.join(', ')}. A definição de cada grau está na escala MRC.`,
+    interpretation:
+      'No prontuário, os seis movimentos do escore MRC ficam fixos por lado (E/D), com grau de 0 a 5 e soma até 30. A definição de cada grau está na escala MRC.',
   },
 ]

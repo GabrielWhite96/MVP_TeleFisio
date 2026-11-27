@@ -1,5 +1,6 @@
-import type { ExamFinding, AssessmentStructuredData } from './assessment-schema'
+import type { ExamFinding, MrcFinding, MrcSideScores, AssessmentStructuredData } from './assessment-schema'
 import type { EvolutionStructuredData } from './evolution-schema'
+import { MRC_MOVEMENTS } from './clinical-options'
 import { EMPTY_VITAL_SIGNS } from './vital-signs'
 
 export function emptyExamFinding(): ExamFinding {
@@ -8,6 +9,19 @@ export function emptyExamFinding(): ExamFinding {
     notes: '',
     items: [],
     values: {},
+  }
+}
+
+export function emptyMrcSideScores(): MrcSideScores {
+  return Object.fromEntries(MRC_MOVEMENTS.map((m) => [m.id, null])) as MrcSideScores
+}
+
+export function emptyMrcFinding(): MrcFinding {
+  return {
+    status: 'nao_avaliado',
+    notes: '',
+    left: emptyMrcSideScores(),
+    right: emptyMrcSideScores(),
   }
 }
 
@@ -36,7 +50,7 @@ export function emptyAssessmentData(
     physicalExam: {
       vitals: { ...EMPTY_VITAL_SIGNS },
       ausculta: emptyExamFinding(),
-      mrc: emptyExamFinding(),
+      mrc: emptyMrcFinding(),
       goniometria: emptyExamFinding(),
       posturalChanges: emptyExamFinding(),
       gaitChanges: emptyExamFinding(),

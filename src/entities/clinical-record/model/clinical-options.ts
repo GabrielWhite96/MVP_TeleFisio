@@ -15,15 +15,32 @@ export const AUSCULTA_OPTIONS = [
   'Sopro',
 ]
 
-export const MRC_MUSCLE_GROUPS = [
-  'Cervical',
-  'Ombro',
-  'Cotovelo',
-  'Punho',
-  'Tronco',
-  'Quadril',
-  'Joelho',
-  'Tornozelo',
+/** MRC muscle strength grades (Medical Research Council, 0–5). */
+export const MRC_GRADES = [0, 1, 2, 3, 4, 5] as const
+
+export type MrcGrade = (typeof MRC_GRADES)[number]
+
+/** Fixed MRC sum-score movements (6 × max 5 = 30 per side). */
+export const MRC_MOVEMENTS = [
+  { id: 'shoulder_abduction', label: 'Abdução do ombro' },
+  { id: 'elbow_flexion', label: 'Flexão do cotovelo' },
+  { id: 'wrist_extension', label: 'Extensão do punho' },
+  { id: 'hip_flexion', label: 'Flexão do quadril' },
+  { id: 'knee_extension', label: 'Extensão do joelho' },
+  { id: 'ankle_dorsiflexion', label: 'Dorsiflexão do tornozelo' },
+] as const
+
+export type MrcMovementId = (typeof MRC_MOVEMENTS)[number]['id']
+
+export const MRC_MAX_SIDE_SCORE = MRC_MOVEMENTS.length * 5
+
+export const MRC_GRADE_MEANINGS: Array<{ grade: MrcGrade; meaning: string }> = [
+  { grade: 0, meaning: 'Nenhuma contração visível' },
+  { grade: 1, meaning: 'Contração visível sem movimento do segmento' },
+  { grade: 2, meaning: 'Movimento ativo com eliminação da gravidade' },
+  { grade: 3, meaning: 'Movimento ativo contra a gravidade' },
+  { grade: 4, meaning: 'Movimento ativo contra a gravidade e resistência' },
+  { grade: 5, meaning: 'Força normal' },
 ]
 
 export const GONIOMETRY_JOINTS = [

@@ -2,7 +2,7 @@ import { format, parseISO, startOfWeek } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import type { AssessmentStructuredData, PhysicalExamFindingKey } from '@/entities/clinical-record/model/assessment-schema'
 import type { EvolutionStructuredData } from '@/entities/clinical-record/model/evolution-schema'
-import { EXAM_STATUS_OPTIONS } from '@/entities/clinical-record/model/exam-status'
+import { formatMrcFinding, normalizeMrcFinding } from '@/entities/clinical-record/model/mrc'
 import { extractDeficitSummary, formatSessionConductsText } from '@/entities/clinical-record/model/summaries'
 import type { VitalSigns } from '@/entities/clinical-record/model/vital-signs'
 
@@ -164,7 +164,6 @@ export interface PatientReport {
 
 const EXAM_FIELDS: Array<{ key: PhysicalExamFindingKey; label: string }> = [
   { key: 'ausculta', label: 'Ausculta' },
-  { key: 'mrc', label: 'MRC' },
   { key: 'goniometria', label: 'Goniometria' },
   { key: 'posturalChanges', label: 'Postura' },
   { key: 'gaitChanges', label: 'Marcha' },
@@ -262,12 +261,18 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-function findingText(finding: { status?: string; notes?: string } | undefined): string {
-  if (!finding?.status) return ''
-  const label = EXAM_STATUS_OPTIONS.find((option) => option.value === finding.status)?.label ?? finding.status
+function findingText(finding: { notes?: string; items?: string[] } | undefined): string {
+  if (!finding) return ''
+  const items = (finding.items ?? []).filter(Boolean).join(', ')
   const notes = text(finding.notes)
-  if (finding.status === 'nao_avaliado' && !notes) return ''
-  return notes ? `${label} — ${notes}` : label
+  return [items, notes].filter(Boolean).join(' — ')
+}
+
+function mrcText(raw: unknown): string {
+  const mrc = normalizeMrcFinding(raw)
+  const scores = formatMrcFinding(mrc)
+  const notes = text(mrc.notes)
+  return [scores, notes].filter(Boolean).join(' — ')
 }
 
 function snapshot(record: ReportRecordInput): AssessmentSnapshot | null {
@@ -289,6 +294,8 @@ function examMap(record: ReportRecordInput | undefined): Map<string, string> {
   if (!record) return map
   const data = asAssessment(record.structured_data)
   if (!data?.physicalExam) return map
+  const mrcValue = mrcText(data.physicalExam.mrc)
+  if (mrcValue) map.set('MRC', mrcValue)
   for (const field of EXAM_FIELDS) {
     const finding = data.physicalExam[field.key]
     const value = findingText(finding)

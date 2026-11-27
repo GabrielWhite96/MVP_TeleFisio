@@ -9,7 +9,6 @@ import { Input, Label, Textarea } from '@/shared/ui/input'
 import { pt } from '@/shared/config/i18n/pt'
 import {
   AUSCULTA_OPTIONS,
-  MRC_MUSCLE_GROUPS,
   GONIOMETRY_JOINTS,
   POSTURAL_CHANGE_OPTIONS,
   GAIT_CHANGE_OPTIONS,
@@ -22,10 +21,10 @@ import {
   STRENGTH_LOSS_MUSCLE_GROUPS,
   MOBILITY_LOSS_SEGMENTS,
 } from '@/entities/clinical-record/model/clinical-options'
-import { StatusToggle } from './fields/status-toggle'
 import { YesNoDetail } from './fields/yes-no-detail'
 import { VitalSignsFields } from './fields/vital-signs-fields'
 import { OptionChecklist } from './fields/option-checklist'
+import { MrcBilateralField } from './fields/mrc-bilateral-field'
 import { FormSection } from './fields/form-section'
 import { NextEvaluationPicker } from './next-evaluation-picker'
 import { useState } from 'react'
@@ -33,7 +32,6 @@ import type { ClinicalRecordType } from '@/shared/types/database'
 
 const EXAM_FINDINGS: Array<{ key: PhysicalExamFindingKey; label: string; options: string[] }> = [
   { key: 'ausculta', label: pt.clinicalRecord.ausculta, options: AUSCULTA_OPTIONS },
-  { key: 'mrc', label: pt.clinicalRecord.mrc, options: MRC_MUSCLE_GROUPS },
   { key: 'goniometria', label: pt.clinicalRecord.goniometria, options: GONIOMETRY_JOINTS },
   { key: 'posturalChanges', label: pt.clinicalRecord.posturalChanges, options: POSTURAL_CHANGE_OPTIONS },
   { key: 'gaitChanges', label: pt.clinicalRecord.gaitChanges, options: GAIT_CHANGE_OPTIONS },
@@ -182,18 +180,24 @@ export function AssessmentForm({
         </div>
 
         <div className="grid gap-3 lg:grid-cols-2">
+          <div className="space-y-3 rounded-lg border border-[var(--color-border)] p-3.5 lg:col-span-2">
+            <MrcBilateralField
+              value={watch('physicalExam.mrc')}
+              onChange={(next) => setValue('physicalExam.mrc', next, { shouldDirty: true })}
+            />
+            <Textarea
+              rows={2}
+              placeholder={pt.clinicalRecord.notes}
+              {...register('physicalExam.mrc.notes')}
+            />
+          </div>
+
           {EXAM_FINDINGS.map(({ key, label, options }) => (
             <div
               key={key}
               className="space-y-3 rounded-lg border border-[var(--color-border)] p-3.5"
             >
-              <Controller
-                name={`physicalExam.${key}.status`}
-                control={control}
-                render={({ field }) => (
-                  <StatusToggle label={label} value={field.value} onChange={field.onChange} />
-                )}
-              />
+              <p className="text-sm font-medium">{label}</p>
               <OptionChecklist
                 options={options}
                 selected={watch(`physicalExam.${key}.items`) ?? []}

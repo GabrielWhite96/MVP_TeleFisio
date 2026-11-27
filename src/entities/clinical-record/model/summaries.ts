@@ -1,11 +1,7 @@
 import type { AssessmentStructuredData, ExamFinding } from './assessment-schema'
 import type { EvolutionStructuredData } from './evolution-schema'
 import type { VitalSigns } from './vital-signs'
-import { EXAM_STATUS_OPTIONS } from './exam-status'
-
-function statusLabel(status: ExamFinding['status']) {
-  return EXAM_STATUS_OPTIONS.find((o) => o.value === status)?.label ?? status
-}
+import { formatMrcFinding, hasMrcContent, normalizeMrcFinding } from './mrc'
 
 function formatVitals(v: VitalSigns): string {
   const parts: string[] = []
@@ -20,9 +16,18 @@ function formatVitals(v: VitalSigns): string {
 }
 
 function findingLine(label: string, f: ExamFinding): string | null {
-  if (f.status === 'nao_avaliado' && !f.notes) return null
-  const base = `${label}: ${statusLabel(f.status)}`
-  return f.notes ? `${base} — ${f.notes}` : base
+  const items = (f.items ?? []).filter(Boolean).join(', ')
+  const notes = f.notes?.trim() ?? ''
+  if (!items && !notes) return null
+  const detail = [items, notes].filter(Boolean).join(' — ')
+  return `${label}: ${detail}`
+}
+
+function mrcLine(f: unknown): string | null {
+  const mrc = normalizeMrcFinding(f)
+  if (!hasMrcContent(mrc)) return null
+  const detail = [formatMrcFinding(mrc), mrc.notes.trim()].filter(Boolean).join(' — ')
+  return `MRC: ${detail}`
 }
 
 /** Build legacy TEXT `assessment` from structured assessment/reassessment. */
@@ -39,9 +44,11 @@ export function summarizeAssessment(data: AssessmentStructuredData): string {
   const vitals = formatVitals(physicalExam.vitals)
   if (vitals) lines.push(`Sinais vitais: ${vitals}`)
 
+  const mrc = mrcLine(physicalExam.mrc)
+  if (mrc) lines.push(mrc)
+
   const examKeys: Array<[string, ExamFinding]> = [
     ['Ausculta', physicalExam.ausculta],
-    ['MRC', physicalExam.mrc],
     ['Goniometria', physicalExam.goniometria],
     ['Postura', physicalExam.posturalChanges],
     ['Marcha', physicalExam.gaitChanges],

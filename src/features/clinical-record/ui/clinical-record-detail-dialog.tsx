@@ -2,7 +2,8 @@ import type { ClinicalRecord, ClinicalRecordType } from '@/shared/types/database
 import type { AssessmentStructuredData, ExamFinding, PhysicalExamFindingKey } from '@/entities/clinical-record/model/assessment-schema'
 import type { EvolutionStructuredData } from '@/entities/clinical-record/model/evolution-schema'
 import type { VitalSigns } from '@/entities/clinical-record/model/vital-signs'
-import { EXAM_STATUS_OPTIONS } from '@/entities/clinical-record/model/exam-status'
+import { hasMrcContent, normalizeMrcFinding, sumMrcSide } from '@/entities/clinical-record/model/mrc'
+import { MRC_MAX_SIDE_SCORE, MRC_MOVEMENTS } from '@/entities/clinical-record/model/clinical-options'
 import { extractDeficitSummary } from '@/entities/clinical-record/model/summaries'
 import { Badge } from '@/shared/ui/badge'
 import {
@@ -23,7 +24,6 @@ const TYPE_LABEL: Record<ClinicalRecordType, string> = {
 
 const FINDING_LABELS: Array<{ key: PhysicalExamFindingKey; label: string }> = [
   { key: 'ausculta', label: pt.clinicalRecord.ausculta },
-  { key: 'mrc', label: pt.clinicalRecord.mrc },
   { key: 'goniometria', label: pt.clinicalRecord.goniometria },
   { key: 'posturalChanges', label: pt.clinicalRecord.posturalChanges },
   { key: 'gaitChanges', label: pt.clinicalRecord.gaitChanges },
@@ -103,22 +103,49 @@ function formatVitals(v: VitalSigns): string {
   return parts.join(' · ')
 }
 
-function statusLabel(status: ExamFinding['status']) {
-  return EXAM_STATUS_OPTIONS.find((o) => o.value === status)?.label ?? status
-}
-
 function FindingBlock({ label, finding }: { label: string; finding: ExamFinding }) {
-  if (finding.status === 'nao_avaliado' && !finding.notes && !finding.items?.length) return null
+  if (!finding.notes && !finding.items?.length) return null
   return (
     <div className="space-y-1 rounded-md bg-[var(--color-muted)]/30 p-2.5 text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-medium">{label}</span>
-        <Badge variant="outline">{statusLabel(finding.status)}</Badge>
-      </div>
+      <span className="font-medium">{label}</span>
       {finding.items?.length > 0 && (
         <p className="text-[var(--color-muted-foreground)]">{finding.items.join(', ')}</p>
       )}
       {finding.notes && <p className="whitespace-pre-wrap">{finding.notes}</p>}
+    </div>
+  )
+}
+
+function MrcSideView({
+  label,
+  scores,
+}: {
+  label: string
+  scores: ReturnType<typeof normalizeMrcFinding>['left']
+}) {
+  const filled = MRC_MOVEMENTS.filter((m) => scores[m.id] != null)
+  if (!filled.length) return null
+  return (
+    <div className="space-y-1">
+      <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-muted-foreground)]">
+        {label} · {sumMrcSide(scores)}/{MRC_MAX_SIDE_SCORE}
+      </p>
+      <p className="text-[var(--color-muted-foreground)]">
+        {filled.map((m) => `${m.label}: ${scores[m.id]}`).join(', ')}
+      </p>
+    </div>
+  )
+}
+
+function MrcBlock({ finding }: { finding: unknown }) {
+  const mrc = normalizeMrcFinding(finding)
+  if (!hasMrcContent(mrc)) return null
+  return (
+    <div className="space-y-2 rounded-md bg-[var(--color-muted)]/30 p-2.5 text-sm">
+      <span className="font-medium">{pt.clinicalRecord.mrc}</span>
+      <MrcSideView label={pt.clinicalRecord.mrcLeft} scores={mrc.left} />
+      <MrcSideView label={pt.clinicalRecord.mrcRight} scores={mrc.right} />
+      {mrc.notes && <p className="whitespace-pre-wrap">{mrc.notes}</p>}
     </div>
   )
 }
@@ -150,6 +177,7 @@ function AssessmentView({ data }: { data: AssessmentStructuredData }) {
 
       <Section title={pt.clinicalRecord.physicalExam}>
         <Field label={pt.clinicalRecord.vitalSigns} value={formatVitals(data.physicalExam.vitals) || null} />
+        <MrcBlock finding={data.physicalExam.mrc} />
         {FINDING_LABELS.map(({ key, label }) => (
           <FindingBlock key={key} label={label} finding={data.physicalExam[key]} />
         ))}
