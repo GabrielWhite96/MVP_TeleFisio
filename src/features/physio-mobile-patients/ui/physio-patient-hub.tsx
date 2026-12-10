@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   BarChart3,
   CalendarDays,
@@ -71,6 +71,8 @@ const SECTION_ICONS: Record<PatientHubSectionId, LucideIcon> = {
   assign: ListPlus,
   invite: Send,
 }
+
+const FROM_HUB_STATE = { fromHub: true } as const
 
 const surface = 'rounded-[1.35rem] bg-[var(--color-card)]'
 
@@ -145,7 +147,7 @@ function PatientHubHome({
         <div className="flex flex-wrap items-center gap-2">
           {!hasAssessment ? (
             <RichButton asChild color="teal" size="sm" className="min-h-[var(--mp-hit,2.75rem)] rounded-xl px-4">
-              <Link to={recordsHref}>{pt.physio.startAssessment}</Link>
+              <Link to={recordsHref} state={FROM_HUB_STATE}>{pt.physio.startAssessment}</Link>
             </RichButton>
           ) : canManagePractice ? (
             <RichButton asChild color="teal" size="sm" className="min-h-[var(--mp-hit,2.75rem)] gap-1.5 rounded-xl px-4">
@@ -175,6 +177,7 @@ function PatientHubHome({
               <li key={item.id}>
                 <Link
                   to={patientHubSectionHref(patientPath, item.id)}
+                  state={FROM_HUB_STATE}
                   className={cn(
                     surface,
                     'flex h-full min-h-[6.25rem] flex-col justify-between gap-3 p-3.5',
@@ -231,15 +234,11 @@ function PatientHubSectionScreen({
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pb-24 pt-1">
       <header className="space-y-1">
-        <Link
-          to={ROUTES.physio.patient(props.patient.id)}
-          className="-ml-2 inline-flex min-h-[var(--mp-hit,2.75rem)] max-w-full items-center gap-0.5 rounded-xl pr-3 pl-1 text-sm font-medium text-[var(--color-muted-foreground)] transition-transform active:scale-[0.97]"
-          style={pressStyle(reduce)}
-        >
-          <ChevronLeft className="size-5 shrink-0" aria-hidden />
-          <span className="sr-only">{pt.common.back} para </span>
-          <span className="truncate">{props.patient.full_name}</span>
-        </Link>
+        <PatientHubBackControl
+          patientId={props.patient.id}
+          patientName={props.patient.full_name}
+          reduce={reduce}
+        />
         <h1 className="font-display text-[1.625rem] font-semibold leading-tight tracking-tight text-[var(--color-ink)]">
           {sectionLabel}
         </h1>
@@ -249,6 +248,43 @@ function PatientHubSectionScreen({
         <PatientHubSectionContent sectionId={sectionId} {...props} />
       </div>
     </div>
+  )
+}
+
+function PatientHubBackControl({
+  patientId,
+  patientName,
+  reduce,
+}: {
+  patientId: string
+  patientName: string
+  reduce: boolean
+}) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const fromHub = (location.state as { fromHub?: boolean } | null)?.fromHub === true
+  const className =
+    '-ml-2 inline-flex min-h-[var(--mp-hit,2.75rem)] max-w-full items-center gap-0.5 rounded-xl pr-3 pl-1 text-sm font-medium text-[var(--color-muted-foreground)] transition-transform active:scale-[0.97]'
+  const content = (
+    <>
+      <ChevronLeft className="size-5 shrink-0" aria-hidden />
+      <span className="sr-only">{pt.common.back} para </span>
+      <span className="truncate">{patientName}</span>
+    </>
+  )
+
+  if (fromHub) {
+    return (
+      <button type="button" onClick={() => navigate(-1)} className={className} style={pressStyle(reduce)}>
+        {content}
+      </button>
+    )
+  }
+
+  return (
+    <Link replace to={ROUTES.physio.patient(patientId)} className={className} style={pressStyle(reduce)}>
+      {content}
+    </Link>
   )
 }
 

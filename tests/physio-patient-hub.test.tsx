@@ -1,5 +1,5 @@
-import { render, screen, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Patient } from '@/shared/types/database'
@@ -120,6 +120,21 @@ function renderHub(section: string | null, overrides: Partial<Parameters<typeof 
   )
 }
 
+function HubFromSearch() {
+  const [searchParams] = useSearchParams()
+  return (
+    <PhysioPatientHub
+      patient={patientFixture}
+      physiotherapistId="physio-1"
+      invitedBy="u1"
+      section={searchParams.get('tab')}
+      appointments={[]}
+      hasAssessment
+      canManagePractice
+    />
+  )
+}
+
 function renderPage(path: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
@@ -182,6 +197,36 @@ describe('PhysioPatientHub', () => {
       'href',
       ROUTES.physio.patient('pat-1'),
     )
+  })
+
+  it('pops history on back when the section was opened from the hub', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    function LocationProbe() {
+      const { pathname, search } = useLocation()
+      return <div data-testid="location">{pathname + search}</div>
+    }
+    const patientPath = ROUTES.physio.patient('pat-1')
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[patientPath]}>
+          <LocationProbe />
+          <Routes>
+            <Route
+              path="/physio/patients/:id"
+              element={<HubFromSearch />}
+            />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    fireEvent.click(screen.getByRole('link', { name: /prontuário/i }))
+    expect(screen.getByTestId('location')).toHaveTextContent(`${patientPath}?tab=records`)
+
+    fireEvent.click(screen.getByRole('button', { name: /voltar/i }))
+    expect(screen.getByTestId('location')).toHaveTextContent(patientPath)
+    expect(screen.getByTestId('location')).not.toHaveTextContent('tab=')
+    expect(screen.getByRole('navigation', { name: /áreas do paciente/i })).toBeInTheDocument()
   })
 
   it('falls back to the hub home for an unknown section', () => {
