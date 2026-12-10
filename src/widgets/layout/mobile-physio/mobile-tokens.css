@@ -7,4 +7,9 @@
   --mp-glass-fallback: color-mix(in oklab, white 92%, var(--color-secondary) 8%);
   --mp-content-pad-bottom: calc(4.75rem + env(safe-area-inset-bottom));
   --mp-hit: 2.75rem; /* 44px */
+
+  /* Spell UI brand map — teal/ink only; no purple defaults */
+  --spell-accent: var(--color-primary);
+  --spell-accent-ink: var(--color-ink);
+  --spell-loader-color: var(--color-primary);
 }
