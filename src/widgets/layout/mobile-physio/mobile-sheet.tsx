@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 import { pt } from '@/shared/config/i18n/pt'
-import { MP_MOTION, prefersReducedMotion } from './motion'
+import { MP_MOTION, prefersReducedMotion, pressScaleClass, pressTransitionStyle } from './motion'
 
 const SHEET_EASE = 'cubic-bezier(0.32, 0.72, 0, 1)'
 
@@ -21,6 +21,8 @@ export function MobileSheet({
 }) {
   const reduce = prefersReducedMotion()
   const durationMs = reduce ? 0 : MP_MOTION.sheetMs
+  const pressClass = pressScaleClass(reduce)
+  const pressStyle = pressTransitionStyle(reduce)
 
   useEffect(() => {
     if (!open) return
@@ -93,10 +95,11 @@ export function MobileSheet({
           <button
             type="button"
             onClick={onClose}
-            className="flex min-h-[var(--mp-hit)] min-w-[var(--mp-hit)] items-center justify-center rounded-xl text-[var(--color-ink)]/55 transition-transform active:scale-[0.97]"
-            style={{
-              transitionDuration: reduce ? '0ms' : `${MP_MOTION.uiMs}ms`,
-            }}
+            className={cn(
+              'flex min-h-[var(--mp-hit)] min-w-[var(--mp-hit)] items-center justify-center rounded-xl text-[var(--color-ink)]/55 transition-transform',
+              pressClass
+            )}
+            style={pressStyle}
             aria-label={pt.common.close}
           >
             <X className="size-5" aria-hidden="true" />

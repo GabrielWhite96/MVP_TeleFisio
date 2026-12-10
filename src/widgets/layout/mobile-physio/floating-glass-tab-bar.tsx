@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cn } from '@/shared/lib/utils'
 import type { TabItem } from '@/widgets/layout/mobile/types'
-import { MP_MOTION, prefersReducedMotion } from './motion'
+import { MP_MOTION, prefersReducedMotion, pressScaleClass } from './motion'
 
 const INDICATOR_EASE = 'cubic-bezier(0.77, 0, 0.175, 1)'
 
@@ -44,6 +44,7 @@ export function FloatingGlassTabBar({
 
   const transitionMs = reduce ? 0 : MP_MOTION.uiMs
   const indicatorMs = reduce ? 0 : MP_MOTION.indicatorMs
+  const pressClass = pressScaleClass(reduce)
 
   return (
     <nav
@@ -81,7 +82,10 @@ export function FloatingGlassTabBar({
                 itemRefs.current[index] = el
               }}
               onClick={() => onAction?.(item.id)}
-              className="relative z-10 flex min-h-[var(--mp-hit)] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold text-[var(--color-ink)]/55 transition-transform active:scale-[0.97]"
+              className={cn(
+                'relative z-10 flex min-h-[var(--mp-hit)] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold text-[var(--color-ink)]/55 transition-transform',
+                pressClass
+              )}
               style={{ transitionDuration: `${transitionMs}ms` }}
             >
               <Icon className="size-5" aria-hidden />
@@ -102,7 +106,7 @@ export function FloatingGlassTabBar({
             aria-current={active ? 'page' : undefined}
             className={cn(
               'relative z-10 flex min-h-[var(--mp-hit)] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold transition-[transform,color]',
-              'active:scale-[0.97]',
+              pressClass,
               active ? 'text-[var(--color-primary)]' : 'text-[var(--color-ink)]/55'
             )}
             style={{ transitionDuration: `${transitionMs}ms` }}
