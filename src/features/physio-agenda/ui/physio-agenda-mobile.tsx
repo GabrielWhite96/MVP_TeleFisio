@@ -54,18 +54,23 @@ export function PhysioAgendaMobile({
   const [createOpen, setCreateOpen] = useState(false)
   const [editTarget, setEditTarget] = useState<AppointmentWithRelations | null>(null)
 
+  const activeAppointments = useMemo(
+    () => appointments.filter((a) => a.status !== 'cancelled' && a.status !== 'no_show'),
+    [appointments],
+  )
+
   const weekDays = useMemo(() => getWeekDays(anchor), [anchor])
 
   const dayAppointments = useMemo(
-    () => filterAppointmentsForDay(appointments, selectedDay),
-    [appointments, selectedDay],
+    () => filterAppointmentsForDay(activeAppointments, selectedDay),
+    [activeAppointments, selectedDay],
   )
 
   const listAppointments = useMemo(() => {
     const start = startOfMonth(anchor)
     const end = endOfMonth(anchor)
-    return filterAppointmentsInRange(appointments, startOfDay(start), endOfDay(end))
-  }, [appointments, anchor])
+    return filterAppointmentsInRange(activeAppointments, startOfDay(start), endOfDay(end))
+  }, [activeAppointments, anchor])
 
   if (loading) {
     return <MobileFirstPaintLoader label="Carregando agenda" />
@@ -100,7 +105,14 @@ export function PhysioAgendaMobile({
               type="button"
               role="tab"
               aria-selected={selected}
-              onClick={() => setView(item.id)}
+              onClick={() => {
+                setView(item.id)
+                if (item.id === 'day') {
+                  setSelectedDay(anchor)
+                } else {
+                  setAnchor(selectedDay)
+                }
+              }}
               className={cn(
                 'min-h-[var(--mp-hit,2.75rem)] rounded-xl text-sm font-semibold transition-transform active:scale-[0.98]',
                 selected
@@ -134,7 +146,7 @@ export function PhysioAgendaMobile({
           onClick={() => {
             setAnchor((d) => {
               const next = navigateAnchor(d, view, -1)
-              if (view === 'day') setSelectedDay(next)
+              setSelectedDay(view === 'day' ? next : startOfMonth(next))
               return next
             })
           }}
@@ -149,7 +161,7 @@ export function PhysioAgendaMobile({
           onClick={() => {
             setAnchor((d) => {
               const next = navigateAnchor(d, view, 1)
-              if (view === 'day') setSelectedDay(next)
+              setSelectedDay(view === 'day' ? next : startOfMonth(next))
               return next
             })
           }}
@@ -165,7 +177,7 @@ export function PhysioAgendaMobile({
           <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="Dias da semana">
             {weekDays.map((day) => {
               const active = isSameDay(day, selectedDay)
-              const count = filterAppointmentsForDay(appointments, day).length
+              const count = filterAppointmentsForDay(activeAppointments, day).length
               return (
                 <button
                   key={day.toISOString()}
@@ -240,7 +252,7 @@ export function PhysioAgendaMobile({
             <div className="rounded-[1.35rem] bg-[var(--color-card)]">
               <MobileEmptyState
                 title="Nenhuma consulta neste mês"
-                description={pt.agenda.emptyList}
+                description="Que tal agendar a próxima?"
               />
             </div>
           ) : (

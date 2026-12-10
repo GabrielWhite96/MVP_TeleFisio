@@ -58,4 +58,21 @@ describe('PhysioAgendaMobile', () => {
     expect(screen.getByRole('dialog', { name: /nova consulta/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /agendar para este dia/i })).toBeInTheDocument()
   })
+
+  it('hides cancelled appointments by default', () => {
+    const cancelled: AppointmentWithRelations = {
+      ...fixture,
+      id: 'appt-cancelled',
+      status: 'cancelled',
+      patient: { id: 'pat-2', profile_id: 'prof-2', full_name: 'Cancelado Silva', city: null, province: null },
+    }
+    render(
+      <MemoryRouter>
+        <PhysioAgendaMobile appointments={[fixture, cancelled]} physiotherapistId="physio-1" />
+      </MemoryRouter>
+    )
+
+    expect(screen.getByText('Ana Souza')).toBeInTheDocument()
+    expect(screen.queryByText('Cancelado Silva')).not.toBeInTheDocument()
+  })
 })
