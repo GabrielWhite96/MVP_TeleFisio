@@ -1,4 +1,6 @@
-.mobile-physio-shell {
+.mobile-physio-shell,
+.mp-sheet,
+.mp-top-bar {
   --mp-tab-inset: 0.75rem;
   --mp-tab-bottom: max(0.75rem, env(safe-area-inset-bottom));
   --mp-radius-bar: 1.25rem;
@@ -7,7 +9,9 @@
   --mp-glass-fallback: color-mix(in oklab, white 92%, var(--color-secondary) 8%);
   --mp-content-pad-bottom: calc(4.75rem + env(safe-area-inset-bottom));
   --mp-hit: 2.75rem; /* 44px */
+}
 
+.mobile-physio-shell {
   /* Spell UI brand map — teal/ink only; no purple defaults */
   --spell-accent: var(--color-primary);
   --spell-accent-ink: var(--color-ink);
@@ -16,7 +20,8 @@
 
 /* Android / WebView glass fallback when backdrop-filter is unavailable */
 @supports not ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
-  .mobile-physio-shell .mp-floating-tab-bar {
+  .mobile-physio-shell .mp-floating-tab-bar,
+  .mobile-physio-shell .mp-sheet-panel {
     background: var(--mp-glass-fallback);
   }
 }
@@ -24,5 +29,10 @@
 @media (prefers-reduced-motion: reduce) {
   .mobile-physio-shell .mp-floating-tab-bar {
     scroll-behavior: auto;
+  }
+
+  .mp-sheet-backdrop,
+  .mp-sheet-panel {
+    transition: none !important;
   }
 }
