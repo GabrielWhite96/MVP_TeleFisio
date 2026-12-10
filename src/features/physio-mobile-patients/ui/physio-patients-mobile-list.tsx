@@ -68,22 +68,19 @@ export function PhysioPatientsMobileList({
   return (
     <div className="relative mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pb-24 pt-1">
       <header className="flex items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <p className="text-sm text-[var(--color-muted-foreground)]">{pt.physio.patients}</p>
-          <h1 className="font-display text-[1.625rem] font-semibold leading-tight tracking-tight text-[var(--color-ink)]">
-            Pacientes
-          </h1>
-        </div>
+        <h1 className="min-w-0 font-display text-[1.625rem] font-semibold leading-tight tracking-tight text-[var(--color-ink)]">
+          {pt.physio.patients}
+        </h1>
         {practiceOpen ? (
           <RichButton
             asChild
             color="teal"
             size="sm"
-            className="min-h-[var(--mp-hit,2.75rem)] shrink-0 rounded-xl px-3"
+            className="min-h-[var(--mp-hit,2.75rem)] shrink-0 gap-1.5 rounded-xl px-3"
           >
             <Link to={ROUTES.physio.patientNew}>
               <UserPlus className="size-4" aria-hidden />
-              <span className="sr-only sm:not-sr-only">{pt.physio.newPatient}</span>
+              {pt.physio.newPatient}
             </Link>
           </RichButton>
         ) : null}

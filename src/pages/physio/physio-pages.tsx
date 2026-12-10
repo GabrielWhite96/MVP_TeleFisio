@@ -498,9 +498,8 @@ export function PhysioPatientsPage() {
   const practiceOpen = !physioQuery.data || canManagePractice(physioQuery.data)
 
   if (isNativeUi()) {
-    const patientsError = patientsQuery.isError
-      ? 'Não foi possível carregar os pacientes'
-      : physioQuery.isError
+    const patientsError =
+      patientsQuery.isError || physioQuery.isError
         ? 'Não foi possível carregar os pacientes'
         : null
 
