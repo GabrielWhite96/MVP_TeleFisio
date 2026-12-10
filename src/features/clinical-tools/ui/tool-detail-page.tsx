@@ -103,7 +103,13 @@ export function PhysioToolDetailPage() {
 
         <header className={cn('space-y-3', nativeDense && 'space-y-2')}>
           <div className="flex items-start justify-between gap-3">
-            <h1 className="page-title">{tool.name}</h1>
+            {nativeDense ? (
+              <p className="min-w-0 flex-1 font-display text-lg font-semibold tracking-tight text-[var(--color-ink)]">
+                {tool.name}
+              </p>
+            ) : (
+              <h1 className="page-title">{tool.name}</h1>
+            )}
             <FavoriteButton
               active={favorites.includes(tool.id)}
               name={tool.name}
