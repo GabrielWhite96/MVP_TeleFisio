@@ -17,6 +17,7 @@ import { ROUTES } from '@/shared/config/routes'
 import { pt } from '@/shared/config/i18n/pt'
 import {
   isNativeApp,
+  isNativeUi,
   isRevenueCatConfiguredInEnv,
   purchaseDefaultRevenueCatPackage,
   restoreRevenueCatPurchases,
@@ -25,6 +26,7 @@ import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { PageHeader } from '@/shared/ui/page-header'
 import { LoadingSpinner } from '@/shared/ui/states'
+import { MobileErrorState, MobileFirstPaintLoader } from '@/widgets/layout/mobile-physio/mobile-states'
 
 const planBullets = [
   pt.landing.pricingBullet1,
@@ -72,10 +74,22 @@ export function PhysioSubscriptionPage() {
   })
 
   if (!user || physioQuery.isLoading) {
+    if (isNativeUi()) return <MobileFirstPaintLoader label="Carregando assinatura" />
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
         <LoadingSpinner className="h-8 w-8" />
       </div>
+    )
+  }
+
+  if (isNativeUi() && physioQuery.isError) {
+    return (
+      <MobileErrorState
+        message="Não foi possível carregar a assinatura"
+        onRetry={() => {
+          void physioQuery.refetch()
+        }}
+      />
     )
   }
 
@@ -90,15 +104,21 @@ export function PhysioSubscriptionPage() {
   })
   const storeReady = isRevenueCatConfiguredInEnv()
   const storeBusy = storePurchase.isPending || storeRestore.isPending
+  const nativeUi = isNativeUi()
+  const actionSize = nativeUi ? 'lg' : 'default'
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
-      <PageHeader.Root>
-        <PageHeader.Copy>
-          <PageHeader.Title>{pt.saas.pageTitle}</PageHeader.Title>
-          <PageHeader.Description>{pt.saas.pageDescription}</PageHeader.Description>
-        </PageHeader.Copy>
-      </PageHeader.Root>
+    <div className={nativeUi ? 'mx-auto flex w-full max-w-lg flex-col gap-4' : 'mx-auto flex w-full max-w-lg flex-col gap-6'}>
+      {nativeUi ? (
+        <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">{pt.saas.pageDescription}</p>
+      ) : (
+        <PageHeader.Root>
+          <PageHeader.Copy>
+            <PageHeader.Title>{pt.saas.pageTitle}</PageHeader.Title>
+            <PageHeader.Description>{pt.saas.pageDescription}</PageHeader.Description>
+          </PageHeader.Copy>
+        </PageHeader.Root>
+      )}
 
       {checkoutState === 'success' && !active ? (
         <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
@@ -148,7 +168,7 @@ export function PhysioSubscriptionPage() {
               <p className="text-sm text-emerald-700">
                 {trialing ? pt.saas.alreadyTrialing : pt.saas.alreadyActive}
               </p>
-              <Button asChild className="w-full">
+              <Button asChild className="w-full" size={actionSize}>
                 <Link to={ROUTES.physio.dashboard}>{pt.saas.goToDashboard}</Link>
               </Button>
               {action === 'stripe_portal' ? (
@@ -156,6 +176,7 @@ export function PhysioSubscriptionPage() {
                   <Button
                     variant="outline"
                     className="w-full"
+                    size={actionSize}
                     onClick={() => portal.mutate()}
                     disabled={portal.isPending}
                   >
@@ -177,6 +198,7 @@ export function PhysioSubscriptionPage() {
                 <Button
                   variant="outline"
                   className="w-full"
+                  size={actionSize}
                   onClick={() => storeRestore.mutate()}
                   disabled={storeBusy || !storeReady}
                 >
@@ -190,6 +212,7 @@ export function PhysioSubscriptionPage() {
                 <>
                   <Button
                     className="w-full"
+                    size={actionSize}
                     onClick={() => checkout.mutate()}
                     disabled={checkout.isPending}
                   >
@@ -211,6 +234,7 @@ export function PhysioSubscriptionPage() {
                   ) : null}
                   <Button
                     className="w-full"
+                    size={actionSize}
                     onClick={() => storePurchase.mutate()}
                     disabled={storeBusy || !storeReady}
                   >
@@ -219,6 +243,7 @@ export function PhysioSubscriptionPage() {
                   <Button
                     variant="outline"
                     className="w-full"
+                    size={actionSize}
                     onClick={() => storeRestore.mutate()}
                     disabled={storeBusy || !storeReady}
                   >

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -54,6 +55,7 @@ vi.mock('@/features/auth/api/auth-api', () => ({
 
 import { pt } from '@/shared/config/i18n/pt'
 import { AppLayout } from '@/widgets/layout/app-layout'
+import { physioMaisItems } from '@/widgets/layout/mobile-physio/nav-config'
 
 function renderLayout(path = '/physio/dashboard') {
   const client = new QueryClient({
@@ -96,6 +98,24 @@ describe('MobilePhysioShell branch', () => {
     expect(document.querySelector('.mp-floating-tab-bar')).toBeNull()
     expect(document.querySelector('.mobile-physio-shell')).toBeNull()
     expect(screen.getByText('dashboard-body')).toBeInTheDocument()
+  })
+
+  it('lists Mais destinations and closes the sheet after navigation', async () => {
+    const user = userEvent.setup()
+    renderLayout('/physio/dashboard')
+
+    await screen.findByRole('navigation', { name: /navegação principal/i })
+    await user.click(screen.getAllByRole('button', { name: /^mais$/i })[0])
+
+    const sheet = screen.getByRole('dialog')
+    for (const item of physioMaisItems) {
+      expect(within(sheet).getByRole('link', { name: item.label })).toBeInTheDocument()
+    }
+
+    await user.click(within(sheet).getByRole('link', { name: pt.physio.billing }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(document.querySelector('.mp-sheet')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('unmounts floating tab bar and shows back control on appointment session', async () => {

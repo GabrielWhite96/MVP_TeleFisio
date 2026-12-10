@@ -22,11 +22,18 @@ import { queryKeys } from '@/shared/api/query-keys'
 import { pt } from '@/shared/config/i18n/pt'
 import { CLINICAL_STATUS_LABELS, ROUTES } from '@/shared/config/routes'
 import { formatDateTime } from '@/shared/lib/dates'
+import { isNativeUi } from '@/shared/native'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { EmptyState, ErrorState, LoadingSpinner } from '@/shared/ui/states'
+import {
+  MobileEmptyState,
+  MobileErrorState,
+  MobileFirstPaintLoader,
+} from '@/widgets/layout/mobile-physio/mobile-states'
+import { MP_MOTION, prefersReducedMotion } from '@/widgets/layout/mobile-physio/motion'
 
 const copy = pt.report
 
@@ -113,6 +120,66 @@ export function PhysioReportsPage() {
       )
     })
   }, [patientsQuery.data, search])
+
+  const loading = physioQuery.isLoading || patientsQuery.isLoading
+  const failed = physioQuery.isError || patientsQuery.isError
+
+  if (isNativeUi()) {
+    const reduce = prefersReducedMotion()
+    return (
+      <div className="flex flex-col gap-4">
+        <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">{copy.subtitle}</p>
+        <Input
+          aria-label={copy.search}
+          placeholder={copy.search}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          className="h-11"
+          autoComplete="off"
+        />
+        {loading ? <MobileFirstPaintLoader label="Carregando relatórios" /> : null}
+        {failed && !loading ? (
+          <MobileErrorState
+            message="Não foi possível carregar os relatórios"
+            onRetry={() => {
+              void physioQuery.refetch()
+              void patientsQuery.refetch()
+            }}
+          />
+        ) : null}
+        {!loading && !failed && !filtered.length ? (
+          <div className="rounded-[1.35rem] bg-[var(--color-card)]">
+            <MobileEmptyState title={copy.empty} description={copy.emptyHint} />
+          </div>
+        ) : null}
+        {!loading && !failed && filtered.length > 0 ? (
+          <ul className="divide-y divide-[var(--color-border)]/60 overflow-hidden rounded-[1.35rem] bg-[var(--color-card)]">
+            {filtered.map((patient) => (
+              <li key={patient.id}>
+                <Link
+                  to={ROUTES.physio.patientReport(patient.id)}
+                  className={cn(
+                    'flex min-h-[var(--mp-hit,2.75rem)] touch-manipulation items-center gap-3 px-4 py-3.5',
+                    'transition-transform active:scale-[0.97]',
+                  )}
+                  style={{ transitionDuration: reduce ? '0ms' : `${MP_MOTION.uiMs}ms` }}
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="truncate text-[0.9375rem] font-semibold text-[var(--color-ink)]">{patient.full_name}</p>
+                    <p className="truncate text-sm text-[var(--color-muted-foreground)]">
+                      {[patient.email, patient.city].filter(Boolean).join(' · ') || '—'}
+                    </p>
+                    <Badge variant="secondary">{CLINICAL_STATUS_LABELS[patient.clinical_status]}</Badge>
+                  </div>
+                  <ChevronRight className="size-4 shrink-0 text-[var(--color-muted-foreground)]" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    )
+  }
 
   return (
     
