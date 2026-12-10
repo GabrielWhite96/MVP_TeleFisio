@@ -892,22 +892,38 @@ export function PhysioAppointmentDetailPage() {
     enabled: !!id,
   })
 
-  if (query.isLoading) return <LoadingSpinner className="mx-auto mt-8 h-8 w-8" />
-  if (query.error || !query.data) return <ErrorState message="Consulta não encontrada" />
+  if (query.isLoading) {
+    if (isNativeUi()) return <MobileFirstPaintLoader label="Carregando consulta" />
+    return <LoadingSpinner className="mx-auto mt-8 h-8 w-8" />
+  }
+  if (query.error || !query.data) {
+    if (isNativeUi()) return <MobileErrorState message="Consulta não encontrada" />
+    return <ErrorState message="Consulta não encontrada" />
+  }
+
+  const recordAfterSession =
+    physioQuery.data && query.data.status === 'completed' ? (
+      <ClinicalRecordWorkspace
+        appointmentId={query.data.id}
+        physiotherapistId={physioQuery.data.id}
+        patientId={query.data.patient_id}
+      />
+    ) : null
+
+  if (isNativeUi()) {
+    return (
+      <div className="flex flex-col gap-4">
+        <AppointmentSession appointment={query.data} role="physiotherapist" />
+        {recordAfterSession}
+      </div>
+    )
+  }
 
   return (
-    
-      <div className="space-y-6">
-        <AppointmentSession appointment={query.data} role="physiotherapist" />
-        {physioQuery.data && query.data.status === 'completed' && (
-          <ClinicalRecordWorkspace
-            appointmentId={query.data.id}
-            physiotherapistId={physioQuery.data.id}
-            patientId={query.data.patient_id}
-          />
-        )}
-      </div>
-    
+    <div className="space-y-6">
+      <AppointmentSession appointment={query.data} role="physiotherapist" />
+      {recordAfterSession}
+    </div>
   )
 }
 

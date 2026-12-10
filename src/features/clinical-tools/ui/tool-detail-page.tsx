@@ -1,4 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
+import { isNativeUi } from '@/shared/native'
+import { cn } from '@/shared/lib/utils'
 import { Link, useParams } from 'react-router-dom'
 import { pt } from '@/shared/config/i18n/pt'
 import { ROUTES } from '@/shared/config/routes'
@@ -84,14 +86,22 @@ export function PhysioToolDetailPage() {
     return item ? [item] : []
   })
 
-  return (
-    
-      <article className="mx-auto max-w-3xl space-y-6">
-        <Button variant="ghost" size="sm" asChild>
-          <Link to={ROUTES.physio.tools}>{pt.tools.back}</Link>
-        </Button>
+  const nativeDense = isNativeUi()
 
-        <header className="space-y-3">
+  return (
+      <article
+        className={cn(
+          'mx-auto max-w-3xl',
+          nativeDense ? 'mp-tool-detail -mx-3 space-y-4 px-3' : 'space-y-6'
+        )}
+      >
+        {!nativeDense ? (
+          <Button variant="ghost" size="sm" asChild>
+            <Link to={ROUTES.physio.tools}>{pt.tools.back}</Link>
+          </Button>
+        ) : null}
+
+        <header className={cn('space-y-3', nativeDense && 'space-y-2')}>
           <div className="flex items-start justify-between gap-3">
             <h1 className="page-title">{tool.name}</h1>
             <FavoriteButton

@@ -52,6 +52,7 @@ vi.mock('@/features/auth/api/auth-api', () => ({
   signOut: vi.fn(async () => undefined),
 }))
 
+import { pt } from '@/shared/config/i18n/pt'
 import { AppLayout } from '@/widgets/layout/app-layout'
 
 function renderLayout(path = '/physio/dashboard') {
@@ -95,5 +96,15 @@ describe('MobilePhysioShell branch', () => {
     expect(document.querySelector('.mp-floating-tab-bar')).toBeNull()
     expect(document.querySelector('.mobile-physio-shell')).toBeNull()
     expect(screen.getByText('dashboard-body')).toBeInTheDocument()
+  })
+
+  it('unmounts floating tab bar and shows back control on appointment session', async () => {
+    renderLayout('/physio/appointments/appt-42')
+
+    expect(await screen.findByText('dashboard-body')).toBeInTheDocument()
+    expect(document.querySelector('.mp-floating-tab-bar')).toBeNull()
+    expect(screen.getByRole('button', { name: pt.common.back })).toBeInTheDocument()
+    const main = document.querySelector('.mp-shell-main')
+    expect(main?.className).not.toMatch(/pb-\[var\(--mp-content-pad-bottom\)\]/)
   })
 })

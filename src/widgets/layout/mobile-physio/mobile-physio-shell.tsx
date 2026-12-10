@@ -46,6 +46,12 @@ const physioHubTabs: TabItem[] = [
 ]
 
 function pageTitleForPath(pathname: string): string | undefined {
+  if (
+    pathname.startsWith('/physio/appointments/') &&
+    pathname !== ROUTES.physio.appointmentNew
+  ) {
+    return pt.timeline.appointment
+  }
   const all: NavItem[] = [
     ...physioPrimaryTabs.filter((t): t is Extract<TabItem, { kind: 'link' }> => t.kind === 'link'),
     ...physioMaisItems,

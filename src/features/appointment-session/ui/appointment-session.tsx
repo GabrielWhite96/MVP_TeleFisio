@@ -15,6 +15,8 @@ import type { AppointmentModality, AppointmentStatus } from '@/shared/types/data
 import { useNavigate } from 'react-router-dom'
 import { RescheduleDialog } from '@/features/scheduling/ui/reschedule-dialog'
 import { CancelDialog } from '@/features/scheduling/ui/cancel-dialog'
+import { isNativeUi } from '@/shared/native'
+import { cn } from '@/shared/lib/utils'
 
 interface AppointmentSessionProps {
   appointment: {
@@ -130,27 +132,64 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
   const patientName = appointment.patient?.profiles?.full_name ?? 'Paciente'
   const physioName = appointment.physiotherapist?.profiles?.full_name ?? 'Fisioterapeuta'
   const sessionStatus = sessionQuery.data?.status
+  const physioNativeWorkspace = isNativeUi() && role === 'physiotherapist'
+  const cardSurface = physioNativeWorkspace
+    ? 'overflow-hidden rounded-[1.35rem] border border-[color-mix(in_oklab,var(--color-ink)_8%,transparent)] bg-[var(--color-card)] shadow-none'
+    : undefined
+  const statusBadges = (
+    <div className={cn('flex flex-wrap gap-1.5', !physioNativeWorkspace && 'gap-2')}>
+      <Badge className={physioNativeWorkspace ? 'text-xs' : undefined}>
+        {MODALITY_LABELS[appointment.modality]}
+      </Badge>
+      <Badge variant="secondary" className={physioNativeWorkspace ? 'text-xs' : undefined}>
+        {APPOINTMENT_STATUS_LABELS[appointment.status]}
+      </Badge>
+      {sessionStatus ? (
+        <Badge variant="outline" className={physioNativeWorkspace ? 'text-xs' : undefined}>
+          Sessão: {sessionStatus}
+        </Badge>
+      ) : null}
+    </div>
+  )
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="page-title">Consulta</h1>
-          <p className="text-[var(--color-muted-foreground)]">{formatDateTime(appointment.scheduled_at)}</p>
+    <div
+      className={cn(
+        physioNativeWorkspace
+          ? 'mp-appointment-session -mx-3 flex flex-col gap-3 px-3 pb-1'
+          : 'space-y-6'
+      )}
+    >
+      {physioNativeWorkspace ? (
+        <header className="flex flex-wrap items-start justify-between gap-2 pb-0.5">
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <p className="truncate font-display text-lg font-semibold tracking-tight text-[var(--color-ink)]">
+              {patientName}
+            </p>
+            <p className="text-xs text-[var(--color-muted-foreground)]">
+              {formatDateTime(appointment.scheduled_at)}
+            </p>
+          </div>
+          {statusBadges}
+        </header>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="page-title">Consulta</h1>
+            <p className="text-[var(--color-muted-foreground)]">{formatDateTime(appointment.scheduled_at)}</p>
+          </div>
+          {statusBadges}
         </div>
-        <div className="flex gap-2">
-          <Badge>{MODALITY_LABELS[appointment.modality]}</Badge>
-          <Badge variant="secondary">{APPOINTMENT_STATUS_LABELS[appointment.status]}</Badge>
-          {sessionStatus && <Badge variant="outline">Sessão: {sessionStatus}</Badge>}
-        </div>
-      </div>
+      )}
 
       {appointment.modality === 'telehealth' ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{pt.appointment.telehealth}</CardTitle>
+        <Card className={cardSurface}>
+          <CardHeader className={physioNativeWorkspace ? 'px-4 py-3' : undefined}>
+            <CardTitle className={physioNativeWorkspace ? 'text-base' : undefined}>
+              {pt.appointment.telehealth}
+            </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className={cn('space-y-4', physioNativeWorkspace && 'px-4 pb-4 pt-0')}>
             <div className="relative flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-slate-900 text-white">
               {role === 'patient' && !connected ? (
                 <div className="space-y-3 px-6 text-center">
@@ -191,13 +230,28 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
             </div>
             {(role !== 'patient' || connected) && (
               <div className="flex justify-center gap-2">
-                <Button variant={micOn ? 'secondary' : 'destructive'} size="icon" onClick={toggleMic}>
+                <Button
+                  variant={micOn ? 'secondary' : 'destructive'}
+                  size="icon"
+                  className={physioNativeWorkspace ? 'min-h-[var(--mp-hit)] min-w-[var(--mp-hit)]' : undefined}
+                  onClick={toggleMic}
+                >
                   {micOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
                 </Button>
-                <Button variant={camOn ? 'secondary' : 'destructive'} size="icon" onClick={toggleCam}>
+                <Button
+                  variant={camOn ? 'secondary' : 'destructive'}
+                  size="icon"
+                  className={physioNativeWorkspace ? 'min-h-[var(--mp-hit)] min-w-[var(--mp-hit)]' : undefined}
+                  onClick={toggleCam}
+                >
                   {camOn ? <Video className="h-4 w-4" /> : <VideoOff className="h-4 w-4" />}
                 </Button>
-                <Button variant="destructive" size="icon" onClick={() => void hangUp()}>
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  className={physioNativeWorkspace ? 'min-h-[var(--mp-hit)] min-w-[var(--mp-hit)]' : undefined}
+                  onClick={() => void hangUp()}
+                >
                   <PhoneOff className="h-4 w-4" />
                 </Button>
               </div>
@@ -209,22 +263,24 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
           </CardContent>
         </Card>
       ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle>{pt.appointment.homeVisit}</CardTitle>
+        <Card className={cardSurface}>
+          <CardHeader className={physioNativeWorkspace ? 'px-4 py-3' : undefined}>
+            <CardTitle className={physioNativeWorkspace ? 'text-base' : undefined}>
+              {pt.appointment.homeVisit}
+            </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className={cn('space-y-3', physioNativeWorkspace && 'px-4 pb-4 pt-0')}>
             {role === 'patient' ? (
               <div>
                 <p className="text-sm font-medium">{pt.appointment.yourPhysioComes}</p>
                 <p>{physioName}</p>
               </div>
-            ) : (
+            ) : !physioNativeWorkspace ? (
               <div>
                 <p className="text-sm font-medium">Paciente</p>
                 <p>{patientName}</p>
               </div>
-            )}
+            ) : null}
             <div>
               <p className="text-sm font-medium">{pt.appointment.address}</p>
               <p>
@@ -235,10 +291,12 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
                   'Endereço não informado'}
               </p>
             </div>
-            <div>
-              <p className="text-sm font-medium">{pt.appointment.when}</p>
-              <p>{formatDateTime(appointment.scheduled_at)}</p>
-            </div>
+            {!physioNativeWorkspace ? (
+              <div>
+                <p className="text-sm font-medium">{pt.appointment.when}</p>
+                <p>{formatDateTime(appointment.scheduled_at)}</p>
+              </div>
+            ) : null}
             {appointment.notes && (
               <div>
                 <p className="text-sm font-medium">Observações</p>
@@ -250,15 +308,38 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
       )}
 
       {role === 'physiotherapist' && appointment.status !== 'completed' && appointment.status !== 'cancelled' && (
-        <div className="flex flex-wrap gap-2">
-          {appointment.status === 'scheduled' && (
-            <Button onClick={() => statusMutation.mutate('confirmed')}>Confirmar</Button>
+        <div
+          className={cn(
+            'flex flex-wrap gap-2',
+            physioNativeWorkspace && 'grid grid-cols-2 gap-2 pb-2'
           )}
-          <Button onClick={() => statusMutation.mutate('completed')}>{pt.appointment.complete}</Button>
-          <Button variant="outline" onClick={() => setRescheduleOpen(true)}>
+        >
+          {appointment.status === 'scheduled' && (
+            <Button
+              className={physioNativeWorkspace ? 'min-h-[var(--mp-hit)] col-span-2' : undefined}
+              onClick={() => statusMutation.mutate('confirmed')}
+            >
+              Confirmar
+            </Button>
+          )}
+          <Button
+            className={physioNativeWorkspace ? 'min-h-[var(--mp-hit)]' : undefined}
+            onClick={() => statusMutation.mutate('completed')}
+          >
+            {pt.appointment.complete}
+          </Button>
+          <Button
+            variant="outline"
+            className={physioNativeWorkspace ? 'min-h-[var(--mp-hit)]' : undefined}
+            onClick={() => setRescheduleOpen(true)}
+          >
             {pt.appointment.reschedule}
           </Button>
-          <Button variant="outline" onClick={() => statusMutation.mutate('no_show')}>
+          <Button
+            variant="outline"
+            className={physioNativeWorkspace ? 'min-h-[var(--mp-hit)] col-span-2' : undefined}
+            onClick={() => statusMutation.mutate('no_show')}
+          >
             {pt.appointment.noShow}
           </Button>
         </div>
