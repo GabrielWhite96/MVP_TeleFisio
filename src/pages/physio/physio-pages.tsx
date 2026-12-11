@@ -31,6 +31,7 @@ import { PatientInvitePanel } from '@/features/patients/ui/patient-invite-panel'
 import { PhysioCreateAppointmentForm } from '@/features/appointments/ui/physio-create-appointment-form'
 import { PhysioAgenda } from '@/features/physio-agenda/ui/physio-agenda'
 import { PhysioAgendaMobile } from '@/features/physio-agenda/ui/physio-agenda-mobile'
+import { PhysioPatientsMobileList } from '@/features/physio-mobile-patients/ui/physio-patients-mobile-list'
 import { PhysioMobileDashboard } from '@/features/physio-mobile-dashboard/ui/physio-mobile-dashboard'
 import { PatientBillingPanel } from '@/features/billing/ui/patient-billing-panel'
 import { PhysioBillingOverview } from '@/features/billing/ui/physio-billing-overview'
@@ -495,6 +496,29 @@ export function PhysioPatientsPage() {
   }, [patientsQuery.data, search, clinicalFilter, accountFilter])
 
   const practiceOpen = !physioQuery.data || canManagePractice(physioQuery.data)
+
+  if (isNativeUi()) {
+    const patientsError =
+      patientsQuery.isError || physioQuery.isError
+        ? 'Não foi possível carregar os pacientes'
+        : null
+
+    return (
+      <PhysioPatientsMobileList
+        patients={patientsQuery.data ?? []}
+        loading={
+          (patientsQuery.isLoading && !patientsQuery.data) ||
+          (physioQuery.isLoading && !physioQuery.data)
+        }
+        error={patientsError}
+        onRetry={() => {
+          void physioQuery.refetch()
+          void patientsQuery.refetch()
+        }}
+        practiceOpen={practiceOpen}
+      />
+    )
+  }
 
   return (
     <div className="space-y-3 md:space-y-6">
