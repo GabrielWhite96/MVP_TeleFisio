@@ -30,6 +30,7 @@ import { ClinicalStatusActions } from '@/features/patients/ui/clinical-status-ac
 import { PatientInvitePanel } from '@/features/patients/ui/patient-invite-panel'
 import { PhysioCreateAppointmentForm } from '@/features/appointments/ui/physio-create-appointment-form'
 import { PhysioAgenda } from '@/features/physio-agenda/ui/physio-agenda'
+import { PhysioMobileDashboard } from '@/features/physio-mobile-dashboard/ui/physio-mobile-dashboard'
 import { PatientBillingPanel } from '@/features/billing/ui/patient-billing-panel'
 import { PhysioBillingOverview } from '@/features/billing/ui/physio-billing-overview'
 import { queryKeys } from '@/shared/api/query-keys'
@@ -50,6 +51,7 @@ import {
 } from '@/shared/config/routes'
 import { pt } from '@/shared/config/i18n/pt'
 import { isToday, isUpcoming } from '@/shared/lib/dates'
+import { isNativeUi } from '@/shared/native'
 import { ChevronRight, AlertTriangle, UserPlus, CalendarPlus, BarChart3 } from 'lucide-react'
 import type { PatientAccountStatus, PatientClinicalStatus } from '@/shared/types/database'
 
@@ -116,6 +118,16 @@ export function PhysioDashboardPage() {
   }
 
   if (physioQuery.isLoading) {
+    if (isNativeUi()) {
+      return <PhysioMobileDashboard
+        loading
+        nextAppointment={null}
+        atRisk={[]}
+        awaitingPatients={[]}
+        unreadReminders={[]}
+        onboarding={null}
+      />
+    }
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
         <LoadingSpinner className="h-8 w-8" />
@@ -125,6 +137,38 @@ export function PhysioDashboardPage() {
 
   if (physioQuery.data && !practiceOpen) {
     return <InactivePracticeHub />
+  }
+
+  if (isNativeUi()) {
+    const nextAppointment = today[0] ?? upcoming[0] ?? null
+    const dashboardError =
+      appointmentsQuery.isError || patientsQuery.isError || atRiskQuery.isError
+        ? 'Não foi possível carregar o painel'
+        : null
+
+    return (
+      <PhysioMobileDashboard
+        loading={appointmentsQuery.isLoading && !appointmentsQuery.data}
+        error={dashboardError}
+        onRetry={() => {
+          void appointmentsQuery.refetch()
+          void patientsQuery.refetch()
+          void atRiskQuery.refetch()
+          void onboardingQuery.refetch()
+          void notificationsQuery.refetch()
+        }}
+        nextAppointment={nextAppointment}
+        atRisk={atRiskQuery.data ?? []}
+        awaitingPatients={awaitingPatients.map((p) => ({ id: p.id, full_name: p.full_name }))}
+        unreadReminders={unreadReminders.map((n) => ({
+          id: n.id,
+          title: n.title,
+          body: n.body,
+        }))}
+        onboarding={onboardingQuery.data ?? null}
+        practiceOpen={practiceOpen}
+      />
+    )
   }
 
   return (
