@@ -22,13 +22,26 @@ describe('MobileSheet', () => {
 
   it('renders title and children when open', () => {
     render(
-      <MobileSheet open title="Mais" subtitle="Dra. Teste" onClose={vi.fn()}>
+      <MobileSheet open title="Mais" subtitle="Dra. Teste" onClose={vi.fn()} disableRefraction>
         <p>lista mais</p>
       </MobileSheet>
     )
     expect(screen.getByRole('dialog', { name: /mais/i })).toBeInTheDocument()
     expect(screen.getByText('lista mais')).toBeInTheDocument()
     expect(screen.getByText('Dra. Teste')).toBeInTheDocument()
+  })
+
+  it('uses floating liquid-glass panel (solto)', () => {
+    render(
+      <MobileSheet open title="Mais" onClose={vi.fn()} disableRefraction>
+        <p>lista</p>
+      </MobileSheet>
+    )
+    const dialog = screen.getByRole('dialog', { name: /mais/i })
+    expect(dialog.className).toContain('mp-liquid-glass')
+    expect(dialog.className).toContain('mp-liquid-glass--regular')
+    expect(dialog.className).toContain('left-[var(--mp-sheet-inset)]')
+    expect(dialog.className).toContain('rounded-[var(--mp-sheet-radius)]')
   })
 })
 

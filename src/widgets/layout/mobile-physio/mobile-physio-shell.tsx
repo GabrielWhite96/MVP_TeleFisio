@@ -140,6 +140,7 @@ export function MobilePhysioShell({
         <FloatingGlassTabBar
           items={tabs}
           isActive={isActive}
+          disableRefraction={androidOpaqueGlass}
           onAction={(id) => {
             if (id === 'more') setMaisOpen(true)
           }}
@@ -152,9 +153,10 @@ export function MobilePhysioShell({
           onClose={() => setMaisOpen(false)}
           title={profileName}
           subtitle={pt.physio.accountLabel}
+          disableRefraction={androidOpaqueGlass}
         >
           <nav aria-label="Mais">
-            <ul className="flex flex-col gap-0.5">
+            <ul className="flex flex-col gap-2">
               {physioMaisItems.map((item) => {
                 const Icon = item.icon
                 const active = isActive(item.href)
@@ -164,7 +166,7 @@ export function MobilePhysioShell({
                       to={item.href}
                       onClick={() => setMaisOpen(false)}
                       className={cn(
-                        'flex min-h-[var(--mp-hit)] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition-transform',
+                        'flex min-h-[var(--mp-hit)] items-center gap-3.5 rounded-2xl px-4 py-3.5 text-sm font-bold transition-transform',
                         pressClass,
                         active
                           ? 'bg-[color-mix(in_oklab,var(--color-primary)_12%,transparent)] text-[var(--color-primary)]'
@@ -172,7 +174,7 @@ export function MobilePhysioShell({
                       )}
                       style={pressStyle}
                     >
-                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      <Icon className="size-[1.125rem] shrink-0" aria-hidden="true" />
                       {item.label}
                     </Link>
                   </li>
@@ -181,12 +183,12 @@ export function MobilePhysioShell({
             </ul>
           </nav>
 
-          <div className="mt-3 border-t border-[color-mix(in_oklab,var(--color-ink)_8%,transparent)] pt-3">
-            <div className="mb-2 flex gap-2">
+          <div className="mt-5 border-t border-[color-mix(in_oklab,var(--color-ink)_8%,transparent)] pt-5">
+            <div className="mb-3 flex gap-2.5">
               <button
                 type="button"
                 className={cn(
-                  'flex-1 rounded-xl px-3 py-2 text-xs font-bold',
+                  'flex-1 rounded-2xl px-3 py-2.5 text-xs font-bold',
                   locale === 'pt'
                     ? 'bg-[color-mix(in_oklab,var(--color-primary)_14%,transparent)] text-[var(--color-ink)]'
                     : 'bg-[color-mix(in_oklab,var(--color-ink)_6%,transparent)] text-[var(--color-ink)]/55'
@@ -198,7 +200,7 @@ export function MobilePhysioShell({
               <button
                 type="button"
                 className={cn(
-                  'flex-1 rounded-xl px-3 py-2 text-xs font-bold',
+                  'flex-1 rounded-2xl px-3 py-2.5 text-xs font-bold',
                   locale === 'en'
                     ? 'bg-[color-mix(in_oklab,var(--color-primary)_14%,transparent)] text-[var(--color-ink)]'
                     : 'bg-[color-mix(in_oklab,var(--color-ink)_6%,transparent)] text-[var(--color-ink)]/55'
@@ -211,7 +213,7 @@ export function MobilePhysioShell({
             <button
               type="button"
               className={cn(
-                'flex min-h-[var(--mp-hit)] w-full items-center justify-center gap-2 rounded-xl bg-[color-mix(in_oklab,var(--color-ink)_6%,transparent)] px-3 py-2.5 text-sm font-bold text-[var(--color-ink)] transition-transform',
+                'flex min-h-[var(--mp-hit)] w-full items-center justify-center gap-2 rounded-2xl bg-[color-mix(in_oklab,var(--color-ink)_6%,transparent)] px-4 py-3 text-sm font-bold text-[var(--color-ink)] transition-transform',
                 pressClass
               )}
               style={pressStyle}

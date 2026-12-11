@@ -3,17 +3,35 @@
 .mp-top-bar {
   --mp-tab-inset: 0.75rem;
   --mp-tab-bottom: max(0.75rem, env(safe-area-inset-bottom));
-  --mp-radius-bar: 1.4rem;
-  /* Liquid glass: translucent tint so blur + saturate can read through */
-  --mp-glass-bg: color-mix(in oklab, white 38%, transparent);
-  --mp-glass-border: color-mix(in oklab, white 68%, var(--color-ink) 6%);
-  --mp-glass-fallback: color-mix(in oklab, white 94%, var(--color-secondary) 6%);
-  --mp-glass-blur: 28px;
-  --mp-glass-saturate: 1.85;
+  --mp-radius-bar: 1.5rem;
+  /* Floating Mais sheet — solto / loose */
+  --mp-sheet-inset: 0.875rem;
+  --mp-sheet-bottom: max(1.125rem, env(safe-area-inset-bottom));
+  --mp-sheet-radius: 1.75rem;
+  --mp-sheet-top-clear: 5.5rem;
+  /* Liquid glass tokens (dabit3 + apple-glass kit recipe) */
+  --mp-glass-blur: 14px;
+  --mp-glass-saturate: 180%;
+  --mp-glass-luma: 1.05;
+  --mp-glass-tint: rgb(255 255 255 / 0.42);
+  --mp-glass-glow: rgb(255 255 255 / 0.5);
+  --mp-glass-edge-top: rgb(255 255 255 / 0.9);
+  --mp-glass-edge-side: rgb(255 255 255 / 0.3);
+  --mp-glass-edge-low: rgb(0 0 0 / 0.035);
+  --mp-glass-edge-bottom: rgb(0 0 0 / 0.07);
+  --mp-glass-rim:
+    inset 1.5px 1.5px 1px -1px rgb(255 255 255 / 0.9),
+    inset -1.5px -1.5px 1px -1px rgb(255 255 255 / 0.55),
+    inset 0 0 12px 0 rgb(255 255 255 / 0.22),
+    inset 0 -8px 14px -12px rgb(0 0 0 / 0.12);
   --mp-glass-shadow:
-    0 12px 40px -12px color-mix(in oklab, var(--color-ink) 28%, transparent),
-    0 2px 10px -2px color-mix(in oklab, var(--color-ink) 12%, transparent),
-    0 0 0 0.5px color-mix(in oklab, white 40%, transparent);
+    0 8px 24px -10px rgb(0 0 0 / 0.2),
+    0 1px 3px 0 rgb(0 0 0 / 0.06);
+  --mp-glass-fallback: color-mix(in oklab, white 94%, var(--color-secondary) 6%);
+  --mp-glass-solid-edge: color-mix(in oklab, var(--color-ink) 8%, transparent);
+  /* Legacy aliases kept for any leftover refs */
+  --mp-glass-bg: var(--mp-glass-tint);
+  --mp-glass-border: transparent;
   --mp-content-pad-bottom: calc(4.75rem + env(safe-area-inset-bottom));
   --mp-hit: 2.75rem; /* 44px */
   --mp-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -41,21 +59,43 @@
 }
 
 /*
- * Floating tab bar — Apple-like liquid / frosted glass.
- * Layers: blur+saturate backdrop, translucent fill, specular wash, refraction rim.
- * Static blur only (not animated) — safe above the animated-blur budget.
+ * Shared Liquid Glass material — navigation layer only.
+ * Layers: (1) SVG refraction lens sibling when supported,
+ * (2) blur+saturate+brightness frost + tint,
+ * (3) top glow ::before, (4) specular hairline ::after, (5) bevel rim.
  */
-.mobile-physio-shell .mp-floating-tab-bar {
+.mp-liquid-glass {
+  position: relative;
   isolation: isolate;
-  background: var(--mp-glass-bg);
-  border: 0.5px solid var(--mp-glass-border);
-  box-shadow: var(--mp-glass-shadow);
-  backdrop-filter: blur(var(--mp-glass-blur)) saturate(var(--mp-glass-saturate));
-  -webkit-backdrop-filter: blur(var(--mp-glass-blur)) saturate(var(--mp-glass-saturate));
+  background: var(--mp-glass-tint);
+  border: none;
+  -webkit-backdrop-filter: blur(var(--mp-glass-blur)) saturate(var(--mp-glass-saturate))
+    brightness(var(--mp-glass-luma));
+  backdrop-filter: blur(var(--mp-glass-blur)) saturate(var(--mp-glass-saturate))
+    brightness(var(--mp-glass-luma));
+  box-shadow: var(--mp-glass-rim), var(--mp-glass-shadow);
 }
 
-/* Specular wash — light catching the top of the material */
-.mobile-physio-shell .mp-floating-tab-bar::before {
+/* Milky: denser fill for tab bars that hold labels */
+.mp-liquid-glass--milky {
+  --mp-glass-tint: rgb(255 255 255 / 0.62);
+  --mp-glass-blur: 16px;
+  --mp-glass-saturate: 175%;
+}
+
+/* Regular: floating sheet / menu */
+.mp-liquid-glass--regular {
+  --mp-glass-tint: rgb(255 255 255 / 0.48);
+  --mp-glass-blur: 20px;
+  --mp-glass-saturate: 180%;
+  --mp-glass-luma: 1.04;
+  --mp-glass-shadow:
+    0 16px 40px -14px rgb(0 0 0 / 0.22),
+    0 2px 6px -2px rgb(0 0 0 / 0.06);
+}
+
+/* Glow — light pooled under the top edge (pane thickness) */
+.mp-liquid-glass::before {
   content: "";
   pointer-events: none;
   position: absolute;
@@ -64,79 +104,116 @@
   border-radius: inherit;
   background: linear-gradient(
     180deg,
-    color-mix(in oklab, white 62%, transparent) 0%,
-    color-mix(in oklab, white 14%, transparent) 36%,
-    transparent 64%
+    var(--mp-glass-glow),
+    transparent min(60%, 1.25rem)
   );
 }
 
-/* Refraction rim — bright inner lip + soft bottom density */
-.mobile-physio-shell .mp-floating-tab-bar::after {
+/* Specular hairline — brightest on top, fades down sides (never a flat ring) */
+.mp-liquid-glass::after {
   content: "";
   pointer-events: none;
   position: absolute;
   inset: 0;
   z-index: 2;
   border-radius: inherit;
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, white 72%, transparent),
-    inset 0 -0.5px 0 color-mix(in oklab, var(--color-ink) 10%, transparent),
-    inset 0 0 0 0.5px color-mix(in oklab, white 38%, transparent);
+  padding: 1px;
   background: linear-gradient(
-    165deg,
-    color-mix(in oklab, white 18%, transparent) 0%,
-    transparent 40%,
-    color-mix(in oklab, var(--color-ink) 5%, transparent) 100%
+    180deg,
+    var(--mp-glass-edge-top) 0,
+    var(--mp-glass-edge-side) min(45%, 1.25rem),
+    var(--mp-glass-edge-low) calc(100% - min(30%, 1rem)),
+    var(--mp-glass-edge-bottom) 100%
   );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
 }
 
-/* Android / WebView glass fallback when backdrop-filter is unavailable */
+/* Android / WebView: no backdrop-filter support → solid */
 @supports not ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
-  .mobile-physio-shell .mp-floating-tab-bar,
-  .mobile-physio-shell .mp-sheet-panel {
-    backdrop-filter: none;
+  .mp-liquid-glass {
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     background: var(--mp-glass-fallback);
-  }
-
-  .mobile-physio-shell .mp-floating-tab-bar {
+    --mp-glass-rim: 0 0 #0000;
     box-shadow:
       0 8px 24px -8px color-mix(in oklab, var(--color-ink) 16%, transparent),
-      0 0 0 0.5px color-mix(in oklab, white 50%, transparent);
+      0 0 0 0.5px var(--mp-glass-solid-edge);
   }
 
-  .mobile-physio-shell .mp-floating-tab-bar::before {
-    opacity: 0.55;
+  .mp-liquid-glass::before {
+    opacity: 0.45;
   }
 
-  .mobile-physio-shell .mp-floating-tab-bar::after {
+  .mp-liquid-glass::after {
     opacity: 0.7;
+  }
+
+  .mp-liquid-glass-lens {
+    display: none;
   }
 }
 
 /*
  * Android WebViews often advertise backdrop-filter but paint poorly.
- * Prefer a solid/translucent bar over frosted glass on that platform.
+ * Prefer a solid/translucent surface over frosted glass on that platform.
  */
+.mobile-physio-shell.mp-android-opaque-glass .mp-liquid-glass,
 .mobile-physio-shell.mp-android-opaque-glass .mp-floating-tab-bar,
 .mobile-physio-shell.mp-android-opaque-glass .mp-sheet-panel {
-  backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
   background: var(--mp-glass-fallback);
-}
-
-.mobile-physio-shell.mp-android-opaque-glass .mp-floating-tab-bar {
+  --mp-glass-rim: 0 0 #0000;
   box-shadow:
     0 8px 24px -8px color-mix(in oklab, var(--color-ink) 16%, transparent),
-    0 0 0 0.5px color-mix(in oklab, white 50%, transparent);
+    0 0 0 0.5px var(--mp-glass-solid-edge);
 }
 
-.mobile-physio-shell.mp-android-opaque-glass .mp-floating-tab-bar::before {
-  opacity: 0.5;
+.mobile-physio-shell.mp-android-opaque-glass .mp-liquid-glass::before {
+  opacity: 0.4;
 }
 
-.mobile-physio-shell.mp-android-opaque-glass .mp-floating-tab-bar::after {
+.mobile-physio-shell.mp-android-opaque-glass .mp-liquid-glass::after {
   opacity: 0.65;
+}
+
+.mobile-physio-shell.mp-android-opaque-glass .mp-liquid-glass-lens {
+  display: none !important;
+}
+
+/* Reduce Transparency → frostier / near-solid (Chrome 118+) */
+@media (prefers-reduced-transparency: reduce) {
+  .mp-liquid-glass {
+    --mp-glass-tint: rgb(255 255 255 / 0.88);
+    --mp-glass-blur: 0px;
+    --mp-glass-saturate: 100%;
+    --mp-glass-luma: 1;
+  }
+
+  .mp-liquid-glass-lens {
+    display: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .mp-liquid-glass {
+    background: var(--mp-glass-fallback) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline: 1px solid var(--color-ink);
+    --mp-glass-rim: 0 0 #0000;
+    box-shadow: none;
+  }
+
+  .mp-liquid-glass::before,
+  .mp-liquid-glass::after,
+  .mp-liquid-glass-lens {
+    display: none !important;
+  }
 }
 
 /*
