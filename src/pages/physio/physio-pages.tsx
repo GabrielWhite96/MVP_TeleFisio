@@ -30,6 +30,7 @@ import { ClinicalStatusActions } from '@/features/patients/ui/clinical-status-ac
 import { PatientInvitePanel } from '@/features/patients/ui/patient-invite-panel'
 import { PhysioCreateAppointmentForm } from '@/features/appointments/ui/physio-create-appointment-form'
 import { PhysioAgenda } from '@/features/physio-agenda/ui/physio-agenda'
+import { PhysioAgendaMobile } from '@/features/physio-agenda/ui/physio-agenda-mobile'
 import { PhysioMobileDashboard } from '@/features/physio-mobile-dashboard/ui/physio-mobile-dashboard'
 import { PatientBillingPanel } from '@/features/billing/ui/patient-billing-panel'
 import { PhysioBillingOverview } from '@/features/billing/ui/physio-billing-overview'
@@ -407,14 +408,35 @@ export function PhysioAgendaPage() {
     enabled: !!physioQuery.data?.id,
   })
 
-  return (
-    
-      <PhysioAgenda
+  if (isNativeUi()) {
+    const agendaError =
+      appointmentsQuery.isError || physioQuery.isError
+        ? 'Não foi possível carregar a agenda'
+        : null
+
+    return (
+      <PhysioAgendaMobile
         appointments={appointmentsQuery.data ?? []}
-        loading={appointmentsQuery.isLoading || physioQuery.isLoading}
+        loading={
+          (appointmentsQuery.isLoading && !appointmentsQuery.data) ||
+          (physioQuery.isLoading && !physioQuery.data)
+        }
+        error={agendaError}
+        onRetry={() => {
+          void physioQuery.refetch()
+          void appointmentsQuery.refetch()
+        }}
         physiotherapistId={physioQuery.data?.id ?? ''}
       />
-    
+    )
+  }
+
+  return (
+    <PhysioAgenda
+      appointments={appointmentsQuery.data ?? []}
+      loading={appointmentsQuery.isLoading || physioQuery.isLoading}
+      physiotherapistId={physioQuery.data?.id ?? ''}
+    />
   )
 }
 
