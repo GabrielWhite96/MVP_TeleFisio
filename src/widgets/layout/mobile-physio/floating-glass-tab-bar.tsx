@@ -53,15 +53,12 @@ export function FloatingGlassTabBar({
       className={cn(
         'mp-floating-tab-bar pointer-events-auto fixed z-40 grid grid-cols-4 gap-1',
         'left-[var(--mp-tab-inset)] right-[var(--mp-tab-inset)] bottom-[var(--mp-tab-bottom)]',
-        'rounded-[var(--mp-radius-bar)] border border-[var(--mp-glass-border)]',
-        'bg-[var(--mp-glass-bg)] shadow-[0_8px_24px_color-mix(in_oklab,var(--color-ink)_12%,transparent)]',
-        'backdrop-blur-xl supports-[not(backdrop-filter)]:bg-[var(--mp-glass-fallback)]',
-        'px-1.5 py-1.5'
+        'rounded-[var(--mp-radius-bar)] px-1.5 py-1.5',
       )}
     >
       {indicator ? (
         <span
-          className="pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-xl bg-[color-mix(in_oklab,var(--color-primary)_14%,transparent)]"
+          className="pointer-events-none absolute top-1.5 bottom-1.5 left-0 z-[3] rounded-xl bg-[color-mix(in_oklab,var(--color-primary)_14%,transparent)]"
           style={{
             width: indicator.width,
             transform: `translateX(${indicator.x}px)`,

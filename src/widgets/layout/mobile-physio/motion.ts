@@ -4,6 +4,8 @@ export const MP_MOTION = {
   pressScale: 0.97,
   indicatorMs: 280,
   sheetMs: 280,
+  enterMs: 280,
+  staggerMs: 48,
 } as const
 
 export function prefersReducedMotion(): boolean {

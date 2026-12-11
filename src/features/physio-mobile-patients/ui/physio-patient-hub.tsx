@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   BarChart3,
@@ -144,28 +144,28 @@ function PatientHubHome({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-2">
           {!hasAssessment ? (
-            <RichButton asChild color="teal" size="sm" className="min-h-[var(--mp-hit,2.75rem)] rounded-xl px-4">
-              <Link to={recordsHref} state={FROM_HUB_STATE}>{pt.physio.startAssessment}</Link>
-            </RichButton>
+            <HubPrimaryAction to={recordsHref} state={FROM_HUB_STATE} reduce={reduce}>
+              {pt.physio.startAssessment}
+            </HubPrimaryAction>
           ) : canManagePractice ? (
-            <RichButton asChild color="teal" size="sm" className="min-h-[var(--mp-hit,2.75rem)] gap-1.5 rounded-xl px-4">
-              <Link to={newAppointmentHref}>
-                <CalendarPlus className="size-4" aria-hidden />
-                {pt.physio.newAppointment}
-              </Link>
-            </RichButton>
+            <HubPrimaryAction to={newAppointmentHref} reduce={reduce}>
+              <CalendarPlus className="size-4" aria-hidden />
+              {pt.physio.newAppointment}
+            </HubPrimaryAction>
           ) : null}
-          {!hasAssessment && canManagePractice ? (
-            <SecondaryAction to={newAppointmentHref} icon={CalendarPlus} label={pt.physio.newAppointment} reduce={reduce} />
-          ) : null}
-          <SecondaryAction
-            to={ROUTES.physio.patientReport(patient.id)}
-            icon={BarChart3}
-            label={pt.report.open}
-            reduce={reduce}
-          />
+          <div className="flex flex-wrap gap-2">
+            {!hasAssessment && canManagePractice ? (
+              <SecondaryAction to={newAppointmentHref} icon={CalendarPlus} label={pt.physio.newAppointment} reduce={reduce} />
+            ) : null}
+            <SecondaryAction
+              to={ROUTES.physio.patientReport(patient.id)}
+              icon={BarChart3}
+              label={pt.report.open}
+              reduce={reduce}
+            />
+          </div>
         </div>
       </header>
 
@@ -201,6 +201,29 @@ function PatientHubHome({
   )
 }
 
+const hubPrimaryClassName =
+  'h-auto min-h-[var(--mp-hit,2.75rem)] w-full justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-md transition-[filter,transform] active:scale-[0.97]'
+
+function HubPrimaryAction({
+  to,
+  state,
+  reduce,
+  children,
+}: {
+  to: string
+  state?: typeof FROM_HUB_STATE
+  reduce: boolean
+  children: ReactNode
+}) {
+  return (
+    <RichButton asChild color="teal" size="default" className={hubPrimaryClassName} style={pressStyle(reduce)}>
+      <Link to={to} state={state}>
+        {children}
+      </Link>
+    </RichButton>
+  )
+}
+
 function SecondaryAction({
   to,
   icon: Icon,
@@ -215,10 +238,19 @@ function SecondaryAction({
   return (
     <Link
       to={to}
-      className="inline-flex min-h-[var(--mp-hit,2.75rem)] items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-[var(--color-primary)] transition-transform active:scale-[0.97]"
+      className={cn(
+        'inline-flex min-h-[var(--mp-hit,2.75rem)] min-w-[8.5rem] flex-1 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold',
+        'border-[color-mix(in_oklab,var(--color-primary)_34%,transparent)]',
+        'bg-[color-mix(in_oklab,var(--color-primary)_9%,var(--color-card))]',
+        'text-[var(--color-primary)]',
+        'shadow-[inset_0_1px_0_rgb(255_255_255/0.55)]',
+        'transition-[transform,background-color,border-color] active:scale-[0.97]',
+        'hover:border-[color-mix(in_oklab,var(--color-primary)_48%,transparent)]',
+        'hover:bg-[color-mix(in_oklab,var(--color-primary)_14%,var(--color-card))]',
+      )}
       style={pressStyle(reduce)}
     >
-      <Icon className="size-4" aria-hidden />
+      <Icon className="size-4 shrink-0" aria-hidden />
       {label}
     </Link>
   )
@@ -373,7 +405,12 @@ function PatientHubSummary({
               Realize a avaliação inicial para iniciar o plano terapêutico.
             </p>
           </div>
-          <RichButton asChild color="teal" size="sm" className="min-h-[var(--mp-hit,2.75rem)] rounded-xl px-4">
+          <RichButton
+            asChild
+            color="teal"
+            size="default"
+            className="h-auto min-h-[var(--mp-hit,2.75rem)] w-full justify-center rounded-xl px-4 py-2.5 text-sm font-semibold shadow-md transition-[filter,transform] active:scale-[0.97]"
+          >
             <Link to={patientHubSectionHref(ROUTES.physio.patient(patient.id), 'records')}>
               {pt.physio.startAssessment}
             </Link>

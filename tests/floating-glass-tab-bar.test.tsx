@@ -23,7 +23,7 @@ describe('FloatingGlassTabBar', () => {
     expect(screen.getByRole('button', { name: /mais/i })).toBeInTheDocument()
   })
 
-  it('keeps glass fallback class and omits press-scale under reduced motion', () => {
+  it('keeps liquid-glass class and omits press-scale under reduced motion', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query.includes('prefers-reduced-motion'),
       media: query,
@@ -47,7 +47,8 @@ describe('FloatingGlassTabBar', () => {
 
     const nav = screen.getByRole('navigation', { name: /navegação principal/i })
     expect(nav.className).toContain('mp-floating-tab-bar')
-    expect(nav.className).toContain('supports-[not(backdrop-filter)]:bg-[var(--mp-glass-fallback)]')
+    expect(nav.className).toContain('rounded-[var(--mp-radius-bar)]')
+    expect(nav.className).toContain('bottom-[var(--mp-tab-bottom)]')
     expect(screen.getByRole('button', { name: /mais/i }).className).not.toContain(
       'active:scale-[0.97]'
     )
