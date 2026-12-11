@@ -28,8 +28,21 @@
 @supports not ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
   .mobile-physio-shell .mp-floating-tab-bar,
   .mobile-physio-shell .mp-sheet-panel {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     background: var(--mp-glass-fallback);
   }
+}
+
+/*
+ * Android WebViews often advertise backdrop-filter but paint poorly.
+ * Prefer a solid/translucent bar over frosted glass on that platform.
+ */
+.mobile-physio-shell.mp-android-opaque-glass .mp-floating-tab-bar,
+.mobile-physio-shell.mp-android-opaque-glass .mp-sheet-panel {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--mp-glass-fallback);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -40,5 +53,10 @@
   .mp-sheet-backdrop,
   .mp-sheet-panel {
     transition: none !important;
+  }
+
+  /* Press scale must not snap under reduced motion (even with 0ms duration). */
+  .mobile-physio-shell :where(a, button, [role='button']):active {
+    transform: none !important;
   }
 }

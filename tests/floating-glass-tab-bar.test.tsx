@@ -1,10 +1,14 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FloatingGlassTabBar } from '@/widgets/layout/mobile-physio/floating-glass-tab-bar'
 import { physioPrimaryTabs } from '@/widgets/layout/mobile-physio/nav-config'
 
 describe('FloatingGlassTabBar', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   it('renders four tabs and Mais action', () => {
     render(
       <MemoryRouter>
@@ -17,5 +21,35 @@ describe('FloatingGlassTabBar', () => {
     )
     expect(screen.getByRole('navigation', { name: /navegação principal/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /mais/i })).toBeInTheDocument()
+  })
+
+  it('keeps glass fallback class and omits press-scale under reduced motion', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      onchange: null,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false,
+    }))
+
+    render(
+      <MemoryRouter>
+        <FloatingGlassTabBar
+          items={physioPrimaryTabs}
+          isActive={(href) => href.includes('dashboard')}
+          onAction={vi.fn()}
+        />
+      </MemoryRouter>
+    )
+
+    const nav = screen.getByRole('navigation', { name: /navegação principal/i })
+    expect(nav.className).toContain('mp-floating-tab-bar')
+    expect(nav.className).toContain('supports-[not(backdrop-filter)]:bg-[var(--mp-glass-fallback)]')
+    expect(screen.getByRole('button', { name: /mais/i }).className).not.toContain(
+      'active:scale-[0.97]'
+    )
   })
 })

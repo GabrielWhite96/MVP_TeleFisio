@@ -9,10 +9,16 @@ if (!HTMLElement.prototype.scrollTo) {
 }
 
 const isNativeUi = vi.fn(() => true)
+const getNativePlatform = vi.fn((): 'ios' | 'android' | 'web' => 'web')
 
 vi.mock('@/shared/native', async () => {
   const actual = await vi.importActual<typeof import('@/shared/native')>('@/shared/native')
-  return { ...actual, isNativeUi: () => isNativeUi(), isNativeApp: () => false }
+  return {
+    ...actual,
+    isNativeUi: () => isNativeUi(),
+    isNativeApp: () => false,
+    getNativePlatform: () => getNativePlatform(),
+  }
 })
 
 vi.mock('@/features/auth/hooks/use-auth', () => ({
@@ -76,6 +82,7 @@ describe('MobilePhysioShell branch', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     isNativeUi.mockReturnValue(true)
+    getNativePlatform.mockReturnValue('web')
   })
 
   it('renders floating physio nav and hides desktop aside when isNativeUi', async () => {
@@ -86,8 +93,18 @@ describe('MobilePhysioShell branch', () => {
     ).toBeInTheDocument()
     expect(document.querySelector('.mp-floating-tab-bar')).toBeTruthy()
     expect(document.querySelector('.mobile-physio-shell')).toBeTruthy()
+    expect(document.querySelector('.mp-android-opaque-glass')).toBeNull()
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+    expect(document.querySelector('.app-shell')).toBeNull()
     expect(screen.getByText('dashboard-body')).toBeInTheDocument()
+  })
+
+  it('applies Android opaque glass fallback class on Android platform', async () => {
+    getNativePlatform.mockReturnValue('android')
+    renderLayout()
+
+    expect(await screen.findByText('dashboard-body')).toBeInTheDocument()
+    expect(document.querySelector('.mobile-physio-shell.mp-android-opaque-glass')).toBeTruthy()
   })
 
   it('keeps desktop AppLayout chrome when isNativeUi is false', async () => {
@@ -95,6 +112,8 @@ describe('MobilePhysioShell branch', () => {
     renderLayout()
 
     expect(await screen.findByRole('complementary')).toBeInTheDocument()
+    expect(document.querySelector('.app-shell')).toBeTruthy()
+    expect(document.querySelector('.studio-field')).toBeTruthy()
     expect(document.querySelector('.mp-floating-tab-bar')).toBeNull()
     expect(document.querySelector('.mobile-physio-shell')).toBeNull()
     expect(screen.getByText('dashboard-body')).toBeInTheDocument()

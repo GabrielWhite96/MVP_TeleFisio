@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { BrandMark } from '@/shared/ui/brand'
 import { cn } from '@/shared/lib/utils'
 import { pt } from '@/shared/config/i18n/pt'
-import { MP_MOTION, prefersReducedMotion } from './motion'
+import { prefersReducedMotion, pressScaleClass, pressTransitionStyle } from './motion'
 
 export function MobilePhysioTopBar({
   title,
@@ -21,7 +21,8 @@ export function MobilePhysioTopBar({
   onOpenMais: () => void
 }) {
   const reduce = prefersReducedMotion()
-  const transitionMs = reduce ? 0 : MP_MOTION.uiMs
+  const pressClass = pressScaleClass(reduce)
+  const pressStyle = pressTransitionStyle(reduce)
 
   return (
     <header
@@ -37,8 +38,11 @@ export function MobilePhysioTopBar({
           <button
             type="button"
             onClick={onBack}
-            className="flex min-h-[var(--mp-hit)] min-w-[var(--mp-hit)] items-center justify-center rounded-xl text-[var(--color-ink)] transition-transform active:scale-[0.97]"
-            style={{ transitionDuration: `${transitionMs}ms` }}
+            className={cn(
+              'flex min-h-[var(--mp-hit)] min-w-[var(--mp-hit)] items-center justify-center rounded-xl text-[var(--color-ink)] transition-transform',
+              pressClass
+            )}
+            style={pressStyle}
             aria-label={pt.common.back}
           >
             <ChevronLeft className="size-5" aria-hidden="true" />
@@ -57,8 +61,11 @@ export function MobilePhysioTopBar({
       <div className="flex shrink-0 items-center gap-0.5">
         <Link
           to={notificationsHref}
-          className="relative flex min-h-[var(--mp-hit)] min-w-[var(--mp-hit)] items-center justify-center rounded-xl text-[var(--color-ink)] transition-transform active:scale-[0.97]"
-          style={{ transitionDuration: `${transitionMs}ms` }}
+          className={cn(
+            'relative flex min-h-[var(--mp-hit)] min-w-[var(--mp-hit)] items-center justify-center rounded-xl text-[var(--color-ink)] transition-transform',
+            pressClass
+          )}
+          style={pressStyle}
           aria-label={pt.patient.notifications}
         >
           <Bell className="size-5" aria-hidden="true" />
@@ -72,8 +79,11 @@ export function MobilePhysioTopBar({
         <button
           type="button"
           onClick={onOpenMais}
-          className="flex min-h-[var(--mp-hit)] min-w-[var(--mp-hit)] items-center justify-center rounded-xl text-[var(--color-ink)] transition-transform active:scale-[0.97]"
-          style={{ transitionDuration: `${transitionMs}ms` }}
+          className={cn(
+            'flex min-h-[var(--mp-hit)] min-w-[var(--mp-hit)] items-center justify-center rounded-xl text-[var(--color-ink)] transition-transform',
+            pressClass
+          )}
+          style={pressStyle}
           aria-label={pt.patient.more}
         >
           <MoreHorizontal className="size-5" aria-hidden="true" />

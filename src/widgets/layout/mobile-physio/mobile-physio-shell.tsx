@@ -5,6 +5,7 @@ import { signOut } from '@/features/auth/api/auth-api'
 import { useTranslation } from '@/shared/config/i18n/use-translation'
 import { pt } from '@/shared/config/i18n/pt'
 import { ROUTES } from '@/shared/config/routes'
+import { getNativePlatform } from '@/shared/native'
 import { cn } from '@/shared/lib/utils'
 import type { NavItem, TabItem } from '@/widgets/layout/mobile/types'
 import { FloatingGlassTabBar } from './floating-glass-tab-bar'
@@ -12,7 +13,7 @@ import { shouldHidePhysioTabBar } from './hide-tab-bar'
 import { MobilePhysioTopBar } from './mobile-physio-top-bar'
 import { MobileSheet } from './mobile-sheet'
 import { physioMaisItems, physioPrimaryTabs } from './nav-config'
-import { MP_MOTION, prefersReducedMotion } from './motion'
+import { prefersReducedMotion, pressScaleClass, pressTransitionStyle } from './motion'
 
 const physioHubTabs: TabItem[] = [
   {
@@ -82,6 +83,7 @@ export function MobilePhysioShell({
   const [maisOpen, setMaisOpen] = useState(false)
   const { locale, setLocale } = useTranslation()
   const reduce = prefersReducedMotion()
+  const androidOpaqueGlass = getNativePlatform() === 'android'
 
   useEffect(() => {
     setMaisOpen(false)
@@ -92,6 +94,8 @@ export function MobilePhysioShell({
   const showTabBar = !hideTabBar
   const tabs: TabItem[] = clinicOpen ? physioPrimaryTabs : physioHubTabs
   const topTitle = pageTitleForPath(location.pathname)
+  const pressClass = pressScaleClass(reduce)
+  const pressStyle = pressTransitionStyle(reduce)
 
   const isActive = (href: string) => {
     const onPatientReport = location.pathname.endsWith('/relatorio')
@@ -106,7 +110,12 @@ export function MobilePhysioShell({
   }
 
   return (
-    <div className="mobile-physio-shell flex h-dvh flex-col overflow-hidden bg-[color-mix(in_oklab,white_94%,var(--color-secondary)_6%)] text-[var(--color-ink)] print:h-auto print:overflow-visible">
+    <div
+      className={cn(
+        'mobile-physio-shell flex h-dvh flex-col overflow-hidden bg-[color-mix(in_oklab,white_94%,var(--color-secondary)_6%)] text-[var(--color-ink)] print:h-auto print:overflow-visible',
+        androidOpaqueGlass && 'mp-android-opaque-glass'
+      )}
+    >
       <MobilePhysioTopBar
         title={topTitle}
         showBack={hideTabBar}
@@ -155,14 +164,13 @@ export function MobilePhysioShell({
                       to={item.href}
                       onClick={() => setMaisOpen(false)}
                       className={cn(
-                        'flex min-h-[var(--mp-hit)] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition-transform active:scale-[0.97]',
+                        'flex min-h-[var(--mp-hit)] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition-transform',
+                        pressClass,
                         active
                           ? 'bg-[color-mix(in_oklab,var(--color-primary)_12%,transparent)] text-[var(--color-primary)]'
                           : 'text-[var(--color-ink)] hover:bg-[color-mix(in_oklab,var(--color-ink)_5%,transparent)]'
                       )}
-                      style={{
-                        transitionDuration: reduce ? '0ms' : `${MP_MOTION.uiMs}ms`,
-                      }}
+                      style={pressStyle}
                     >
                       <Icon className="size-4 shrink-0" aria-hidden="true" />
                       {item.label}
@@ -202,10 +210,11 @@ export function MobilePhysioShell({
             </div>
             <button
               type="button"
-              className="flex min-h-[var(--mp-hit)] w-full items-center justify-center gap-2 rounded-xl bg-[color-mix(in_oklab,var(--color-ink)_6%,transparent)] px-3 py-2.5 text-sm font-bold text-[var(--color-ink)] transition-transform active:scale-[0.97]"
-              style={{
-                transitionDuration: reduce ? '0ms' : `${MP_MOTION.uiMs}ms`,
-              }}
+              className={cn(
+                'flex min-h-[var(--mp-hit)] w-full items-center justify-center gap-2 rounded-xl bg-[color-mix(in_oklab,var(--color-ink)_6%,transparent)] px-3 py-2.5 text-sm font-bold text-[var(--color-ink)] transition-transform',
+                pressClass
+              )}
+              style={pressStyle}
               onClick={() => {
                 setMaisOpen(false)
                 void handleLogout()

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/utils'
 import { Spinner } from '@/shared/ui/spell/spinner'
+import { pressScaleClass } from './motion'
 
 export function MobileEmptyState({
   title,
@@ -55,7 +56,10 @@ export function MobileErrorState({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 inline-flex min-h-[var(--mp-hit,2.75rem)] min-w-[var(--mp-hit,2.75rem)] items-center justify-center rounded-xl px-4 text-sm font-semibold text-[var(--color-primary)] active:scale-[0.97]"
+          className={cn(
+            'mt-4 inline-flex min-h-[var(--mp-hit,2.75rem)] min-w-[var(--mp-hit,2.75rem)] items-center justify-center rounded-xl px-4 text-sm font-semibold text-[var(--color-primary)]',
+            pressScaleClass()
+          )}
         >
           Tentar novamente
         </button>
