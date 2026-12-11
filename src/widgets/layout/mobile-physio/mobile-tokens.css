@@ -1,0 +1,10 @@
+.mobile-physio-shell {
+  --mp-tab-inset: 0.75rem;
+  --mp-tab-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  --mp-radius-bar: 1.25rem;
+  --mp-glass-bg: color-mix(in oklab, white 78%, var(--color-card) 22%);
+  --mp-glass-border: color-mix(in oklab, white 55%, var(--color-ink) 8%);
+  --mp-glass-fallback: color-mix(in oklab, white 92%, var(--color-secondary) 8%);
+  --mp-content-pad-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  --mp-hit: 2.75rem; /* 44px */
+}
