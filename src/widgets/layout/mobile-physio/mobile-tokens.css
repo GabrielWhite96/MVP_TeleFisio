@@ -13,3 +13,16 @@
   --spell-accent-ink: var(--color-ink);
   --spell-loader-color: var(--color-primary);
 }
+
+/* Android / WebView glass fallback when backdrop-filter is unavailable */
+@supports not ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .mobile-physio-shell .mp-floating-tab-bar {
+    background: var(--mp-glass-fallback);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-physio-shell .mp-floating-tab-bar {
+    scroll-behavior: auto;
+  }
+}
