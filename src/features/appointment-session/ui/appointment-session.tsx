@@ -15,6 +15,8 @@ import type { AppointmentModality, AppointmentStatus } from '@/shared/types/data
 import { useNavigate } from 'react-router-dom'
 import { RescheduleDialog } from '@/features/scheduling/ui/reschedule-dialog'
 import { CancelDialog } from '@/features/scheduling/ui/cancel-dialog'
+import { isNativeUi } from '@/shared/native'
+import { AppointmentSessionPhysioMobile } from './appointment-session-physio-mobile'
 
 interface AppointmentSessionProps {
   appointment: {
@@ -131,6 +133,53 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
   const physioName = appointment.physiotherapist?.profiles?.full_name ?? 'Fisioterapeuta'
   const sessionStatus = sessionQuery.data?.status
 
+  const showPhysioActions =
+    role === 'physiotherapist'
+    && appointment.status !== 'completed'
+    && appointment.status !== 'cancelled'
+
+  if (isNativeUi() && role === 'physiotherapist') {
+    return (
+      <>
+        <AppointmentSessionPhysioMobile
+          appointment={appointment}
+          patientName={patientName}
+          sessionStatus={sessionStatus}
+          connected={connected}
+          micOn={micOn}
+          camOn={camOn}
+          roomUrl={roomUrl}
+          provider={provider}
+          onToggleMic={toggleMic}
+          onToggleCam={toggleCam}
+          onHangUp={() => void hangUp()}
+          onConfirm={() => statusMutation.mutate('confirmed')}
+          onComplete={() => statusMutation.mutate('completed')}
+          onNoShow={() => statusMutation.mutate('no_show')}
+          onRescheduleOpen={() => setRescheduleOpen(true)}
+          showPhysioActions={showPhysioActions}
+          showScheduledConfirm={appointment.status === 'scheduled'}
+        />
+        <RescheduleDialog
+          appointmentId={appointment.id}
+          currentScheduledAt={appointment.scheduled_at}
+          open={rescheduleOpen}
+          onOpenChange={setRescheduleOpen}
+        />
+      </>
+    )
+  }
+
+  const statusBadges = (
+    <div className="flex flex-wrap gap-2">
+      <Badge>{MODALITY_LABELS[appointment.modality]}</Badge>
+      <Badge variant="secondary">{APPOINTMENT_STATUS_LABELS[appointment.status]}</Badge>
+      {sessionStatus ? (
+        <Badge variant="outline">Sessão: {sessionStatus}</Badge>
+      ) : null}
+    </div>
+  )
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -138,11 +187,7 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
           <h1 className="page-title">Consulta</h1>
           <p className="text-[var(--color-muted-foreground)]">{formatDateTime(appointment.scheduled_at)}</p>
         </div>
-        <div className="flex gap-2">
-          <Badge>{MODALITY_LABELS[appointment.modality]}</Badge>
-          <Badge variant="secondary">{APPOINTMENT_STATUS_LABELS[appointment.status]}</Badge>
-          {sessionStatus && <Badge variant="outline">Sessão: {sessionStatus}</Badge>}
-        </div>
+        {statusBadges}
       </div>
 
       {appointment.modality === 'telehealth' ? (
@@ -249,7 +294,7 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
         </Card>
       )}
 
-      {role === 'physiotherapist' && appointment.status !== 'completed' && appointment.status !== 'cancelled' && (
+      {showPhysioActions && (
         <div className="flex flex-wrap gap-2">
           {appointment.status === 'scheduled' && (
             <Button onClick={() => statusMutation.mutate('confirmed')}>Confirmar</Button>
@@ -269,10 +314,7 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
           <Button variant="outline" onClick={() => setRescheduleOpen(true)}>
             {pt.appointment.reschedule}
           </Button>
-          <Button
-            variant="destructive"
-            onClick={() => setCancelOpen(true)}
-          >
+          <Button variant="destructive" onClick={() => setCancelOpen(true)}>
             {pt.appointment.cancel}
           </Button>
         </div>
