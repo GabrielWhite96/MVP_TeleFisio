@@ -35,10 +35,12 @@ import { MotionArc } from '@/shared/ui/motion-arc'
 import { pt } from '@/shared/config/i18n/pt'
 import { ROUTES } from '@/shared/config/routes'
 import type { UserRole } from '@/shared/types/database'
+import { isNativeUi } from '@/shared/native'
 import { AccountSheet } from './mobile/account-sheet'
 import { MobileTabBar } from './mobile/mobile-tab-bar'
 import { MobileTopBar } from './mobile/mobile-top-bar'
 import type { NavItem, TabItem } from './mobile/types'
+import { MobilePhysioShell } from './mobile-physio/mobile-physio-shell'
 
 const navByRole: Record<UserRole, NavItem[]> = {
   patient: [
@@ -215,6 +217,21 @@ export function AppLayout({ children }: { children?: ReactNode }) {
   }
 
   const topTitle = pageTitleForPath(location.pathname, profile.role)
+
+  if (isPhysio && isNativeUi()) {
+    return (
+      <MobilePhysioShell
+        profileName={profile.full_name}
+        clinicOpen={clinicOpen}
+        unreadCount={unreadCount}
+        notificationsHref={notificationsHref}
+      >
+        <ConsentModal />
+        <SubscriptionBanner />
+        {content}
+      </MobilePhysioShell>
+    )
+  }
 
   const NavLinks = ({ surface }: { surface: 'dock' }) => (
     <>

@@ -1,0 +1,99 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
+if (!HTMLElement.prototype.scrollTo) {
+  HTMLElement.prototype.scrollTo = function scrollTo() {}
+}
+
+const isNativeUi = vi.fn(() => true)
+
+vi.mock('@/shared/native', async () => {
+  const actual = await vi.importActual<typeof import('@/shared/native')>('@/shared/native')
+  return { ...actual, isNativeUi: () => isNativeUi(), isNativeApp: () => false }
+})
+
+vi.mock('@/features/auth/hooks/use-auth', () => ({
+  useAuth: () => ({
+    user: { id: 'u1' },
+    profile: { id: 'p1', role: 'physiotherapist', full_name: 'Dra. Teste' },
+    isLoading: false,
+    isAuthenticated: true,
+    session: null,
+  }),
+}))
+
+vi.mock('@/features/notifications/hooks/use-realtime-notifications', () => ({
+  useRealtimeNotifications: () => undefined,
+}))
+
+vi.mock('@/features/consent/ui/consent-modal', () => ({
+  ConsentModal: () => null,
+}))
+
+vi.mock('@/features/billing/ui/subscription-banner', () => ({
+  SubscriptionBanner: () => null,
+}))
+
+vi.mock('@/entities/physiotherapist/api/physiotherapist-api', () => ({
+  getPhysiotherapistByProfileId: vi.fn(async () => ({
+    id: 'physio-1',
+    subscription_status: 'active',
+    trial_ends_at: null,
+  })),
+}))
+
+vi.mock('@/entities/notification/api/notification-api', () => ({
+  getNotifications: vi.fn(async () => []),
+}))
+
+vi.mock('@/features/auth/api/auth-api', () => ({
+  signOut: vi.fn(async () => undefined),
+}))
+
+import { AppLayout } from '@/widgets/layout/app-layout'
+
+function renderLayout(path = '/physio/dashboard') {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>
+        <AppLayout>
+          <div>dashboard-body</div>
+        </AppLayout>
+      </MemoryRouter>
+    </QueryClientProvider>
+  )
+}
+
+describe('MobilePhysioShell branch', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    isNativeUi.mockReturnValue(true)
+  })
+
+  it('renders floating physio nav and hides desktop aside when isNativeUi', async () => {
+    renderLayout()
+
+    expect(
+      await screen.findByRole('navigation', { name: /navegação principal/i })
+    ).toBeInTheDocument()
+    expect(document.querySelector('.mp-floating-tab-bar')).toBeTruthy()
+    expect(document.querySelector('.mobile-physio-shell')).toBeTruthy()
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+    expect(screen.getByText('dashboard-body')).toBeInTheDocument()
+  })
+
+  it('keeps desktop AppLayout chrome when isNativeUi is false', async () => {
+    isNativeUi.mockReturnValue(false)
+    renderLayout()
+
+    expect(await screen.findByRole('complementary')).toBeInTheDocument()
+    expect(document.querySelector('.mp-floating-tab-bar')).toBeNull()
+    expect(document.querySelector('.mobile-physio-shell')).toBeNull()
+    expect(screen.getByText('dashboard-body')).toBeInTheDocument()
+  })
+})
