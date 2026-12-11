@@ -124,7 +124,7 @@ export function PhysioMobileDashboard({
   ]
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-8 px-4 pb-2 pt-1">
+    <div className="mp-dashboard mp-dashboard-stagger mx-auto flex w-full max-w-lg flex-col gap-8 px-4 pb-2 pt-1">
       <header className="space-y-1">
         <p className="text-sm text-[var(--color-muted-foreground)]">{pt.patient.today}</p>
         <h1 className="font-display text-[1.625rem] font-semibold leading-tight tracking-tight text-[var(--color-ink)]">
@@ -133,9 +133,9 @@ export function PhysioMobileDashboard({
       </header>
 
       {needsOnboarding ? (
-        <section aria-label={pt.physio.onboardingTitle} className="space-y-2">
+        <section aria-label={pt.physio.onboardingTitle} className="space-y-3">
           <h2 className="text-sm font-semibold text-[var(--color-ink)]">{pt.physio.onboardingTitle}</h2>
-          <div className="divide-y divide-[var(--color-border)]/60 overflow-hidden rounded-2xl bg-[var(--color-card)]">
+          <div className="mp-dashboard-panel divide-y divide-[var(--color-border)]/50">
             {!onboarding.hasAvailability ? (
               <OnboardingRow href={ROUTES.physio.profile} label={pt.physio.onboardingAvailability} reduce={reduce} />
             ) : null}
@@ -155,8 +155,7 @@ export function PhysioMobileDashboard({
           <Link
             to={ROUTES.physio.appointment(nextAppointment.id)}
             className={cn(
-              'block rounded-[1.35rem] bg-[var(--color-primary)] px-5 py-5 text-white',
-              'shadow-[0_8px_20px_color-mix(in_oklab,var(--color-ink)_14%,transparent)]',
+              'mp-dashboard-hero block px-5 py-5 text-white',
               'transition-transform active:scale-[0.98]',
             )}
             style={pressStyle(reduce)}
@@ -172,7 +171,7 @@ export function PhysioMobileDashboard({
             </p>
           </Link>
         ) : (
-          <div className="rounded-[1.35rem] bg-[var(--color-card)] px-2 py-1">
+          <div className="mp-dashboard-panel px-2 py-1">
             <MobileEmptyState
               title="Nenhuma consulta"
               description="Agende a próxima quando estiver pronto."
@@ -194,7 +193,7 @@ export function PhysioMobileDashboard({
       {attentionItems.length > 0 ? (
         <section aria-label={pt.physio.atRisk} className="space-y-3">
           <h2 className="text-sm font-semibold text-[var(--color-ink)]">{pt.physio.atRisk}</h2>
-          <ul className="divide-y divide-[var(--color-border)]/60 overflow-hidden rounded-2xl bg-[var(--color-card)]">
+          <ul className="mp-dashboard-panel divide-y divide-[var(--color-border)]/50">
             {attentionItems.map((item) => (
               <li key={item.key}>
                 <Link
@@ -292,25 +291,32 @@ function ShortcutLink({
   disabled?: boolean
 }) {
   const className = cn(
-    'flex min-h-[var(--mp-hit,2.75rem)] flex-col items-start justify-center gap-2 rounded-2xl bg-[var(--color-card)] px-4 py-4',
+    'mp-dashboard-panel flex min-h-[var(--mp-hit,2.75rem)] flex-col items-start justify-center gap-2.5 px-4 py-4',
     'text-left text-sm font-semibold text-[var(--color-ink)]',
     'transition-transform active:scale-[0.98]',
     disabled && 'pointer-events-none opacity-45',
   )
 
+  const content = (
+    <>
+      <span className="mp-dashboard-shortcut-icon">
+        <Icon className="size-4" aria-hidden />
+      </span>
+      {label}
+    </>
+  )
+
   if (disabled) {
     return (
       <span className={className} aria-disabled="true">
-        <Icon className="size-5 text-[var(--color-muted-foreground)]" aria-hidden />
-        {label}
+        {content}
       </span>
     )
   }
 
   return (
     <Link to={href} className={className} style={pressStyle(reduce)}>
-      <Icon className="size-5 text-[var(--color-muted-foreground)]" aria-hidden />
-      {label}
+      {content}
     </Link>
   )
 }

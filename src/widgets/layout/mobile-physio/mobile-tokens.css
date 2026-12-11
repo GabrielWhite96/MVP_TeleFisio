@@ -16,6 +16,15 @@
     0 0 0 0.5px color-mix(in oklab, white 40%, transparent);
   --mp-content-pad-bottom: calc(4.75rem + env(safe-area-inset-bottom));
   --mp-hit: 2.75rem; /* 44px */
+  --mp-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --mp-enter-ms: 280ms;
+  --mp-stagger-ms: 48ms;
+  --mp-panel-radius: 1.35rem;
+  --mp-panel-bg: color-mix(in oklab, white 78%, var(--color-card) 22%);
+  --mp-panel-border: color-mix(in oklab, white 58%, var(--color-ink) 9%);
+  --mp-panel-shadow:
+    0 12px 28px -18px color-mix(in oklab, var(--color-ink) 22%, transparent),
+    0 1px 0 color-mix(in oklab, white 72%, transparent) inset;
 }
 
 .mobile-physio-shell {
@@ -130,6 +139,129 @@
   opacity: 0.65;
 }
 
+/*
+ * Home dashboard — depth + life without a cluttered card farm.
+ * Atmosphere wash, elevated panels, staggered entrance, one-shot hero sheen.
+ */
+.mobile-physio-shell .mp-dashboard {
+  position: relative;
+}
+
+.mobile-physio-shell .mp-dashboard::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+  inset: -0.75rem -1rem auto;
+  height: 12rem;
+  background: radial-gradient(
+    90% 120% at 50% 0%,
+    color-mix(in oklab, var(--color-primary) 14%, transparent),
+    transparent 72%
+  );
+}
+
+.mobile-physio-shell .mp-dashboard > * {
+  position: relative;
+  z-index: 1;
+}
+
+.mobile-physio-shell .mp-dashboard-panel {
+  overflow: hidden;
+  border-radius: var(--mp-panel-radius);
+  border: 0.5px solid var(--mp-panel-border);
+  background: var(--mp-panel-bg);
+  box-shadow: var(--mp-panel-shadow);
+}
+
+.mobile-physio-shell .mp-dashboard-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--mp-panel-radius);
+  background: linear-gradient(
+    165deg,
+    color-mix(in oklab, var(--color-primary) 86%, white) 0%,
+    var(--color-primary) 46%,
+    color-mix(in oklab, var(--color-primary) 78%, var(--color-ink)) 100%
+  );
+  box-shadow:
+    0 16px 34px -14px color-mix(in oklab, var(--color-primary) 48%, transparent),
+    inset 0 1px 0 color-mix(in oklab, white 34%, transparent);
+}
+
+.mobile-physio-shell .mp-dashboard-hero::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 36%,
+    color-mix(in oklab, white 30%, transparent) 50%,
+    transparent 64%
+  );
+  transform: translateX(-130%);
+  animation: mp-dashboard-sheen 720ms 180ms var(--mp-ease-out) both;
+}
+
+.mobile-physio-shell .mp-dashboard-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.mobile-physio-shell .mp-dashboard-shortcut-icon {
+  display: flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.85rem;
+  background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+}
+
+.mobile-physio-shell .mp-dashboard-stagger > * {
+  animation: mp-dashboard-rise var(--mp-enter-ms) var(--mp-ease-out) both;
+}
+
+.mobile-physio-shell .mp-dashboard-stagger > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.mobile-physio-shell .mp-dashboard-stagger > *:nth-child(2) {
+  animation-delay: var(--mp-stagger-ms);
+}
+.mobile-physio-shell .mp-dashboard-stagger > *:nth-child(3) {
+  animation-delay: calc(var(--mp-stagger-ms) * 2);
+}
+.mobile-physio-shell .mp-dashboard-stagger > *:nth-child(4) {
+  animation-delay: calc(var(--mp-stagger-ms) * 3);
+}
+.mobile-physio-shell .mp-dashboard-stagger > *:nth-child(5) {
+  animation-delay: calc(var(--mp-stagger-ms) * 4);
+}
+
+@keyframes mp-dashboard-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.45rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mp-dashboard-sheen {
+  from {
+    transform: translateX(-130%);
+  }
+  to {
+    transform: translateX(130%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mobile-physio-shell .mp-floating-tab-bar {
     scroll-behavior: auto;
@@ -143,5 +275,14 @@
   /* Press scale must not snap under reduced motion (even with 0ms duration). */
   .mobile-physio-shell :where(a, button, [role='button']):active {
     transform: none !important;
+  }
+
+  .mobile-physio-shell .mp-dashboard-stagger > * {
+    animation: none;
+  }
+
+  .mobile-physio-shell .mp-dashboard-hero::after {
+    animation: none;
+    opacity: 0;
   }
 }
