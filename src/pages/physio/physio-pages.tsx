@@ -32,8 +32,10 @@ import { PhysioCreateAppointmentForm } from '@/features/appointments/ui/physio-c
 import { PhysioAgenda } from '@/features/physio-agenda/ui/physio-agenda'
 import { PhysioAgendaMobile } from '@/features/physio-agenda/ui/physio-agenda-mobile'
 import { PhysioPatientsMobileList } from '@/features/physio-mobile-patients/ui/physio-patients-mobile-list'
+import { PhysioPatientHub } from '@/features/physio-mobile-patients/ui/physio-patient-hub'
 import { PhysioMobileDashboard } from '@/features/physio-mobile-dashboard/ui/physio-mobile-dashboard'
 import { PatientBillingPanel } from '@/features/billing/ui/patient-billing-panel'
+import { MobileErrorState, MobileFirstPaintLoader } from '@/widgets/layout/mobile-physio/mobile-states'
 import { PhysioBillingOverview } from '@/features/billing/ui/physio-billing-overview'
 import { queryKeys } from '@/shared/api/query-keys'
 import { AppointmentList, StatCard } from '@/widgets/dashboard/dashboard-widgets'
@@ -657,9 +659,11 @@ export function PhysioPatientDetailPage() {
   })
 
   if (!physioQuery.data || patientQuery.isLoading) {
+    if (isNativeUi()) return <MobileFirstPaintLoader label="Carregando paciente" />
     return <LoadingSpinner className="mx-auto mt-8 h-8 w-8" />
   }
   if (!patientQuery.data) {
+    if (isNativeUi()) return <MobileErrorState message="Paciente não encontrado" />
     return <ErrorState message="Paciente não encontrado" />
   }
 
@@ -667,6 +671,23 @@ export function PhysioPatientDetailPage() {
   const nextAppointment = appointmentsQuery.data?.find(
     (a) => isUpcoming(a.scheduled_at) && !['cancelled', 'completed', 'no_show'].includes(a.status)
   )
+
+  if (isNativeUi()) {
+    return (
+      <PhysioPatientHub
+        patient={patient}
+        physiotherapistId={physioQuery.data.id}
+        invitedBy={user!.id}
+        section={searchParams.get('tab')}
+        appointments={appointmentsQuery.data ?? []}
+        appointmentsLoading={appointmentsQuery.isLoading}
+        nextAppointment={nextAppointment ?? null}
+        hasAssessment={!!assessmentQuery.data}
+        inviteSent={inviteSent}
+        canManagePractice={canManagePractice(physioQuery.data)}
+      />
+    )
+  }
 
   return (
     <div className="space-y-3 md:space-y-6">
