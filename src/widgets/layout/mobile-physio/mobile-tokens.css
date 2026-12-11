@@ -18,6 +18,12 @@
   --spell-loader-color: var(--color-primary);
 }
 
+/* Top bar owns section titles. Detail titles keep .app-keep-title. */
+.mobile-physio-shell .page-title:not(.app-keep-title),
+.mobile-physio-shell .page-kicker {
+  display: none;
+}
+
 /* Android / WebView glass fallback when backdrop-filter is unavailable */
 @supports not ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
   .mobile-physio-shell .mp-floating-tab-bar,

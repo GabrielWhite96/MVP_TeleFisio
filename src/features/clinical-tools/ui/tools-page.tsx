@@ -2,10 +2,13 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { pt } from '@/shared/config/i18n/pt'
 import { ROUTES } from '@/shared/config/routes'
+import { isNativeUi } from '@/shared/native'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Input, Label } from '@/shared/ui/input'
 import { EmptyState } from '@/shared/ui/states'
+import { MobileEmptyState } from '@/widgets/layout/mobile-physio/mobile-states'
+import { MP_MOTION, prefersReducedMotion } from '@/widgets/layout/mobile-physio/motion'
 import { getCategory, TOOL_CATEGORIES, TOOL_PURPOSES, TOOL_SPECIALTIES } from '../model/categories'
 import { CLINICAL_TOOLS, getToolBySlug } from '../model/catalog'
 import { filterTools } from '../model/search'
@@ -24,17 +27,23 @@ function Chip({
   children: string
   onClick: () => void
 }) {
+  const native = isNativeUi()
+  const reduce = native && prefersReducedMotion()
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'shrink-0 rounded-full border px-2.5 py-1 text-xs md:px-3 md:py-1.5 md:text-sm',
+        'shrink-0 rounded-full border',
+        native
+          ? 'inline-flex min-h-[var(--mp-hit,2.75rem)] touch-manipulation items-center px-3 text-sm transition-transform active:scale-[0.97]'
+          : 'px-2.5 py-1 text-xs md:px-3 md:py-1.5 md:text-sm',
         active
           ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)]'
           : 'border-[var(--color-border)] bg-[var(--color-card)] hover:bg-[var(--color-accent)]',
       )}
+      style={native ? { transitionDuration: reduce ? '0ms' : `${MP_MOTION.uiMs}ms` } : undefined}
     >
       {children}
     </button>
@@ -74,13 +83,16 @@ export function PhysioToolsPage() {
     return tool ? [tool] : []
   })
   const filtersOn = !browsing
+  const native = isNativeUi()
 
   return (
-    <div className="space-y-3 md:space-y-6">
-        <div className="hidden space-y-1 md:block">
-          <h1 className="page-title">{pt.tools.title}</h1>
-          <p className="page-kicker">{pt.tools.subtitle}</p>
-        </div>
+    <div className={native ? 'space-y-4' : 'space-y-3 md:space-y-6'}>
+        {native ? null : (
+          <div className="hidden space-y-1 md:block">
+            <h1 className="page-title">{pt.tools.title}</h1>
+            <p className="page-kicker">{pt.tools.subtitle}</p>
+          </div>
+        )}
 
         <div className="space-y-2">
           <Label htmlFor="tool-search">{pt.tools.searchLabel}</Label>
@@ -151,6 +163,7 @@ export function PhysioToolsPage() {
             <Button
               type="button"
               variant={favoritesOnly ? 'default' : 'outline'}
+              size={native ? 'lg' : 'default'}
               aria-pressed={favoritesOnly}
               onClick={() => setFavoritesOnly((current) => !current)}
             >
@@ -167,7 +180,10 @@ export function PhysioToolsPage() {
                 <Link
                   key={tool.id}
                   to={ROUTES.physio.tool(tool.slug)}
-                  className="shrink-0 rounded-full border px-3 py-1.5 text-sm hover:border-[var(--color-primary)]"
+                  className={cn(
+                    'shrink-0 rounded-full border px-3 py-1.5 text-sm hover:border-[var(--color-primary)]',
+                    native && 'inline-flex min-h-[var(--mp-hit,2.75rem)] touch-manipulation items-center',
+                  )}
                 >
                   {tool.name}
                 </Link>
@@ -195,7 +211,7 @@ export function PhysioToolsPage() {
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              size={native ? 'lg' : 'sm'}
               onClick={() => {
                 setText('')
                 setCategoryId('')
@@ -211,10 +227,19 @@ export function PhysioToolsPage() {
         </div>
 
         {filtered.length === 0 ? (
-          <EmptyState
-            title={categoryId || subcategoryId ? pt.tools.emptyCategory : pt.tools.emptyTitle}
-            description={categoryId || subcategoryId ? pt.tools.emptyCategoryDescription : pt.tools.emptyDescription}
-          />
+          native ? (
+            <div className="rounded-[1.35rem] bg-[var(--color-card)]">
+              <MobileEmptyState
+                title={categoryId || subcategoryId ? pt.tools.emptyCategory : pt.tools.emptyTitle}
+                description={categoryId || subcategoryId ? pt.tools.emptyCategoryDescription : pt.tools.emptyDescription}
+              />
+            </div>
+          ) : (
+            <EmptyState
+              title={categoryId || subcategoryId ? pt.tools.emptyCategory : pt.tools.emptyTitle}
+              description={categoryId || subcategoryId ? pt.tools.emptyCategoryDescription : pt.tools.emptyDescription}
+            />
+          )
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((tool) => (

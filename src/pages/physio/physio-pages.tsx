@@ -14,6 +14,7 @@ import { getPhysioOwnedPatients, getPatientById } from '@/entities/patient/api/p
 import { getAppointments, getAppointmentById } from '@/entities/appointment/api/appointment-api'
 import { getAtRiskPatients, getNotifications } from '@/entities/notification/api/notification-api'
 import { NotificationInbox } from '@/features/notifications/ui/notification-inbox'
+import { PhysioNotificationsMobile } from '@/features/notifications/ui/physio-notifications-mobile'
 import { hasInitialAssessment } from '@/entities/clinical-record/api/clinical-record-api'
 import { AppointmentSession } from '@/features/appointment-session/ui/appointment-session'
 import { ClinicalRecordWorkspace } from '@/features/clinical-record/ui/clinical-record-workspace'
@@ -450,6 +451,23 @@ export function PhysioBillingPage() {
     queryFn: () => getPhysiotherapistByProfileId(user!.id),
     enabled: !!user?.id,
   })
+
+  if (isNativeUi()) {
+    if (!physioQuery.data) {
+      if (physioQuery.isError) {
+        return (
+          <MobileErrorState
+            message="Não foi possível carregar o financeiro"
+            onRetry={() => {
+              void physioQuery.refetch()
+            }}
+          />
+        )
+      }
+      return <MobileFirstPaintLoader label="Carregando financeiro" />
+    }
+    return <PhysioBillingOverview physiotherapistId={physioQuery.data.id} />
+  }
 
   if (!physioQuery.data) {
     return <LoadingSpinner className="mx-auto mt-8 h-8 w-8" />
@@ -964,9 +982,26 @@ export function PhysioProfilePage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.physiotherapist(user!.id) }),
   })
 
+  const native = isNativeUi()
+  if (native && physioQuery.isLoading && !physioQuery.data) {
+    return <MobileFirstPaintLoader label="Carregando perfil" />
+  }
+  if (native && physioQuery.isError && !physioQuery.data) {
+    return (
+      <MobileErrorState
+        message="Não foi possível carregar o perfil"
+        onRetry={() => {
+          void physioQuery.refetch()
+        }}
+      />
+    )
+  }
+
   return (
-    <div className="mx-auto max-w-2xl space-y-3 md:space-y-6">
-        <h1 className="page-title hidden md:block">{pt.physio.professionalProfile}</h1>
+    <div className={native ? 'mx-auto max-w-2xl space-y-4' : 'mx-auto max-w-2xl space-y-3 md:space-y-6'}>
+        {native ? null : (
+          <h1 className="page-title hidden md:block">{pt.physio.professionalProfile}</h1>
+        )}
         <Card>
           <CardContent className="pt-6">
             <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
@@ -993,7 +1028,14 @@ export function PhysioProfilePage() {
                 <Label>{pt.physio.bio}</Label>
                 <Textarea {...register('bio')} />
               </div>
-              <Button type="submit" disabled={mutation.isPending}>{pt.common.save}</Button>
+              <Button
+                type="submit"
+                size={native ? 'lg' : 'default'}
+                className={native ? 'w-full' : undefined}
+                disabled={mutation.isPending}
+              >
+                {pt.common.save}
+              </Button>
             </form>
           </CardContent>
         </Card>
@@ -1006,10 +1048,10 @@ export function PhysioProfilePage() {
 
 export function PhysioNotificationsPage() {
   const { user } = useAuth()
-  if (!user) return <LoadingSpinner className="mx-auto mt-8 h-8 w-8" />
-  return (
-    
-      <NotificationInbox userId={user.id} />
-    
-  )
+  if (!user) {
+    if (isNativeUi()) return <MobileFirstPaintLoader label="Carregando notificações" />
+    return <LoadingSpinner className="mx-auto mt-8 h-8 w-8" />
+  }
+  if (isNativeUi()) return <PhysioNotificationsMobile userId={user.id} />
+  return <NotificationInbox userId={user.id} />
 }
