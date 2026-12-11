@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cn } from '@/shared/lib/utils'
 import type { TabItem } from '@/widgets/layout/mobile/types'
+import { LiquidGlassLayers } from './liquid-glass-surface'
 import { MP_MOTION, prefersReducedMotion, pressScaleClass } from './motion'
 
 const INDICATOR_EASE = 'cubic-bezier(0.77, 0, 0.175, 1)'
@@ -12,10 +13,13 @@ export function FloatingGlassTabBar({
   items,
   isActive,
   onAction,
+  disableRefraction = false,
 }: {
   items: TabItem[]
   isActive: (href: string) => boolean
   onAction?: (id: string) => void
+  /** Android opaque shell / tests */
+  disableRefraction?: boolean
 }) {
   const reduce = prefersReducedMotion()
   const navRef = useRef<HTMLElement>(null)
@@ -51,11 +55,14 @@ export function FloatingGlassTabBar({
       ref={navRef}
       aria-label="Navegação principal"
       className={cn(
-        'mp-floating-tab-bar pointer-events-auto fixed z-40 grid grid-cols-4 gap-1',
+        'mp-floating-tab-bar mp-liquid-glass mp-liquid-glass--milky',
+        'pointer-events-auto fixed z-40 grid grid-cols-4 gap-1',
         'left-[var(--mp-tab-inset)] right-[var(--mp-tab-inset)] bottom-[var(--mp-tab-bottom)]',
-        'rounded-[var(--mp-radius-bar)] px-1.5 py-1.5',
+        'rounded-[var(--mp-radius-bar)] px-1.5 py-1.5'
       )}
     >
+      <LiquidGlassLayers bevel={22} strength={28} disabled={disableRefraction} />
+
       {indicator ? (
         <span
           className="pointer-events-none absolute top-1.5 bottom-1.5 left-0 z-[3] rounded-xl bg-[color-mix(in_oklab,var(--color-primary)_14%,transparent)]"
