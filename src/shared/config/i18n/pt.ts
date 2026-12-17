@@ -280,6 +280,7 @@ export const pt = {
       'A ideia não veio de um pitch. Veio da rotina de quem atende. A Dra. Isabelli Alvim, fisioterapeuta, idealizou o Fisionotes no meio da prática: evolução que fica para depois, exercício prescrito sem saber se chegou em casa, paciente que some entre uma sessão e a outra. Queria também um lugar com as ferramentas à mão e as questões de trabalho organizadas, tudo no mesmo fluxo. Um sistema na linguagem de quem trata, no domicílio, na clínica ou onde o paciente estiver, feito por fisioterapeuta, para fisioterapeuta.',
     originName: 'Dra. Isabelli Alvim',
     originCredential: 'Fisioterapeuta · Idealizadora do Fisionotes',
+    originCrefito: 'CREFITO 446993-F',
     originPhotoAlt: 'Dra. Isabelli Alvim, fisioterapeuta',
     pricingTitle: 'Como funciona a assinatura',
     pricingSubtitle:
