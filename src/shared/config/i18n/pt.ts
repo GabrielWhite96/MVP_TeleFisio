@@ -277,7 +277,7 @@ export const pt = {
     midCtaButton: 'Começar 7 dias grátis',
     originTitle: 'De fisioterapeuta para fisioterapeuta',
     originBody:
-      'A ideia não veio de um pitch — veio da sala de atendimento. A Dra. Isabelli Alvim, fisioterapeuta, idealizou o Fisionotes no meio da prática: evolução que fica para depois, exercício prescrito sem saber se chegou em casa, paciente que some entre uma sessão e a outra. Um sistema que falasse a língua do consultório, feito por quem trata, para quem trata.',
+      'A ideia não veio de um pitch — veio da rotina de quem atende. A Dra. Isabelli Alvim, fisioterapeuta, idealizou o Fisionotes no meio da prática: evolução que fica para depois, exercício prescrito sem saber se chegou em casa, paciente que some entre uma sessão e a outra. Um sistema na linguagem de quem trata — no domicílio, na clínica ou onde o paciente estiver — feito por fisioterapeuta, para fisioterapeuta.',
     originName: 'Dra. Isabelli Alvim',
     originCredential: 'Fisioterapeuta · Idealizadora do Fisionotes',
     originPhotoAlt: 'Dra. Isabelli Alvim, fisioterapeuta',
