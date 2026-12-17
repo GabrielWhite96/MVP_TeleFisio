@@ -35,6 +35,7 @@ export function LandingOrigin() {
                 {pt.landing.originName}
               </p>
               <p className="mt-1 text-[var(--landing-ink-muted)]">{pt.landing.originCredential}</p>
+              <p className="mt-0.5 text-sm text-[var(--landing-ink-muted)]">{pt.landing.originCrefito}</p>
             </div>
           </div>
         </LandingReveal>

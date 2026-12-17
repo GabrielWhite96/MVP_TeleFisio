@@ -42,6 +42,7 @@ describe('LandingPage', () => {
     expect(screen.getByText(pt.landing.originBody)).toBeInTheDocument()
     expect(screen.getByText(pt.landing.originName)).toBeInTheDocument()
     expect(screen.getByText(pt.landing.originCredential)).toBeInTheDocument()
+    expect(screen.getByText(pt.landing.originCrefito)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: pt.landing.originPhotoAlt })).toHaveAttribute(
       'src',
       '/landing/dra-isabelli-alvim.png'
