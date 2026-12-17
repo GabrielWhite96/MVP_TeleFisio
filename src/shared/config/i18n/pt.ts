@@ -275,6 +275,12 @@ export const pt = {
     midCtaBody:
       'Informe seu e-mail, faça o checkout e use o Fisionotes por 7 dias sem cobrança. Se cancelar no teste, não paga nada. Depois, R$ 29,90/mês.',
     midCtaButton: 'Começar 7 dias grátis',
+    originTitle: 'De fisioterapeuta para fisioterapeuta',
+    originBody:
+      'A ideia não veio de um pitch — veio da sala de atendimento. A Dra. Isabelli Alvim, fisioterapeuta, idealizou o Fisionotes no meio da prática: evolução que fica para depois, exercício prescrito sem saber se chegou em casa, paciente que some entre uma sessão e a outra. Um sistema que falasse a língua do consultório, feito por quem trata, para quem trata.',
+    originName: 'Dra. Isabelli Alvim',
+    originCredential: 'Fisioterapeuta · Idealizadora do Fisionotes',
+    originPhotoAlt: 'Dra. Isabelli Alvim, fisioterapeuta',
     pricingTitle: 'Como funciona a assinatura',
     pricingSubtitle:
       'Um plano completo de software para consultório de fisioterapia. 7 dias grátis; depois, assinatura mensal. A conta profissional é criada após o checkout.',
