@@ -4,6 +4,7 @@ import { LandingAudience } from '@/widgets/landing/landing-audience'
 import { LandingFeatures } from '@/widgets/landing/landing-features'
 import { LandingTools } from '@/widgets/landing/landing-tools'
 import { LandingBenefits } from '@/widgets/landing/landing-benefits'
+import { LandingOrigin } from '@/widgets/landing/landing-origin'
 import { LandingPricing } from '@/widgets/landing/landing-pricing'
 import { LandingFaq } from '@/widgets/landing/landing-faq'
 import { LandingFooter } from '@/widgets/landing/landing-footer'
@@ -31,6 +32,7 @@ export function LandingPage() {
         <LandingFeatures />
         <LandingTools />
         <LandingBenefits />
+        <LandingOrigin />
         <LandingPricing />
         <LandingFaq />
       </main>

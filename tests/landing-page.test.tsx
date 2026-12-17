@@ -33,11 +33,19 @@ describe('LandingPage', () => {
     expect(screen.getByRole('heading', { name: pt.landing.pricingTitle })).toBeInTheDocument()
   })
 
-  it('renders audience, feature, tools, benefits and FAQ sections', () => {
+  it('renders audience, feature, tools, benefits, origin and FAQ sections', () => {
     expect(screen.getByRole('heading', { name: pt.landing.audienceTitle })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: pt.landing.featuresTitle })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: pt.landing.toolsTitle })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: pt.landing.benefitsTitle })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: pt.landing.originTitle })).toBeInTheDocument()
+    expect(screen.getByText(pt.landing.originBody)).toBeInTheDocument()
+    expect(screen.getByText(pt.landing.originName)).toBeInTheDocument()
+    expect(screen.getByText(pt.landing.originCredential)).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: pt.landing.originPhotoAlt })).toHaveAttribute(
+      'src',
+      '/landing/dra-isabelli-alvim.png'
+    )
     expect(screen.getByRole('heading', { name: pt.landing.faqTitle })).toBeInTheDocument()
     expect(screen.getByText(pt.landing.featureAgendaTitle)).toBeInTheDocument()
   })
@@ -46,6 +54,7 @@ describe('LandingPage', () => {
     expect(screen.getByRole('link', { name: pt.landing.skipToContent })).toHaveAttribute('href', '#conteudo')
     expect(document.querySelector('#para-quem')).toBeTruthy()
     expect(document.querySelector('#funcionalidades')).toBeTruthy()
+    expect(document.querySelector('#origem')).toBeTruthy()
     expect(document.querySelector('#assinatura')).toBeTruthy()
     expect(document.querySelector('#faq')).toBeTruthy()
   })
