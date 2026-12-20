@@ -299,7 +299,7 @@ export async function syncAppointmentToGoogle(
       .single();
     const timeZone =
       (physio as { profiles?: { timezone?: string } | null } | null)?.profiles?.timezone ??
-      "America/Edmonton";
+      "America/Sao_Paulo";
 
     const body = buildEventBody(appt, timeZone);
 

@@ -1,19 +1,22 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { endOfDay, endOfMonth, format, isSameDay, parseISO, startOfDay, startOfMonth } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
+import { endOfDay, endOfMonth, startOfDay, startOfMonth } from 'date-fns'
 import { CalendarPlus, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { AppointmentWithRelations } from '@/entities/appointment/api/appointment-api'
 import {
+  agendaDayNumber,
   buildNewAppointmentHref,
   filterAppointmentsForDay,
   filterAppointmentsInRange,
+  formatAgendaTime,
   getPatientDisplayName,
   getWeekDays,
+  isSameAgendaDay,
   navigateAnchor,
   rangeLabel,
   statusDotClass,
 } from '@/features/physio-agenda/model/agenda-utils'
+import { formatInTimeZone } from '@/shared/lib/dates'
 import { APPOINTMENT_STATUS_LABELS, MODALITY_LABELS, ROUTES } from '@/shared/config/routes'
 import { pt } from '@/shared/config/i18n/pt'
 import { cn } from '@/shared/lib/utils'
@@ -176,7 +179,7 @@ export function PhysioAgendaMobile({
         <>
           <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="Dias da semana">
             {weekDays.map((day) => {
-              const active = isSameDay(day, selectedDay)
+              const active = isSameAgendaDay(day, selectedDay)
               const count = filterAppointmentsForDay(activeAppointments, day).length
               return (
                 <button
@@ -196,9 +199,9 @@ export function PhysioAgendaMobile({
                   aria-current={active ? 'date' : undefined}
                 >
                   <span className={cn('text-[10px] font-bold uppercase', active ? 'text-white/80' : 'text-[var(--color-muted-foreground)]')}>
-                    {format(day, 'EEE', { locale: ptBR })}
+                    {formatInTimeZone(day, undefined, { weekday: 'short' })}
                   </span>
-                  <span className="font-display text-lg font-semibold leading-none">{format(day, 'd')}</span>
+                  <span className="font-display text-lg font-semibold leading-none">{agendaDayNumber(day)}</span>
                   <span
                     className={cn(
                       'h-1 w-1 rounded-full',
@@ -294,7 +297,11 @@ export function PhysioAgendaMobile({
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         title={pt.physio.newAppointment}
-        subtitle={format(selectedDay, "EEEE, d 'de' MMMM", { locale: ptBR })}
+        subtitle={formatInTimeZone(selectedDay, undefined, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        })}
       >
         <div className="flex flex-col gap-1 pb-2">
           <SheetLink
@@ -311,7 +318,7 @@ export function PhysioAgendaMobile({
           />
           {physiotherapistId ? (
             <p className="px-3 pt-3 text-xs text-[var(--color-muted-foreground)]">
-              {format(selectedDay, "d MMM", { locale: ptBR })} · {dayAppointments.length} consulta(s)
+              {formatInTimeZone(selectedDay, undefined, { day: 'numeric', month: 'short' })} · {dayAppointments.length} consulta(s)
             </p>
           ) : null}
         </div>
@@ -323,7 +330,7 @@ export function PhysioAgendaMobile({
         title={editTarget ? getPatientDisplayName(editTarget) : 'Consulta'}
         subtitle={
           editTarget
-            ? `${format(parseISO(editTarget.scheduled_at), "d MMM · HH:mm", { locale: ptBR })} · ${MODALITY_LABELS[editTarget.modality]}`
+            ? `${formatInTimeZone(editTarget.scheduled_at, undefined, { day: 'numeric', month: 'short' })} · ${formatAgendaTime(editTarget.scheduled_at)} · ${MODALITY_LABELS[editTarget.modality]}`
             : undefined
         }
       >
@@ -363,7 +370,6 @@ function AppointmentRow({
   reduce: boolean
   onOpen: () => void
 }) {
-  const start = parseISO(appointment.scheduled_at)
   const name = getPatientDisplayName(appointment)
 
   return (
@@ -379,10 +385,12 @@ function AppointmentRow({
       >
         <div className="flex w-14 shrink-0 flex-col">
           <span className="font-display text-base font-semibold tabular-nums text-[var(--color-ink)]">
-            {format(start, 'HH:mm')}
+            {formatAgendaTime(appointment.scheduled_at)}
           </span>
           {showDate ? (
-            <span className="text-xs text-[var(--color-muted-foreground)]">{format(start, 'dd/MM')}</span>
+            <span className="text-xs text-[var(--color-muted-foreground)]">
+              {formatInTimeZone(appointment.scheduled_at, undefined, { day: '2-digit', month: '2-digit' })}
+            </span>
           ) : null}
         </div>
         <div className="min-w-0 flex-1">

@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom'
-import { format } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
 import { Plus } from 'lucide-react'
 import type { AppointmentWithRelations } from '@/entities/appointment/api/appointment-api'
 import { Button } from '@/shared/ui/button'
 import { Badge } from '@/shared/ui/badge'
 import { MODALITY_LABELS } from '@/shared/config/routes'
 import { pt } from '@/shared/config/i18n/pt'
+import { formatInTimeZone } from '@/shared/lib/dates'
 import { AgendaEventBlock } from '@/features/physio-agenda/ui/agenda-event-block'
 import {
   buildNewAppointmentHref,
@@ -31,7 +30,11 @@ export function AgendaSidePanel({
           {pt.agenda.selectedDay}
         </p>
         <h2 className="text-lg font-semibold capitalize">
-          {format(selectedDay, "EEEE, d 'de' MMM", { locale: ptBR })}
+          {formatInTimeZone(selectedDay, undefined, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'short',
+          })}
         </h2>
         <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
           {dayAppointments.length === 0

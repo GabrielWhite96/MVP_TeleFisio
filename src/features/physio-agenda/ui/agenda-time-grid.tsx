@@ -1,16 +1,18 @@
 import { useNavigate } from 'react-router-dom'
-import { format, isSameDay, isToday } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
 import type { AppointmentWithRelations } from '@/entities/appointment/api/appointment-api'
 import { cn } from '@/shared/lib/utils'
+import { formatInTimeZone } from '@/shared/lib/dates'
 import { AgendaEventBlock } from '@/features/physio-agenda/ui/agenda-event-block'
 import {
   AGENDA_HOUR_START,
+  agendaDayNumber,
   agendaGridHeightPx,
   buildNewAppointmentHref,
   filterAppointmentsForDay,
   hourLabels,
   HOUR_HEIGHT_PX,
+  isAgendaToday,
+  isSameAgendaDay,
   timeFromColumnClick,
 } from '@/features/physio-agenda/model/agenda-utils'
 
@@ -63,19 +65,19 @@ function DayColumn({
           className={cn(
             'mb-1 flex min-h-10 flex-col items-center rounded-md px-1 py-1 text-center',
             selected && 'bg-[var(--color-secondary)]',
-            isToday(day) && 'font-semibold text-[var(--color-primary)]'
+            isAgendaToday(day) && 'font-semibold text-[var(--color-primary)]'
           )}
         >
           <span className="text-[10px] uppercase text-[var(--color-muted-foreground)] sm:text-xs">
-            {format(day, 'EEE', { locale: ptBR })}
+            {formatInTimeZone(day, undefined, { weekday: 'short' })}
           </span>
           <span
             className={cn(
               'flex h-7 w-7 items-center justify-center rounded-full text-sm',
-              isToday(day) && 'bg-[var(--color-primary)] text-[var(--color-primary-foreground)]'
+              isAgendaToday(day) && 'bg-[var(--color-primary)] text-[var(--color-primary-foreground)]'
             )}
           >
-            {format(day, 'd')}
+            {agendaDayNumber(day)}
           </span>
         </button>
       )}
@@ -155,7 +157,7 @@ export function AgendaWeekView({
             key={day.toISOString()}
             day={day}
             appointments={appointments}
-            selected={isSameDay(day, selectedDay)}
+            selected={isSameAgendaDay(day, selectedDay)}
             onSelectDay={onSelectDay}
             showHeader
           />

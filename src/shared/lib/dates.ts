@@ -1,8 +1,77 @@
-import { format, parseISO, addMinutes, isAfter, isBefore, startOfDay, endOfDay } from 'date-fns'
+import { format, parseISO, addMinutes, isAfter } from 'date-fns'
 import { ptBR, enCA } from 'date-fns/locale'
 import { getLocale } from '@/shared/config/i18n'
 
-export const DEFAULT_TZ = 'America/Edmonton'
+export const DEFAULT_TZ = 'America/Sao_Paulo'
+
+export type ZonedDateTimeParts = {
+  year: number
+  month: number
+  day: number
+  hour: number
+  minute: number
+  second: number
+}
+
+function asDate(date: string | Date): Date {
+  return typeof date === 'string' ? parseISO(date) : date
+}
+
+/** Calendar and clock parts of an instant in the clinic timezone. */
+export function getZonedDateTimeParts(
+  date: string | Date,
+  timeZone = DEFAULT_TZ
+): ZonedDateTimeParts {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(asDate(date))
+
+  const values: Record<string, string> = {}
+  for (const part of parts) {
+    if (part.type !== 'literal') values[part.type] = part.value
+  }
+
+  const hour = Number(values.hour)
+  return {
+    year: Number(values.year),
+    month: Number(values.month),
+    day: Number(values.day),
+    hour: hour === 24 ? 0 : hour,
+    minute: Number(values.minute),
+    second: Number(values.second),
+  }
+}
+
+export function toClinicDateKey(date: string | Date, timeZone = DEFAULT_TZ): string {
+  const parts = getZonedDateTimeParts(date, timeZone)
+  return `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`
+}
+
+/** Local-noon Date whose device calendar day matches the clinic civil date. */
+export function clinicDateFromInstant(date: string | Date, timeZone = DEFAULT_TZ): Date {
+  const parts = getZonedDateTimeParts(date, timeZone)
+  return new Date(parts.year, parts.month - 1, parts.day, 12, 0, 0, 0)
+}
+
+export function formatClinicTime(date: string | Date, timeZone = DEFAULT_TZ): string {
+  const parts = getZonedDateTimeParts(date, timeZone)
+  return `${String(parts.hour).padStart(2, '0')}:${String(parts.minute).padStart(2, '0')}`
+}
+
+export function isSameClinicDay(
+  left: string | Date,
+  right: string | Date,
+  timeZone = DEFAULT_TZ
+): boolean {
+  return toClinicDateKey(left, timeZone) === toClinicDateKey(right, timeZone)
+}
 
 /** Format an ISO/UTC instant in a user timezone via Intl (stores remain UTC). */
 export function formatInTimeZone(
@@ -13,7 +82,7 @@ export function formatInTimeZone(
     timeStyle: 'short',
   }
 ): string {
-  const d = typeof date === 'string' ? parseISO(date) : date
+  const d = asDate(date)
   const locale = getLocale() === 'en' ? 'en-CA' : 'pt-BR'
   try {
     return new Intl.DateTimeFormat(locale, { ...options, timeZone }).format(d)
@@ -77,15 +146,12 @@ export function isUpcoming(date: string) {
   return isAfter(parseISO(date), new Date())
 }
 
-export function isToday(date: string) {
-  const d = parseISO(date)
-  const now = new Date()
-  return isAfter(d, startOfDay(now)) && isBefore(d, endOfDay(now))
+export function isToday(date: string | Date, now = new Date(), timeZone = DEFAULT_TZ) {
+  return isSameClinicDay(date, now, timeZone)
 }
 
 export function isSameCalendarDay(date: string | Date, now = new Date()) {
-  const value = typeof date === 'string' ? parseISO(date) : date
-  return value.toDateString() === now.toDateString()
+  return isSameClinicDay(date, now)
 }
 
 export function getDayName(dayOfWeek: number): string {

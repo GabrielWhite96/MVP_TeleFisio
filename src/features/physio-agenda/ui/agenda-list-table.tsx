@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { format, parseISO } from 'date-fns'
 import type { AppointmentWithRelations } from '@/entities/appointment/api/appointment-api'
 import {
   Table,
@@ -12,7 +11,8 @@ import {
 import { Badge } from '@/shared/ui/badge'
 import { ROUTES, MODALITY_LABELS, APPOINTMENT_STATUS_LABELS } from '@/shared/config/routes'
 import { pt } from '@/shared/config/i18n/pt'
-import { getPatientDisplayName } from '@/features/physio-agenda/model/agenda-utils'
+import { formatAgendaTime, getPatientDisplayName } from '@/features/physio-agenda/model/agenda-utils'
+import { formatInTimeZone } from '@/shared/lib/dates'
 
 export function AgendaListTable({
   appointments,
@@ -42,7 +42,6 @@ export function AgendaListTable({
         </TableHeader>
         <TableBody>
           {appointments.map((appointment) => {
-            const start = parseISO(appointment.scheduled_at)
             return (
               <TableRow key={appointment.id}>
                 <TableCell>
@@ -50,10 +49,14 @@ export function AgendaListTable({
                     to={ROUTES.physio.appointment(appointment.id)}
                     className="font-medium hover:underline"
                   >
-                    {format(start, 'dd/MM/yyyy')}
+                    {formatInTimeZone(appointment.scheduled_at, undefined, {
+                      day: '2-digit',
+                      month: '2-digit',
+                      year: 'numeric',
+                    })}
                   </Link>
                 </TableCell>
-                <TableCell>{format(start, 'HH:mm')}</TableCell>
+                <TableCell>{formatAgendaTime(appointment.scheduled_at)}</TableCell>
                 <TableCell>{getPatientDisplayName(appointment)}</TableCell>
                 <TableCell className="hidden sm:table-cell">
                   <Badge variant="secondary">{MODALITY_LABELS[appointment.modality]}</Badge>
