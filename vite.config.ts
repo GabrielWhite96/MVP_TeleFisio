@@ -5,13 +5,13 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 import { rmSync, readFileSync, writeFileSync } from 'node:fs'
 import {
-  buildNetlifyRedirects,
   buildPrerenderHtmlForPath,
   buildRobotsTxt,
   buildSeoHeadHtml,
   buildSitemapXml,
   getSeoHtmlRoutes,
 } from './src/shared/seo/pages'
+import { buildNetlifyRedirectsFile } from './src/shared/seo/netlify-redirects-file'
 import { DEFAULT_SITE_URL } from './src/shared/config/site'
 
 const SEO_HEAD_MARKER = '<!--seo-head-->'
@@ -44,7 +44,7 @@ function seoPrerenderPlugin(): Plugin {
         const siteUrl = process.env.VITE_SITE_URL?.replace(/\/$/, '') || DEFAULT_SITE_URL
         writeFileSync(path.join(dist, 'robots.txt'), buildRobotsTxt(siteUrl))
         writeFileSync(path.join(dist, 'sitemap.xml'), buildSitemapXml(siteUrl))
-        writeFileSync(path.join(dist, '_redirects'), buildNetlifyRedirects())
+        writeFileSync(path.join(dist, '_redirects'), buildNetlifyRedirectsFile())
 
         const indexHtml = readFileSync(path.join(dist, 'index.html'), 'utf8')
         for (const routePath of getSeoHtmlRoutes()) {

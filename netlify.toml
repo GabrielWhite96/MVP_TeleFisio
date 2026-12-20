@@ -15,6 +15,9 @@
 [build.processing.html]
   pretty_urls = true
 
+# Host 301s also live in `_redirects` (written at build). Netlify reads that
+# file before this table, and the SPA `/*` rewrite there would otherwise match
+# first and skip these rules. Keep both sources in the same order.
 [[redirects]]
   from = "https://tele-fisio.netlify.app/*"
   to = "https://fisionotes.com.br/:splat"

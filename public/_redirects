@@ -1,3 +1,8 @@
 # Overwritten at build time by the fisionotes-seo Vite plugin.
+# Canonical host redirects. Keep these above the SPA fallback.
+https://tele-fisio.netlify.app/*  https://fisionotes.com.br/:splat  301!
+http://tele-fisio.netlify.app/*  https://fisionotes.com.br/:splat  301!
+https://www.fisionotes.com.br/*  https://fisionotes.com.br/:splat  301!
+http://www.fisionotes.com.br/*  https://fisionotes.com.br/:splat  301!
 # SPA fallback only — SEO pages are flat `{slug}.html` + Pretty URLs.
 /*    /index.html   200
