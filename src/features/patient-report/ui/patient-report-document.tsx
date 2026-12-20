@@ -68,7 +68,7 @@ function deltaHint(delta: number | null): string | null {
 }
 
 function formatDelta(scale: ScaleDelta): string {
-  if (scale.first == null || scale.last == null) return '—'
+  if (scale.first == null || scale.last == null) return '-'
   if (scale.delta == null) return String(scale.last)
   const sign = scale.delta > 0 ? `+${scale.delta}` : String(scale.delta)
   return `${scale.first} → ${scale.last} (${sign})`
@@ -176,7 +176,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 function ScaleValue({ value, kind }: { value: number | null; kind: ScaleKind }) {
-  if (value == null) return <span className="text-[var(--color-muted-foreground)]">—</span>
+  if (value == null) return <span className="text-[var(--color-muted-foreground)]">-</span>
   const concerning = kind === 'good' ? value <= 3 : value >= 7
   const favorable = kind === 'good' ? value >= 7 : value <= 3
   return (
@@ -270,7 +270,7 @@ export function PatientReportDocument({
     { id: 'mobility', header: copy.mobility, cell: (item) => <ScaleValue value={item.mobility} kind="good" /> },
     { id: 'confidence', header: copy.confidence, cell: (item) => <ScaleValue value={item.confidence} kind="good" /> },
     { id: 'difficulty', header: copy.difficulty, cell: (item) => <ScaleValue value={item.difficulty} kind="load" /> },
-    { id: 'notes', header: copy.notes, cell: (item) => item.notes || '—', stack: 'wide', cellClassName: 'max-w-sm' },
+    { id: 'notes', header: copy.notes, cell: (item) => item.notes || '-', stack: 'wide', cellClassName: 'max-w-sm' },
   ]
   const examColumns: Array<ReportColumn<(typeof report.comparison.examRows)[number]>> = [
     { id: 'exam', header: copy.exam, cell: (row) => row.label, cellClassName: 'font-medium' },
@@ -288,15 +288,15 @@ export function PatientReportDocument({
     firstVital && latestVital
       ? [
           { id: 'label', header: copy.vitals, cell: (row) => row.label, cellClassName: 'font-medium' },
-          { id: 'start', header: formatDate(firstVital.at), cell: (row) => row.start ?? '—', cellClassName: 'tabular-nums' },
-          { id: 'end', header: formatDate(latestVital.at), cell: (row) => row.end ?? '—', cellClassName: 'tabular-nums' },
+          { id: 'start', header: formatDate(firstVital.at), cell: (row) => row.start ?? '-', cellClassName: 'tabular-nums' },
+          { id: 'end', header: formatDate(latestVital.at), cell: (row) => row.end ?? '-', cellClassName: 'tabular-nums' },
         ]
       : []
   const exerciseColumns: Array<ReportColumn<(typeof report.exercises)[number]>> = [
     { id: 'title', header: copy.exercise, cell: (item) => item.title, cellClassName: 'font-medium' },
-    { id: 'sets', header: copy.sets, cell: (item) => item.sets ?? '—', cellClassName: 'tabular-nums' },
-    { id: 'reps', header: copy.reps, cell: (item) => item.reps ?? '—', cellClassName: 'tabular-nums' },
-    { id: 'frequency', header: copy.frequency, cell: (item) => item.frequency || '—' },
+    { id: 'sets', header: copy.sets, cell: (item) => item.sets ?? '-', cellClassName: 'tabular-nums' },
+    { id: 'reps', header: copy.reps, cell: (item) => item.reps ?? '-', cellClassName: 'tabular-nums' },
+    { id: 'frequency', header: copy.frequency, cell: (item) => item.frequency || '-' },
     { id: 'completions', header: copy.completions, cell: (item) => item.completions, cellClassName: 'font-semibold tabular-nums' },
   ]
 
@@ -383,8 +383,8 @@ export function PatientReportDocument({
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-[var(--color-border)] sm:grid-cols-3 lg:grid-cols-5">
           <Stat label={copy.sessionsDone} value={String(report.attendance.completed)} />
           <Stat label={copy.noShows} value={String(report.attendance.noShow)} />
-          <Stat label={copy.adherence7} value={report.adherence7 == null ? '—' : `${report.adherence7}%`} />
-          <Stat label={copy.adherence30} value={report.adherence30 == null ? '—' : `${report.adherence30}%`} />
+          <Stat label={copy.adherence7} value={report.adherence7 == null ? '-' : `${report.adherence7}%`} />
+          <Stat label={copy.adherence30} value={report.adherence30 == null ? '-' : `${report.adherence30}%`} />
           <Stat
             label={copy.nextEvaluation}
             value={report.nextEvaluationAt ? formatDate(report.nextEvaluationAt) : copy.noNextEvaluation}
@@ -404,7 +404,7 @@ export function PatientReportDocument({
               <dl className="grid grid-cols-2 gap-3 text-sm">
                 <div>
                   <dt className="text-xs text-[var(--color-muted-foreground)]">{copy.condition}</dt>
-                  <dd className="mt-0.5 break-words font-medium">{report.plan.condition || '—'}</dd>
+                  <dd className="mt-0.5 break-words font-medium">{report.plan.condition || '-'}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-[var(--color-muted-foreground)]">{copy.status}</dt>
@@ -427,7 +427,7 @@ export function PatientReportDocument({
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
                       <span className="min-w-0 break-words font-medium">{goal.title}</span>
                       <span className="tabular-nums text-[var(--color-muted-foreground)]">
-                        {goal.current ?? '—'} / {goal.target ?? '—'} {goal.unit ?? ''}
+                        {goal.current ?? '-'} / {goal.target ?? '-'} {goal.unit ?? ''}
                         {goal.percent != null ? ` · ${goal.percent}%` : ''}
                       </span>
                     </div>
@@ -522,7 +522,7 @@ export function PatientReportDocument({
                   <time className="text-sm font-medium tabular-nums" dateTime={item.at}>{formatDate(item.at)}</time>
                   <div className="min-w-0 space-y-1 break-words text-sm">
                     {item.vitals ? <p className="text-[var(--color-muted-foreground)]">{item.vitals}</p> : null}
-                    <p className="whitespace-pre-wrap">{item.conducts || '—'}</p>
+                    <p className="whitespace-pre-wrap">{item.conducts || '-'}</p>
                     {item.observations ? (
                       <p className="whitespace-pre-wrap text-[var(--color-muted-foreground)]">{item.observations}</p>
                     ) : null}
@@ -671,20 +671,20 @@ function AssessmentColumn({
         {date ? <span className="font-normal text-[var(--color-muted-foreground)]"> · {date}</span> : null}
       </h3>
       {empty ? (
-        <p className="mt-3 text-sm text-[var(--color-muted-foreground)]">{emptyLabel ?? '—'}</p>
+        <p className="mt-3 text-sm text-[var(--color-muted-foreground)]">{emptyLabel ?? '-'}</p>
       ) : (
         <dl className="mt-3 space-y-3 text-sm">
           <div>
             <dt className="text-xs text-[var(--color-muted-foreground)]">{copy.chiefComplaint}</dt>
-            <dd className="mt-0.5">{complaint || '—'}</dd>
+            <dd className="mt-0.5">{complaint || '-'}</dd>
           </div>
           <div>
             <dt className="text-xs text-[var(--color-muted-foreground)]">{copy.shortTermGoal}</dt>
-            <dd className="mt-0.5">{shortGoal || '—'}</dd>
+            <dd className="mt-0.5">{shortGoal || '-'}</dd>
           </div>
           <div>
             <dt className="text-xs text-[var(--color-muted-foreground)]">{copy.longTermGoal}</dt>
-            <dd className="mt-0.5">{longGoal || '—'}</dd>
+            <dd className="mt-0.5">{longGoal || '-'}</dd>
           </div>
           <div>
             <dt className="text-xs text-[var(--color-muted-foreground)]">{copy.deficits}</dt>

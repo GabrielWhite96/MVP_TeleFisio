@@ -127,7 +127,7 @@ export const calculatorTools: ClinicalTool[] = [
     sources: [
       {
         type: 'institution',
-        citation: 'World Health Organization. Waist circumference and waist–hip ratio: report of a WHO expert consultation, Geneva, 8–11 December 2008. Geneva: WHO; 2011.',
+        citation: 'World Health Organization. Waist circumference and waist-hip ratio: report of a WHO expert consultation, Geneva, 8-11 December 2008. Geneva: WHO; 2011.',
         url: 'https://www.who.int/publications/i/item/9789241501491',
         year: 2011,
       },
@@ -163,7 +163,7 @@ export const calculatorTools: ClinicalTool[] = [
     sources: [
       {
         type: 'original_article',
-        citation: 'Brzycki M. Strength testing—predicting a one-rep max from reps-to-fatigue. J Phys Educ Recreat Dance. 1993;64(1):88-90.',
+        citation: 'Brzycki M. Strength testing: predicting a one-rep max from reps-to-fatigue. J Phys Educ Recreat Dance. 1993;64(1):88-90.',
         year: 1993,
       },
     ],

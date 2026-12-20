@@ -229,7 +229,7 @@ export function formatVitalsShort(vitals: VitalSigns | null): string {
   if (vitals.rr != null) parts.push(`FR ${vitals.rr}`)
   if (vitals.spo2 != null) parts.push(`SpO2 ${vitals.spo2}%`)
   if (vitals.bpSystolic != null || vitals.bpDiastolic != null) {
-    parts.push(`PA ${vitals.bpSystolic ?? '—'}/${vitals.bpDiastolic ?? '—'}`)
+    parts.push(`PA ${vitals.bpSystolic ?? '-'}/${vitals.bpDiastolic ?? '-'}`)
   }
   if (vitals.temperature != null) parts.push(`Temp ${vitals.temperature}°C`)
   return parts.join(', ')
@@ -265,14 +265,14 @@ function findingText(finding: { notes?: string; items?: string[] } | undefined):
   if (!finding) return ''
   const items = (finding.items ?? []).filter(Boolean).join(', ')
   const notes = text(finding.notes)
-  return [items, notes].filter(Boolean).join(' — ')
+  return [items, notes].filter(Boolean).join(' · ')
 }
 
 function mrcText(raw: unknown): string {
   const mrc = normalizeMrcFinding(raw)
   const scores = formatMrcFinding(mrc)
   const notes = text(mrc.notes)
-  return [scores, notes].filter(Boolean).join(' — ')
+  return [scores, notes].filter(Boolean).join(' · ')
 }
 
 function snapshot(record: ReportRecordInput): AssessmentSnapshot | null {
@@ -408,8 +408,8 @@ export function buildPatientReport(input: BuildPatientReportInput): PatientRepor
       latest: latestRecord ? snapshot(latestRecord) : null,
       examRows: examLabels.map((label) => ({
         label,
-        initial: initialExams.get(label) ?? '—',
-        latest: latestExams.get(label) ?? '—',
+        initial: initialExams.get(label) ?? '-',
+        latest: latestExams.get(label) ?? '-',
       })),
     },
     nextEvaluationAt,

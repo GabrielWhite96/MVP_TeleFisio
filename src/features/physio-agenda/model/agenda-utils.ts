@@ -187,9 +187,9 @@ export function rangeLabel(anchor: Date, view: AgendaView): string {
     const start = weekStartsOnMonday(anchor)
     const end = addDays(start, 6)
     if (start.getMonth() === end.getMonth()) {
-      return `${format(start, 'd')} – ${format(end, "d 'de' MMMM yyyy", { locale: ptBR })}`
+      return `${format(start, 'd')} a ${format(end, "d 'de' MMMM yyyy", { locale: ptBR })}`
     }
-    return `${format(start, "d MMM", { locale: ptBR })} – ${format(end, "d MMM yyyy", { locale: ptBR })}`
+    return `${format(start, "d MMM", { locale: ptBR })} a ${format(end, "d MMM yyyy", { locale: ptBR })}`
   }
   return format(clinicDay, 'MMMM yyyy', { locale: ptBR })
 }

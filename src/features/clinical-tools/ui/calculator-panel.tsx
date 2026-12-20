@@ -35,7 +35,7 @@ export function CalculatorPanel({ tool }: { tool: ClinicalTool }) {
               <Label htmlFor={inputId}>
                 {field.label}
                 {field.unit ? ` (${field.unit})` : ''}
-                {!field.required ? ` — ${pt.tools.optional}` : ''}
+                {!field.required ? ` (${pt.tools.optional})` : ''}
               </Label>
               {field.input === 'select' ? (
                 <select

@@ -50,7 +50,7 @@ export const mrcFields: CalculatorField[] = [
     help: 'Escala ordinal de 0 a 5. Graus intermediários com sinal de mais ou menos não fazem parte da definição original.',
     options: [0, 1, 2, 3, 4, 5].map((grade) => ({
       value: String(grade),
-      label: `${grade} — ${MRC_GRADE_TEXT[String(grade)]}`,
+      label: `${grade}: ${MRC_GRADE_TEXT[String(grade)]}`,
     })),
   },
 ]

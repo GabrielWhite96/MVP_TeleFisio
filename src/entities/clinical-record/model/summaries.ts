@@ -9,7 +9,7 @@ function formatVitals(v: VitalSigns): string {
   if (v.rr != null) parts.push(`FR ${v.rr}`)
   if (v.spo2 != null) parts.push(`SpO2 ${v.spo2}%`)
   if (v.bpSystolic != null || v.bpDiastolic != null) {
-    parts.push(`PA ${v.bpSystolic ?? '—'}/${v.bpDiastolic ?? '—'}`)
+    parts.push(`PA ${v.bpSystolic ?? '-'}/${v.bpDiastolic ?? '-'}`)
   }
   if (v.temperature != null) parts.push(`Temp ${v.temperature}°C`)
   return parts.join(', ')
@@ -19,14 +19,14 @@ function findingLine(label: string, f: ExamFinding): string | null {
   const items = (f.items ?? []).filter(Boolean).join(', ')
   const notes = f.notes?.trim() ?? ''
   if (!items && !notes) return null
-  const detail = [items, notes].filter(Boolean).join(' — ')
+  const detail = [items, notes].filter(Boolean).join(' · ')
   return `${label}: ${detail}`
 }
 
 function mrcLine(f: unknown): string | null {
   const mrc = normalizeMrcFinding(f)
   if (!hasMrcContent(mrc)) return null
-  const detail = [formatMrcFinding(mrc), mrc.notes.trim()].filter(Boolean).join(' — ')
+  const detail = [formatMrcFinding(mrc), mrc.notes.trim()].filter(Boolean).join(' · ')
   return `MRC: ${detail}`
 }
 
@@ -66,8 +66,8 @@ export function summarizeAssessment(data: AssessmentStructuredData): string {
   const yesNo = (label: string, y: { yes: boolean | null; detail: string; items?: string[] }) => {
     if (y.yes === null) return
     const picked = (y.items ?? []).filter(Boolean).join(', ')
-    const extra = [picked, y.detail].filter(Boolean).join(' — ')
-    const ans = y.yes ? `Sim${extra ? ` — ${extra}` : ''}` : 'Não'
+    const extra = [picked, y.detail].filter(Boolean).join(' · ')
+    const ans = y.yes ? `Sim${extra ? `: ${extra}` : ''}` : 'Não'
     lines.push(`${label}: ${ans}`)
   }
   yesNo('Encurtamentos/deformidades', findings.shorteningsDeformities)
@@ -102,7 +102,7 @@ export function formatSessionConductsText(data: EvolutionStructuredData): string
     if (!act || (!act.done && !act.notes && !(act.items?.length))) continue
     const extras = [act.items?.length ? act.items.join(', ') : '', act.notes]
       .filter(Boolean)
-      .join(' — ')
+      .join(' · ')
     lines.push(`${label}: ${extras || (act.done ? 'Sim' : '')}`.trim())
   }
   return lines.join('\n')

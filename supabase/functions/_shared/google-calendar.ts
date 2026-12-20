@@ -207,7 +207,7 @@ function buildEventBody(appointment: AppointmentRow, timeZone: string) {
   const modality = MODALITY_LABELS[appointment.modality] ?? appointment.modality;
 
   return {
-    summary: `Consulta Fisionotes — ${firstName(patientName)}`,
+    summary: `Consulta Fisionotes: ${firstName(patientName)}`,
     description: [
       modality,
       `Abrir no Fisionotes: ${appUrl}/physio/appointments/${appointment.id}`,

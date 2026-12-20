@@ -100,7 +100,7 @@ function Metric({ label, value }: { label: string; value: number | null }) {
   return (
     <div className="rounded-xl bg-[var(--color-muted)] p-2.5 text-center md:rounded-2xl md:p-3">
       <p className="text-xs text-[var(--color-muted-foreground)] md:text-sm">{label}</p>
-      <p className="mt-1 font-display text-xl font-semibold tabular-nums leading-none md:text-3xl">{value ?? '—'}</p>
+      <p className="mt-1 font-display text-xl font-semibold tabular-nums leading-none md:text-3xl">{value ?? '-'}</p>
     </div>
   )
 }
