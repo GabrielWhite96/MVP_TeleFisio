@@ -19,8 +19,9 @@ import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Label, Textarea } from '@/shared/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
+import { isNativeUi } from '@/shared/native'
 import { BrandMark } from '@/shared/ui/brand'
+import { ReportDataTable, type ReportColumn } from '@/features/patient-report/ui/report-data-table'
 
 const copy = pt.report
 
@@ -90,13 +91,20 @@ function Section({
   children: ReactNode
   className?: string
 }) {
+  const native = isNativeUi()
   return (
-    <section className={cn('report-section rounded-xl border bg-[var(--color-card)]', className)}>
-      <div className="space-y-1 px-5 pt-5">
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+    <section
+      className={cn(
+        'report-section bg-[var(--color-card)]',
+        native ? 'rounded-[1.35rem]' : 'rounded-xl border',
+        className,
+      )}
+    >
+      <div className={cn('space-y-1', native ? 'px-4 pt-4' : 'px-5 pt-5')}>
+        <h2 className="break-words text-lg font-semibold tracking-tight">{title}</h2>
         {hint ? <p className="text-sm text-[var(--color-muted-foreground)]">{hint}</p> : null}
       </div>
-      <div className="space-y-4 px-5 py-5">{children}</div>
+      <div className={cn('space-y-4', native ? 'px-4 py-4' : 'px-5 py-5')}>{children}</div>
     </section>
   )
 }
@@ -107,7 +115,7 @@ function EmptyLine({ children }: { children: string }) {
 
 function ChartFrame({ children, className }: { children: ReactElement; className?: string }) {
   return (
-    <div className={cn('report-chart h-[300px] w-full', className)}>
+    <div className={cn('report-chart h-[300px] w-full', isNativeUi() && 'h-[240px]', className)}>
       <ResponsiveContainer width="100%" height="100%">
         {children}
       </ResponsiveContainer>
@@ -162,7 +170,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-[var(--color-card)] px-4 py-3">
       <dt className="text-xs text-[var(--color-muted-foreground)]">{label}</dt>
-      <dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
+      <dd className="mt-1 break-words text-xl font-semibold tabular-nums">{value}</dd>
     </div>
   )
 }
@@ -189,7 +197,7 @@ function MetaItem({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-xs text-[var(--color-muted-foreground)]">{label}</dt>
-      <dd className="mt-0.5 text-sm font-medium">{value}</dd>
+      <dd className="mt-0.5 min-w-0 break-words text-sm font-medium">{value}</dd>
     </div>
   )
 }
@@ -254,23 +262,79 @@ export function PatientReportDocument({
   const statusLabel = CLINICAL_STATUS_LABELS[clinicalStatus] ?? clinicalStatus
   const initial = report.comparison.initial
   const latest = report.comparison.latest
+  const native = isNativeUi()
+
+  const checkInColumns: Array<ReportColumn<(typeof report.checkIns)[number]>> = [
+    { id: 'date', header: copy.date, cell: (item) => formatDate(item.at), cellClassName: 'whitespace-nowrap font-medium' },
+    { id: 'pain', header: copy.pain, cell: (item) => <ScaleValue value={item.pain} kind="pain" /> },
+    { id: 'mobility', header: copy.mobility, cell: (item) => <ScaleValue value={item.mobility} kind="good" /> },
+    { id: 'confidence', header: copy.confidence, cell: (item) => <ScaleValue value={item.confidence} kind="good" /> },
+    { id: 'difficulty', header: copy.difficulty, cell: (item) => <ScaleValue value={item.difficulty} kind="load" /> },
+    { id: 'notes', header: copy.notes, cell: (item) => item.notes || '—', stack: 'wide', cellClassName: 'max-w-sm' },
+  ]
+  const examColumns: Array<ReportColumn<(typeof report.comparison.examRows)[number]>> = [
+    { id: 'exam', header: copy.exam, cell: (row) => row.label, cellClassName: 'font-medium' },
+    { id: 'initial', header: copy.initial, cell: (row) => row.initial },
+    { id: 'latest', header: copy.latest, cell: (row) => row.latest },
+  ]
+  const vitalRows = VITAL_FIELDS.flatMap((field) => {
+    if (!firstVital || !latestVital) return []
+    const start = firstVital[field.key]
+    const end = latestVital[field.key]
+    if (typeof start !== 'number' && typeof end !== 'number') return []
+    return [{ label: field.label, start: typeof start === 'number' ? start : null, end: typeof end === 'number' ? end : null }]
+  })
+  const vitalColumns: Array<ReportColumn<(typeof vitalRows)[number]>> =
+    firstVital && latestVital
+      ? [
+          { id: 'label', header: copy.vitals, cell: (row) => row.label, cellClassName: 'font-medium' },
+          { id: 'start', header: formatDate(firstVital.at), cell: (row) => row.start ?? '—', cellClassName: 'tabular-nums' },
+          { id: 'end', header: formatDate(latestVital.at), cell: (row) => row.end ?? '—', cellClassName: 'tabular-nums' },
+        ]
+      : []
+  const exerciseColumns: Array<ReportColumn<(typeof report.exercises)[number]>> = [
+    { id: 'title', header: copy.exercise, cell: (item) => item.title, cellClassName: 'font-medium' },
+    { id: 'sets', header: copy.sets, cell: (item) => item.sets ?? '—', cellClassName: 'tabular-nums' },
+    { id: 'reps', header: copy.reps, cell: (item) => item.reps ?? '—', cellClassName: 'tabular-nums' },
+    { id: 'frequency', header: copy.frequency, cell: (item) => item.frequency || '—' },
+    { id: 'completions', header: copy.completions, cell: (item) => item.completions, cellClassName: 'font-semibold tabular-nums' },
+  ]
 
   return (
-    <div className="report-document space-y-8">
+    <div className={cn('report-document', native ? 'space-y-4' : 'space-y-8')}>
       <p className="print-page-header hidden text-[var(--color-muted-foreground)]">
         {patientName} · {periodLabel} · {issuedAt}
       </p>
 
-      <header className="report-section rounded-xl border bg-[var(--color-card)] px-5 py-5">
+      <header
+        className={cn(
+          'report-section bg-[var(--color-card)]',
+          native ? 'rounded-[1.35rem] px-4 py-4' : 'rounded-xl border px-5 py-5',
+        )}
+      >
         <div className="flex items-start justify-between gap-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-muted-foreground)]">{copy.documentLabel}</p>
-          <BrandMark layout="horizontal" size="sm" className="max-h-8" />
+          <p
+            className={cn(
+              'text-xs font-medium text-[var(--color-muted-foreground)]',
+              !native && 'uppercase tracking-wide',
+            )}
+          >
+            {copy.documentLabel}
+          </p>
+          <BrandMark layout="horizontal" size="sm" className="max-h-8 shrink-0" />
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <h1 className="text-3xl font-semibold tracking-tight">{patientName}</h1>
+          <h1
+            className={cn(
+              'min-w-0 break-words font-semibold tracking-tight',
+              native ? 'text-2xl leading-tight' : 'text-3xl',
+            )}
+          >
+            {patientName}
+          </h1>
           <Badge variant="secondary">{statusLabel}</Badge>
         </div>
-        <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className={cn('mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4', native && 'grid-cols-2 sm:grid-cols-2')}>
           {dateOfBirth ? <MetaItem label={copy.dob} value={formatBirthDate(dateOfBirth)} /> : null}
           {physioName ? <MetaItem label={copy.physio} value={physioName} /> : null}
           <MetaItem label={copy.periodLabel} value={periodLabel} />
@@ -306,30 +370,11 @@ export function PatientReportDocument({
           </ChartFrame>
         )}
         {report.checkIns.length > 0 && (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{copy.date}</TableHead>
-                <TableHead>{copy.pain}</TableHead>
-                <TableHead>{copy.mobility}</TableHead>
-                <TableHead>{copy.confidence}</TableHead>
-                <TableHead>{copy.difficulty}</TableHead>
-                <TableHead>{copy.notes}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {[...report.checkIns].reverse().map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="whitespace-nowrap font-medium">{formatDate(item.at)}</TableCell>
-                  <TableCell><ScaleValue value={item.pain} kind="pain" /></TableCell>
-                  <TableCell><ScaleValue value={item.mobility} kind="good" /></TableCell>
-                  <TableCell><ScaleValue value={item.confidence} kind="good" /></TableCell>
-                  <TableCell><ScaleValue value={item.difficulty} kind="load" /></TableCell>
-                  <TableCell className="max-w-sm">{item.notes || '—'}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <ReportDataTable
+            columns={checkInColumns}
+            rows={[...report.checkIns].reverse()}
+            getRowKey={(item) => item.id}
+          />
         )}
       </Section>
 
@@ -354,12 +399,12 @@ export function PatientReportDocument({
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <p className="text-xs text-[var(--color-muted-foreground)]">{copy.primaryGoal}</p>
-                <p className="mt-1 text-base font-medium">{report.plan.primaryGoal}</p>
+                <p className="mt-1 break-words text-base font-medium">{report.plan.primaryGoal}</p>
               </div>
               <dl className="grid grid-cols-2 gap-3 text-sm">
                 <div>
                   <dt className="text-xs text-[var(--color-muted-foreground)]">{copy.condition}</dt>
-                  <dd className="mt-0.5 font-medium">{report.plan.condition || '—'}</dd>
+                  <dd className="mt-0.5 break-words font-medium">{report.plan.condition || '—'}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-[var(--color-muted-foreground)]">{copy.status}</dt>
@@ -367,7 +412,7 @@ export function PatientReportDocument({
                 </div>
                 <div>
                   <dt className="text-xs text-[var(--color-muted-foreground)]">{copy.frequency}</dt>
-                  <dd className="mt-0.5 font-medium">{report.plan.frequency}</dd>
+                  <dd className="mt-0.5 break-words font-medium">{report.plan.frequency}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-[var(--color-muted-foreground)]">{copy.duration}</dt>
@@ -379,8 +424,8 @@ export function PatientReportDocument({
               <div className="space-y-4">
                 {report.plan.goals.map((goal) => (
                   <div key={goal.title} className="space-y-1.5">
-                    <div className="flex items-baseline justify-between gap-3 text-sm">
-                      <span className="font-medium">{goal.title}</span>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
+                      <span className="min-w-0 break-words font-medium">{goal.title}</span>
                       <span className="tabular-nums text-[var(--color-muted-foreground)]">
                         {goal.current ?? '—'} / {goal.target ?? '—'} {goal.unit ?? ''}
                         {goal.percent != null ? ` · ${goal.percent}%` : ''}
@@ -429,24 +474,11 @@ export function PatientReportDocument({
               />
             </div>
             {report.comparison.examRows.length > 0 && (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{copy.exam}</TableHead>
-                    <TableHead>{copy.initial}</TableHead>
-                    <TableHead>{copy.latest}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {report.comparison.examRows.map((row) => (
-                    <TableRow key={row.label}>
-                      <TableCell className="font-medium">{row.label}</TableCell>
-                      <TableCell>{row.initial}</TableCell>
-                      <TableCell>{row.latest}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <ReportDataTable
+                columns={examColumns}
+                rows={report.comparison.examRows}
+                getRowKey={(row) => row.label}
+              />
             )}
           </>
         )}
@@ -488,7 +520,7 @@ export function PatientReportDocument({
               {report.evolutions.map((item) => (
                 <li key={item.id} className="grid gap-1 border-t border-[var(--color-border)] py-4 sm:grid-cols-[7.5rem_1fr] sm:gap-4">
                   <time className="text-sm font-medium tabular-nums" dateTime={item.at}>{formatDate(item.at)}</time>
-                  <div className="space-y-1 text-sm">
+                  <div className="min-w-0 space-y-1 break-words text-sm">
                     {item.vitals ? <p className="text-[var(--color-muted-foreground)]">{item.vitals}</p> : null}
                     <p className="whitespace-pre-wrap">{item.conducts || '—'}</p>
                     {item.observations ? (
@@ -524,29 +556,11 @@ export function PatientReportDocument({
         )}
         {report.vitals.length === 1 && <EmptyLine>{copy.needTwoPoints}</EmptyLine>}
         {firstVital && latestVital && report.vitals.length >= 2 && (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{copy.vitals}</TableHead>
-                <TableHead>{formatDate(firstVital.at)}</TableHead>
-                <TableHead>{formatDate(latestVital.at)}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {VITAL_FIELDS.map((field) => {
-                const start = firstVital[field.key]
-                const end = latestVital[field.key]
-                if (typeof start !== 'number' && typeof end !== 'number') return null
-                return (
-                  <TableRow key={field.label}>
-                    <TableCell className="font-medium">{field.label}</TableCell>
-                    <TableCell className="tabular-nums">{typeof start === 'number' ? start : '—'}</TableCell>
-                    <TableCell className="tabular-nums">{typeof end === 'number' ? end : '—'}</TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
+          <ReportDataTable
+            columns={vitalColumns}
+            rows={vitalRows}
+            getRowKey={(row) => row.label}
+          />
         )}
         {showPressure && (
           <div className="space-y-2">
@@ -600,28 +614,11 @@ export function PatientReportDocument({
           </ChartFrame>
         )}
         {report.exercises.length > 0 && (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{copy.exercise}</TableHead>
-                <TableHead>{copy.sets}</TableHead>
-                <TableHead>{copy.reps}</TableHead>
-                <TableHead>{copy.frequency}</TableHead>
-                <TableHead>{copy.completions}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {report.exercises.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="font-medium">{item.title}</TableCell>
-                  <TableCell className="tabular-nums">{item.sets ?? '—'}</TableCell>
-                  <TableCell className="tabular-nums">{item.reps ?? '—'}</TableCell>
-                  <TableCell>{item.frequency || '—'}</TableCell>
-                  <TableCell className="font-semibold tabular-nums">{item.completions}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <ReportDataTable
+            columns={exerciseColumns}
+            rows={report.exercises}
+            getRowKey={(item) => item.id}
+          />
         )}
       </Section>
 
@@ -668,7 +665,7 @@ function AssessmentColumn({
   emptyLabel?: string
 }) {
   return (
-    <article className="rounded-lg bg-[var(--color-muted)]/60 p-4">
+    <article className="min-w-0 break-words rounded-lg bg-[var(--color-muted)]/60 p-4">
       <h3 className="text-sm font-semibold">
         {title}
         {date ? <span className="font-normal text-[var(--color-muted-foreground)]"> · {date}</span> : null}
