@@ -5,7 +5,7 @@ import { cn } from '@/shared/lib/utils'
 
 const audiences = [
   { icon: Stethoscope, title: pt.landing.audienceSoloTitle, body: pt.landing.audienceSoloBody, tone: 'landing-tone-teal' },
-  { icon: Users, title: pt.landing.audienceClinicTitle, body: pt.landing.audienceClinicBody, tone: 'landing-tone-cyan' },
+  { icon: Users, title: pt.landing.audienceFollowUpTitle, body: pt.landing.audienceFollowUpBody, tone: 'landing-tone-cyan' },
   { icon: Home, title: pt.landing.audienceHomeTitle, body: pt.landing.audienceHomeBody, tone: 'landing-tone-mint' },
 ] as const
 

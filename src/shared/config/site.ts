@@ -4,9 +4,9 @@ export const DEFAULT_SITE_URL = 'https://fisionotes.com.br'
 export const GA_MEASUREMENT_ID = 'G-V45DLTPDXD'
 export const SITE_LOCALE = 'pt_BR'
 
-export const SEO_TITLE = `${BRAND_NAME} | Sistema para Fisioterapeutas — Agenda, Prontuário e Gestão`
+export const SEO_TITLE = `${BRAND_NAME} | Sistema para Fisioterapeutas: Agenda, Prontuário e Gestão`
 export const SEO_DESCRIPTION =
-  'Sistema para fisioterapeutas com agenda, prontuário eletrônico, gestão de pacientes e financeiro. Software para clínicas e consultórios de fisioterapia. Comece com 7 dias grátis.'
+  'Sistema para fisioterapeutas com agenda, prontuário eletrônico, gestão de pacientes e financeiro. Para quem atende por conta própria, em teleconsulta e visita domiciliar. Comece com 7 dias grátis.'
 export const SEO_KEYWORDS = [
   'sistema para fisioterapeutas',
   'software para clínicas de fisioterapia',
@@ -20,7 +20,7 @@ export const SEO_KEYWORDS = [
 ] as const
 
 export const OG_IMAGE_PATH = '/og-image.png'
-export const OG_IMAGE_ALT = `${BRAND_NAME} — sistema para fisioterapeutas`
+export const OG_IMAGE_ALT = `${BRAND_NAME}, sistema para fisioterapeutas`
 export const OG_IMAGE_WIDTH = 1200
 export const OG_IMAGE_HEIGHT = 630
 

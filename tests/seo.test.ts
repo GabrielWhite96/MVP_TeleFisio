@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   getSeoForPath,
+  getSeoHtmlRoutes,
   buildRobotsTxt,
   buildSitemapXml,
   buildLandingPrerenderHtml,
@@ -52,10 +55,26 @@ describe('SEO', () => {
     expect(sitemap).toContain('https://fisionotes.com.br/software-para-clinicas-de-fisioterapia')
     expect(sitemap).toContain('https://fisionotes.com.br/prontuario-eletronico-fisioterapeutas')
     expect(sitemap).toContain('https://fisionotes.com.br/ferramentas-para-fisioterapeutas')
+    expect(sitemap).toContain('https://fisionotes.com.br/privacidade')
+    expect(sitemap).toContain('https://fisionotes.com.br/termos')
     expect(sitemap).not.toContain('/physio/')
     expect(sitemap).not.toContain('/auth/')
     expect(sitemap).not.toContain('/assinar')
     expect(INDEXABLE_SEO_PAGES).toHaveLength(5)
+  })
+
+  it('indexes legal pages without pre-rendering them as marketing HTML', () => {
+    expect(getSeoForPath(ROUTES.privacy).index).toBe(true)
+    expect(getSeoForPath(ROUTES.terms).index).toBe(true)
+    expect(getSeoForPath(ROUTES.privacy).canonicalPath).toBe('/privacidade')
+    expect(getSeoHtmlRoutes()).not.toContain('/privacidade')
+    expect(getSeoHtmlRoutes()).not.toContain('/termos')
+  })
+
+  it('keeps the versioned public sitemap in sync with the generator', () => {
+    const file = readFileSync(path.resolve(__dirname, '../public/sitemap.xml'), 'utf8')
+    const lastmod = file.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]
+    expect(file).toBe(buildSitemapXml(DEFAULT_SITE_URL, lastmod))
   })
 
   it('prerenders keyword-rich landing copy for crawlers', () => {
@@ -64,6 +83,16 @@ describe('SEO', () => {
     expect(html).toContain('sistema para fisioterapeutas')
     expect(html).toContain(pt.landing.audienceTitle)
     expect(html).toContain(pt.landing.faq6Q)
+  })
+
+  it('prerenders the origin with the CREFITO and no em or en dashes', () => {
+    const html = buildLandingPrerenderHtml()
+    expect(html).toContain(pt.landing.originName)
+    expect(html).toContain('CREFITO 446993-F')
+    expect(html).toContain(pt.landing.toolsCount)
+    for (const page of [html, buildSeoHeadHtml('/'), ...getSeoHtmlRoutes().map((p) => buildPrerenderHtmlForPath(p) + buildSeoHeadHtml(p))]) {
+      expect(page).not.toMatch(/[\u2013\u2014]/)
+    }
   })
 
   it('prerenders unique intent pages with their own H1', () => {

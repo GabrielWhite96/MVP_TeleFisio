@@ -13,7 +13,58 @@ import { pt } from '@/shared/config/i18n/pt'
 import { isNativeUi } from '@/shared/native'
 import { NativeAuthLayout } from './native-auth-layout'
 
-function WebAuthLayout({ children }: { children: ReactNode }) {
+function AuthIntro({
+  headline,
+  subline,
+  beats,
+  children,
+}: {
+  headline: string
+  subline: string
+  beats: readonly string[]
+  children?: ReactNode
+}) {
+  return (
+    <div className="max-w-xl lg:mt-[8vh]">
+      <h1 className="font-display max-w-[11ch] text-[clamp(2.8rem,7.2vw,6.25rem)] font-semibold leading-[0.9] tracking-tight text-pretty">
+        {headline}
+      </h1>
+      <p className="mt-6 max-w-md text-lg text-[var(--color-ink-foreground)]/78 text-pretty">{subline}</p>
+      <ol className="mt-8 flex flex-wrap gap-2">
+        {beats.map((beat) => (
+          <li
+            key={beat}
+            className="flex items-center gap-2 rounded-full bg-white/12 px-3.5 py-2 text-sm backdrop-blur-[2px]"
+          >
+            <span className="size-1.5 rounded-full bg-[var(--color-primary)]" aria-hidden="true" />
+            {beat}
+          </li>
+        ))}
+      </ol>
+      {children}
+    </div>
+  )
+}
+
+const physioIntro = (
+  <AuthIntro
+    headline={pt.app.physioLoginHeadline}
+    subline={pt.app.physioLoginSubline}
+    beats={[pt.app.physioLoginBeatAgenda, pt.app.physioLoginBeatRecord, pt.app.physioLoginBeatBilling]}
+  >
+    <p className="mt-6 max-w-md text-sm text-[var(--color-ink-foreground)]/70">{pt.auth.webPatientHint}</p>
+  </AuthIntro>
+)
+
+const patientIntro = (
+  <AuthIntro
+    headline={pt.app.loginHeadline}
+    subline={pt.app.loginSubline}
+    beats={[pt.app.loginBeatCheckIn, pt.app.loginBeatTrain, pt.app.loginBeatVisit]}
+  />
+)
+
+function WebAuthLayout({ intro, children }: { intro: ReactNode; children: ReactNode }) {
   const shellRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -55,25 +106,7 @@ function WebAuthLayout({ children }: { children: ReactNode }) {
               <BrandMark size="lg" layout="horizontal" tone="onDark" alt="" />
             </span>
           </Link>
-          <div className="max-w-xl lg:mt-[8vh]">
-            <h1 className="font-display max-w-[11ch] text-[clamp(2.8rem,7.2vw,6.25rem)] font-semibold leading-[0.9] tracking-tight text-pretty">
-              {pt.app.loginHeadline}
-            </h1>
-            <p className="mt-6 max-w-md text-lg text-[var(--color-ink-foreground)]/78 text-pretty">
-              {pt.app.loginSubline}
-            </p>
-            <ol className="mt-8 flex flex-wrap gap-2">
-              {[pt.app.loginBeatCheckIn, pt.app.loginBeatTrain, pt.app.loginBeatVisit].map((beat) => (
-                <li
-                  key={beat}
-                  className="flex items-center gap-2 rounded-full bg-white/12 px-3.5 py-2 text-sm backdrop-blur-[2px]"
-                >
-                  <span className="size-1.5 rounded-full bg-[var(--color-primary)]" aria-hidden="true" />
-                  {beat}
-                </li>
-              ))}
-            </ol>
-          </div>
+          {intro}
         </div>
 
         <div className="flex flex-1 items-end px-4 pb-5 lg:items-center lg:px-10 lg:py-12">
@@ -88,21 +121,23 @@ function WebAuthLayout({ children }: { children: ReactNode }) {
 }
 
 function AuthLayout({
+  intro,
   children,
   backTo,
 }: {
+  intro: ReactNode
   children: ReactNode
   backTo?: string
 }) {
   if (isNativeUi()) {
     return <NativeAuthLayout backTo={backTo}>{children}</NativeAuthLayout>
   }
-  return <WebAuthLayout>{children}</WebAuthLayout>
+  return <WebAuthLayout intro={intro}>{children}</WebAuthLayout>
 }
 
 export function LoginPage() {
   return (
-    <AuthLayout>
+    <AuthLayout intro={physioIntro}>
       <LoginForm />
     </AuthLayout>
   )
@@ -113,7 +148,7 @@ export function SubscribePage() {
     return <Navigate to={ROUTES.login} replace />
   }
   return (
-    <AuthLayout>
+    <AuthLayout intro={physioIntro}>
       <SubscribeForm />
     </AuthLayout>
   )
@@ -121,7 +156,7 @@ export function SubscribePage() {
 
 export function ForgotPasswordPage() {
   return (
-    <AuthLayout backTo={ROUTES.login}>
+    <AuthLayout intro={physioIntro} backTo={ROUTES.login}>
       <ForgotPasswordForm />
     </AuthLayout>
   )
@@ -129,7 +164,7 @@ export function ForgotPasswordPage() {
 
 export function ResetPasswordPage() {
   return (
-    <AuthLayout backTo={ROUTES.login}>
+    <AuthLayout intro={physioIntro} backTo={ROUTES.login}>
       <ResetPasswordForm />
     </AuthLayout>
   )
@@ -137,7 +172,7 @@ export function ResetPasswordPage() {
 
 export function InviteAcceptPage() {
   return (
-    <AuthLayout backTo={ROUTES.login}>
+    <AuthLayout intro={patientIntro} backTo={ROUTES.login}>
       <InviteAcceptForm />
     </AuthLayout>
   )
@@ -145,7 +180,7 @@ export function InviteAcceptPage() {
 
 export function CaregiverSignupPage() {
   return (
-    <AuthLayout backTo={ROUTES.login}>
+    <AuthLayout intro={patientIntro} backTo={ROUTES.login}>
       <CaregiverSignupForm />
     </AuthLayout>
   )

@@ -28,7 +28,7 @@ describe('LandingPage', () => {
     expect(screen.getAllByAltText(pt.landing.heroBrand).length).toBeGreaterThan(0)
     expect(screen.getAllByRole('link', { name: pt.landing.login }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole('link', { name: pt.landing.signup }).length).toBeGreaterThan(0)
-    expect(screen.getAllByRole('link', { name: pt.landing.heroDemo }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('link', { name: pt.landing.demoCtaTrial }).length).toBeGreaterThan(0)
     expect(screen.getByText(SAAS_PLAN.amountLabel)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: pt.landing.pricingTitle })).toBeInTheDocument()
   })
@@ -58,6 +58,19 @@ describe('LandingPage', () => {
     expect(document.querySelector('#origem')).toBeTruthy()
     expect(document.querySelector('#assinatura')).toBeTruthy()
     expect(document.querySelector('#faq')).toBeTruthy()
+  })
+
+  it('sends the demo CTA to the trial when no WhatsApp number is set', () => {
+    for (const link of screen.getAllByRole('link', { name: pt.landing.demoCtaTrial })) {
+      expect(link).toHaveAttribute('href', '/assinar?intent=demo')
+    }
+    expect(screen.queryByRole('link', { name: pt.landing.demoCtaWhatsApp })).not.toBeInTheDocument()
+  })
+
+  it('shows the real clinical tool count and no team or clinic audience', () => {
+    expect(screen.getByText(pt.landing.toolsCount)).toBeInTheDocument()
+    expect(screen.queryByText('Clínicas e consultórios')).not.toBeInTheDocument()
+    expect(screen.getByText(pt.landing.audienceFollowUpTitle)).toBeInTheDocument()
   })
 
   it('links SEO intent pages from the footer', () => {

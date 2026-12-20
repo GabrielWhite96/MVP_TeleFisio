@@ -45,10 +45,16 @@ export function SubscribeForm() {
     )
   }
 
+  const isDemo = intent === 'demo'
+
   return (
     <div className="w-full">
-      <h2 className="font-display text-3xl font-semibold tracking-tight">{pt.auth.subscribeTitle}</h2>
-      <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{pt.auth.subscribeDescription}</p>
+      <h2 className="font-display text-3xl font-semibold tracking-tight">
+        {isDemo ? pt.auth.subscribeDemoTitle : pt.auth.subscribeTitle}
+      </h2>
+      <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">
+        {isDemo ? pt.auth.subscribeDemoDescription : pt.auth.subscribeDescription}
+      </p>
 
       {checkoutState === 'success' ? (
         <p className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
@@ -63,7 +69,7 @@ export function SubscribeForm() {
 
       <form
         onSubmit={handleSubmit((data) => {
-          trackDemoRequest(intent === 'demo' ? 'subscribe-form-demo' : 'subscribe-form', 'subscribe_form')
+          trackDemoRequest(isDemo ? 'subscribe-form-demo' : 'subscribe-form', 'subscribe_form')
           trackBeginCheckout()
           mutation.mutate(data)
         })}

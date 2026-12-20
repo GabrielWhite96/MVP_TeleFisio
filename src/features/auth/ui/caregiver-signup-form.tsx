@@ -119,7 +119,7 @@ export function CaregiverSignupForm() {
           className={cn('w-full', native && 'h-14 min-h-14')}
           disabled={mutation.isPending}
         >
-          {mutation.isPending ? pt.common.loading : pt.auth.signup}
+          {mutation.isPending ? pt.common.loading : pt.auth.createAccount}
         </Button>
         {!native ? (
           <p className="text-center text-sm">

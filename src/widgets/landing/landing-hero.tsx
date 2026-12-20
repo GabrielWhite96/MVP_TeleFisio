@@ -52,9 +52,7 @@ export function LandingHero({ parallaxRef }: { parallaxRef: RefObject<HTMLDivEle
                 buttonVariants({ size: 'lg', variant: 'outline' }),
                 'landing-cta landing-glass-chip border-white/50'
               )}
-            >
-              {pt.landing.heroDemo}
-            </DemoCtaLink>
+            />
             <Link
               to={ROUTES.login}
               className={cn(

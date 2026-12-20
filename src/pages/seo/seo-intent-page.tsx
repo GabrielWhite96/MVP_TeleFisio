@@ -57,9 +57,7 @@ export function SeoIntentPage({ intent }: { intent: SeoIntentKey }) {
           <DemoCtaLink
             placement={`seo-${intent}`}
             className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'landing-cta border-white/50 bg-white/40')}
-          >
-            {pt.seoPages.ctaDemo}
-          </DemoCtaLink>
+          />
         </div>
 
         <div className="mt-12 space-y-10">

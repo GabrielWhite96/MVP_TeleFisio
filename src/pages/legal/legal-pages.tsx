@@ -5,7 +5,7 @@ import { BRAND_NAME } from '@/shared/config/brand'
 import { BrandMark } from '@/shared/ui/brand'
 import { DEFAULT_SITE_URL, getSiteUrl, getSupportEmail } from '@/shared/config/site'
 
-const UPDATED_AT = '8 de novembro de 2026'
+const UPDATED_AT = '20 de dezembro de 2026'
 
 function LegalShell({
   title,
@@ -35,7 +35,7 @@ function LegalShell({
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
         <p className="mt-3 text-sm text-[var(--color-muted-foreground)]">
-          Última atualização: {UPDATED_AT}. Conteúdo inicial sujeito a revisão jurídica.
+          Última atualização: {UPDATED_AT}. Texto ainda sujeito a revisão jurídica.
         </p>
         <div className="prose-legal mt-8 space-y-6 text-base leading-relaxed text-[var(--color-foreground)]">
           {children}
@@ -73,30 +73,34 @@ export function PrivacyPolicyPage() {
     <LegalShell title="Política de Privacidade">
       <Section title="1. Quem somos">
         <p>
-          O {BRAND_NAME} ({site}) é uma plataforma de gestão e tele-fisioterapia que conecta
-          fisioterapeutas, pacientes e cuidadores autorizados. Esta política descreve como tratamos
-          dados pessoais e dados relacionados à saúde no uso do site e, futuramente, dos aplicativos
-          móveis.
+          O {BRAND_NAME} ({site}) é um sistema de gestão para fisioterapeutas, com teleconsulta e com
+          um portal para os pacientes e cuidadores que o fisioterapeuta convida. Esta política descreve
+          como tratamos dados pessoais e dados relacionados à saúde no site e no aplicativo móvel.
         </p>
       </Section>
 
       <Section title="2. Dados que podemos coletar">
         <ul className="list-disc space-y-2 pl-5">
-          <li>Dados de conta: nome, e-mail, senha (armazenada de forma segura pelo provedor de autenticação).</li>
-          <li>Dados profissionais: informações de perfil do fisioterapeuta e da prática clínica.</li>
+          <li>Dados de conta: nome, e-mail e senha (armazenada de forma segura pelo provedor de autenticação).</li>
+          <li>Dados profissionais: registro no conselho, UF, anos de experiência, bio e horários de atendimento do fisioterapeuta.</li>
           <li>
-            Dados de saúde e clínicos: prontuário, avaliações, check-ins, planos de exercício, registros de
-            sessão e teleconsulta — fornecidos no contexto do atendimento.
-          </li>
-          <li>Dados de uso: logs técnicos, notificações in-app e métricas agregadas de produto.</li>
-          <li>
-            Dados de pagamento: processados por prestadores como Stripe; o {BRAND_NAME} não armazena o
-            número completo do cartão.
+            Dados de saúde e clínicos: prontuário, avaliações, evoluções, check-ins, planos de tratamento,
+            exercícios e registros de consulta, fornecidos no contexto do atendimento.
           </li>
           <li>
-            Dados de dispositivo (apps móveis): identificadores para push, permissões de câmera/microfone
-            quando você inicia uma teleconsulta, e preferências locais (ex.: biometria apenas como
-            desbloqueio de interface).
+            Dados financeiros do atendimento: valores e recebimentos que o fisioterapeuta registra para
+            cada paciente. O {BRAND_NAME} registra esses valores, mas não processa pagamentos entre
+            fisioterapeuta e paciente.
+          </li>
+          <li>Dados de uso: registros técnicos, notificações dentro do sistema e métricas agregadas de produto.</li>
+          <li>
+            Dados de pagamento da assinatura: processados pela Stripe no site, ou pela App Store e pelo
+            Google Play no aplicativo. O {BRAND_NAME} não armazena o número do cartão.
+          </li>
+          <li>
+            Dados do aparelho, no aplicativo móvel: acesso à câmera e ao microfone quando você entra em
+            uma teleconsulta, e a preferência de desbloqueio por biometria, que fica só no aparelho. O
+            {' '}{BRAND_NAME} não recebe sua digital nem seu rosto.
           </li>
         </ul>
       </Section>
@@ -104,22 +108,23 @@ export function PrivacyPolicyPage() {
       <Section title="3. Finalidades e bases legais (LGPD)">
         <p>Tratamos dados para:</p>
         <ul className="list-disc space-y-2 pl-5">
-          <li>prestar o serviço contratado (execução de contrato / legítimo interesse operacional);</li>
-          <li>teleconsulta e registros clínicos com consentimento e dever profissional aplicável;</li>
-          <li>cobrança e prevenção a fraude;</li>
+          <li>prestar o serviço contratado (execução de contrato e legítimo interesse operacional);</li>
+          <li>teleconsulta e registros clínicos, com consentimento e conforme o dever profissional aplicável;</li>
+          <li>cobrança da assinatura e prevenção a fraude;</li>
           <li>segurança, auditoria e cumprimento de obrigações legais;</li>
-          <li>melhoria do produto com analytics (ex.: Google Analytics com IP anonimizado), quando aplicável.</li>
+          <li>melhoria do produto com o Google Analytics, com IP anonimizado.</li>
         </ul>
       </Section>
 
       <Section title="4. Compartilhamento com operadores">
-        <p>Podemos utilizar operadores que processam dados em nosso nome, por exemplo:</p>
+        <p>Usamos operadores que processam dados em nosso nome:</p>
         <ul className="list-disc space-y-2 pl-5">
-          <li>Supabase (banco, autenticação, armazenamento);</li>
-          <li>Stripe (pagamentos);</li>
-          <li>Daily (salas de vídeo de teleconsulta);</li>
-          <li>provedores de e-mail, hospedagem e, nos apps, serviço de push (ex.: OneSignal);</li>
-          <li>Google (Analytics e, se conectado, Google Calendar).</li>
+          <li>Supabase: banco de dados, autenticação e armazenamento;</li>
+          <li>Stripe: assinatura feita pelo site;</li>
+          <li>Apple App Store, Google Play e RevenueCat: assinatura feita pelo aplicativo;</li>
+          <li>Daily: salas de vídeo da teleconsulta;</li>
+          <li>Google: envio dos e-mails de convite e de acesso, Google Analytics e, se o fisioterapeuta conectar, Google Agenda;</li>
+          <li>Netlify: hospedagem do site.</li>
         </ul>
         <p>Não vendemos dados pessoais.</p>
       </Section>
@@ -128,16 +133,16 @@ export function PrivacyPolicyPage() {
         <p>
           Mantemos dados pelo tempo necessário às finalidades clínicas, contratuais e legais. Aplicamos
           controles como criptografia em trânsito (HTTPS), controle de acesso e políticas de segurança no
-          banco (incluindo RLS). Tokens de sessão no navegador/app devem ser protegidos pelo usuário em
-          dispositivos compartilhados (use logout).
+          banco de dados, incluindo segurança por linha (RLS). Em aparelhos compartilhados, saia da conta
+          ao terminar de usar o navegador ou o aplicativo.
         </p>
       </Section>
 
       <Section title="6. Seus direitos">
         <p>
           Nos termos da LGPD, você pode solicitar acesso, correção, portabilidade, eliminação (quando
-          cabível), informação sobre compartilhamentos e revogação de consentimentos. Entre em contato pelo
-          canal de suporte indicado no site ou no aplicativo.
+          cabível), informação sobre compartilhamentos e revogação de consentimentos. Para isso, escreva
+          para o e-mail de suporte informado no fim desta página.
         </p>
       </Section>
 
@@ -151,7 +156,7 @@ export function PrivacyPolicyPage() {
       <Section title="8. Atualizações">
         <p>
           Podemos atualizar esta política. A data no topo indica a versão vigente. Mudanças relevantes
-          poderão ser comunicadas no produto.
+          poderão ser comunicadas no sistema.
         </p>
       </Section>
 
@@ -186,9 +191,10 @@ export function TermsOfUsePage() {
 
       <Section title="2. Descrição do serviço">
         <p>
-          O {BRAND_NAME} oferece ferramentas de agenda, prontuário, gestão de pacientes, comunicação,
-          exercícios, check-ins e teleconsulta para fisioterapeutas e seus pacientes/cuidadores
-          autorizados. O serviço pode ser oferecido via web e aplicativos móveis.
+          O {BRAND_NAME} oferece agenda, prontuário, gestão de pacientes, planos de tratamento,
+          exercícios, check-ins, relatórios, financeiro, ferramentas clínicas e teleconsulta para
+          fisioterapeutas, e um portal para os pacientes e cuidadores que eles convidam. Cada assinatura
+          é de um fisioterapeuta. O serviço está disponível no site e no aplicativo móvel.
         </p>
       </Section>
 
@@ -205,16 +211,19 @@ export function TermsOfUsePage() {
 
       <Section title="4. Planos e pagamentos">
         <p>
-          Funcionalidades profissionais podem depender de assinatura ou trial, conforme oferta vigente no
-          site. Cobranças de software (SaaS) e de serviços clínicos entre profissional e paciente seguem as
-          regras comerciais e de pagamento aplicáveis (incluindo prestadores como Stripe). Cancelamentos e
-          reembolsos seguem a política do plano e a legislação aplicável.
+          As funcionalidades profissionais dependem de assinatura mensal, com período de teste gratuito,
+          conforme a oferta vigente no site. A assinatura feita pelo site é cobrada pela Stripe. A feita
+          pelo aplicativo é cobrada pela App Store ou pelo Google Play, e é cancelada nas configurações
+          da loja. Pacientes e cuidadores não pagam pelo acesso ao portal. Valores combinados entre
+          fisioterapeuta e paciente são de responsabilidade deles: o {BRAND_NAME} registra esses
+          recebimentos, mas não os processa. Cancelamentos e reembolsos seguem a política do plano e a
+          legislação aplicável.
         </p>
       </Section>
 
       <Section title="5. Teleconsulta e conteúdo clínico">
         <p>
-          A teleconsulta depende de conexão, dispositivo e permissões (câmera/microfone). O {BRAND_NAME}{' '}
+          A teleconsulta depende de conexão, aparelho e permissão de câmera e microfone. O {BRAND_NAME}{' '}
           não substitui o julgamento clínico do profissional nem constitui diagnóstico automático. Em
           emergências, procure serviços de urgência locais.
         </p>
@@ -239,7 +248,7 @@ export function TermsOfUsePage() {
       <Section title="8. Limitação de responsabilidade">
         <p>
           Na máxima extensão permitida pela lei, o {BRAND_NAME} não se responsabiliza por danos indiretos,
-          lucros cessantes ou falhas de rede/terceiros (hospedagem, vídeo, pagamento). A responsabilidade
+          lucros cessantes ou falhas de rede e de terceiros (hospedagem, vídeo, pagamento). A responsabilidade
           total, quando cabível, limita-se aos valores pagos pelo serviço nos últimos 12 meses, salvo
           disposição legal em contrário.
         </p>
@@ -255,7 +264,7 @@ export function TermsOfUsePage() {
 
       <Section title="10. Contato">
         <p>
-          Contato: {' '}
+          Contato:{' '}
           <a href={`mailto:${supportEmail}`} className="font-medium text-[var(--color-primary)] hover:underline">
             {supportEmail}
           </a>
