@@ -30,7 +30,6 @@ export interface AppointmentSessionPhysioMobileProps {
   micOn: boolean
   camOn: boolean
   roomUrl: string | null
-  provider: 'daily' | 'mock' | null
   onToggleMic: () => void
   onToggleCam: () => void
   onHangUp: () => void
@@ -38,7 +37,9 @@ export interface AppointmentSessionPhysioMobileProps {
   onComplete: () => void
   onNoShow: () => void
   onRescheduleOpen: () => void
+  onCancelOpen: () => void
   showPhysioActions: boolean
+  showPhysioCancel: boolean
   showScheduledConfirm: boolean
 }
 
@@ -50,7 +51,6 @@ export function AppointmentSessionPhysioMobile({
   micOn,
   camOn,
   roomUrl,
-  provider,
   onToggleMic,
   onToggleCam,
   onHangUp,
@@ -58,7 +58,9 @@ export function AppointmentSessionPhysioMobile({
   onComplete,
   onNoShow,
   onRescheduleOpen,
+  onCancelOpen,
   showPhysioActions,
+  showPhysioCancel,
   showScheduledConfirm,
 }: AppointmentSessionPhysioMobileProps) {
   const statusBadges = (
@@ -106,10 +108,8 @@ export function AppointmentSessionPhysioMobile({
                 />
               ) : connected ? (
                 <div className="text-center">
-                  <Video className="mx-auto h-12 w-12 opacity-50" />
-                  <p className="mt-2 text-sm opacity-75">
-                    Sala de vídeo pronta. Configure DAILY_API_KEY para ativar Daily.
-                  </p>
+                  <Video className="mx-auto h-12 w-12 opacity-50" aria-hidden="true" />
+                  <p className="mt-2 text-sm opacity-75">{pt.appointment.roomUnavailable}</p>
                   <p className="mt-1 text-xs opacity-50">
                     Mic: {micOn ? 'ligado' : 'desligado'} · Câmera: {camOn ? 'ligada' : 'desligada'}
                   </p>
@@ -124,29 +124,33 @@ export function AppointmentSessionPhysioMobile({
                 size="icon"
                 className="min-h-[var(--mp-hit)] min-w-[var(--mp-hit)]"
                 onClick={onToggleMic}
+                aria-label={micOn ? 'Desligar microfone' : 'Ligar microfone'}
+                aria-pressed={micOn}
               >
-                {micOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+                {micOn ? <Mic className="h-4 w-4" aria-hidden="true" /> : <MicOff className="h-4 w-4" aria-hidden="true" />}
               </Button>
               <Button
                 variant={camOn ? 'secondary' : 'destructive'}
                 size="icon"
                 className="min-h-[var(--mp-hit)] min-w-[var(--mp-hit)]"
                 onClick={onToggleCam}
+                aria-label={camOn ? 'Desligar câmera' : 'Ligar câmera'}
+                aria-pressed={camOn}
               >
-                {camOn ? <Video className="h-4 w-4" /> : <VideoOff className="h-4 w-4" />}
+                {camOn ? <Video className="h-4 w-4" aria-hidden="true" /> : <VideoOff className="h-4 w-4" aria-hidden="true" />}
               </Button>
               <Button
                 variant="destructive"
                 size="icon"
                 className="min-h-[var(--mp-hit)] min-w-[var(--mp-hit)]"
                 onClick={onHangUp}
+                aria-label="Encerrar chamada"
               >
-                <PhoneOff className="h-4 w-4" />
+                <PhoneOff className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
             <p className="text-center text-sm text-[var(--color-muted-foreground)]">
               {patientName}
-              {provider === 'daily' ? ' · Daily' : provider === 'mock' ? ' · Mock' : ''}
             </p>
           </CardContent>
         </Card>
@@ -200,6 +204,15 @@ export function AppointmentSessionPhysioMobile({
           >
             {pt.appointment.noShow}
           </Button>
+          {showPhysioCancel ? (
+            <Button
+              variant="destructive"
+              className="min-h-[var(--mp-hit)] col-span-2"
+              onClick={onCancelOpen}
+            >
+              {pt.appointment.cancel}
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </div>
