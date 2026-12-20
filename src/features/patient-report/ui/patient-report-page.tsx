@@ -17,6 +17,7 @@ import {
   type ReportRecordInput,
 } from '@/features/patient-report/model/build-patient-report'
 import { PatientReportDocument } from '@/features/patient-report/ui/patient-report-document'
+import { ReportPdfDock, ReportPeriodControl } from '@/features/patient-report/ui/report-native-controls'
 import { downloadPatientReportPdf } from '@/features/patient-report/pdf/patient-report-pdf'
 import { queryKeys } from '@/shared/api/query-keys'
 import { pt } from '@/shared/config/i18n/pt'
@@ -361,6 +362,15 @@ export function PhysioPatientReportPage() {
     exercisesQuery.isError ||
     planQuery.isError
 
+  const retryAll = () => {
+    void patientQuery.refetch()
+    void recordsQuery.refetch()
+    void checkInsQuery.refetch()
+    void appointmentsQuery.refetch()
+    void exercisesQuery.refetch()
+    void planQuery.refetch()
+  }
+
   const handleDownload = async () => {
     if (!patientQuery.data || !report || generatingPdf) return
     setGeneratingPdf(true)
@@ -381,6 +391,46 @@ export function PhysioPatientReportPage() {
     } finally {
       setGeneratingPdf(false)
     }
+  }
+
+  if (isNativeUi()) {
+    const ready = !loading && !failed && patientQuery.data && report
+    return (
+      <div className="flex flex-col gap-4">
+        <ReportPeriodControl value={period} options={PERIODS} onChange={setPeriod} />
+        {loading ? <MobileFirstPaintLoader label={copy.loading} /> : null}
+        {!loading && failed ? (
+          <MobileErrorState message={copy.loadError} onRetry={retryAll} />
+        ) : null}
+        {!loading && !failed && !patientQuery.data ? (
+          <div className="rounded-[1.35rem] bg-[var(--color-card)]">
+            <MobileEmptyState
+              title={copy.patientNotFound}
+              description={copy.patientNotFoundHint}
+            />
+          </div>
+        ) : null}
+        {ready ? (
+          <PatientReportDocument
+            patientName={patientQuery.data.full_name}
+            dateOfBirth={patientQuery.data.date_of_birth}
+            clinicalStatus={patientQuery.data.clinical_status}
+            physioName={profile?.full_name ?? ''}
+            periodLabel={periodLabel}
+            issuedAt={issuedAt}
+            report={report}
+            conclusion={conclusion}
+            onConclusionChange={setConclusion}
+          />
+        ) : null}
+        <ReportPdfDock
+          onDownload={handleDownload}
+          generating={generatingPdf}
+          disabled={generatingPdf || loading || !report}
+          error={pdfError}
+        />
+      </div>
+    )
   }
 
   return (
