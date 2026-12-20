@@ -59,6 +59,17 @@
 }
 
 /*
+ * Inactive hub keeps its PageHeader title. Kickers stay hidden with the rest
+ * of the native shell, and the title uses normal tracking at this size.
+ */
+.mobile-physio-shell.mp-inactive-hub .page-title:not(.app-keep-title):not(.hidden) {
+  display: block;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+/*
  * Shared Liquid Glass material — navigation layer only.
  * Layers: (1) SVG refraction lens sibling when supported,
  * (2) blur+saturate+brightness frost + tint,
