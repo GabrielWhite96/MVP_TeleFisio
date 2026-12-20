@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { LogOut, LayoutDashboard, CreditCard, Bell, User } from 'lucide-react'
 import { signOut } from '@/features/auth/api/auth-api'
-import { useTranslation } from '@/shared/config/i18n/use-translation'
+import { findPatientHubSection } from '@/features/physio-mobile-patients/model/patient-hub-sections'
 import { pt } from '@/shared/config/i18n/pt'
 import { ROUTES } from '@/shared/config/routes'
 import { getNativePlatform } from '@/shared/native'
@@ -46,13 +46,30 @@ const physioHubTabs: TabItem[] = [
   },
 ]
 
-function pageTitleForPath(pathname: string): string | undefined {
-  if (
-    pathname.startsWith('/physio/appointments/') &&
-    pathname !== ROUTES.physio.appointmentNew
-  ) {
+const physioInactiveAccountItems: NavItem[] = [
+  { label: pt.saas.status, href: ROUTES.physio.subscription, icon: CreditCard },
+  { label: pt.patient.profile, href: ROUTES.physio.profile, icon: User },
+]
+
+export function physioPageTitleForPath(pathname: string, search = ''): string | undefined {
+  if (pathname === ROUTES.physio.appointmentNew) {
+    return pt.physio.newAppointment
+  }
+  if (pathname.startsWith('/physio/appointments/')) {
     return pt.timeline.appointment
   }
+  if (pathname === ROUTES.physio.patientNew) {
+    return pt.physio.newPatient
+  }
+  if (/^\/physio\/patients\/[^/]+\/relatorio\/?$/.test(pathname)) {
+    return pt.report.documentLabel
+  }
+  const hubMatch = pathname.match(/^\/physio\/patients\/([^/]+)\/?$/)
+  if (hubMatch && hubMatch[1] !== 'new') {
+    const tab = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get('tab')
+    return findPatientHubSection(tab)?.label ?? 'Paciente'
+  }
+
   const all: NavItem[] = [
     ...physioPrimaryTabs.filter((t): t is Extract<TabItem, { kind: 'link' }> => t.kind === 'link'),
     ...physioMaisItems,
@@ -81,21 +98,21 @@ export function MobilePhysioShell({
   const navigate = useNavigate()
   const mainRef = useRef<HTMLElement>(null)
   const [maisOpen, setMaisOpen] = useState(false)
-  const { locale, setLocale } = useTranslation()
   const reduce = prefersReducedMotion()
   const androidOpaqueGlass = getNativePlatform() === 'android'
 
   useEffect(() => {
     setMaisOpen(false)
     mainRef.current?.scrollTo({ top: 0 })
-  }, [location.pathname])
+  }, [location.pathname, location.search])
 
   const hideTabBar = shouldHidePhysioTabBar(location.pathname)
   const showTabBar = !hideTabBar
   const tabs: TabItem[] = clinicOpen ? physioPrimaryTabs : physioHubTabs
-  const topTitle = pageTitleForPath(location.pathname)
+  const topTitle = physioPageTitleForPath(location.pathname, location.search)
   const pressClass = pressScaleClass(reduce)
   const pressStyle = pressTransitionStyle(reduce)
+  const sheetItems = clinicOpen ? physioMaisItems : physioInactiveAccountItems
 
   const isActive = (href: string) => {
     const onPatientReport = location.pathname.endsWith('/relatorio')
@@ -113,7 +130,8 @@ export function MobilePhysioShell({
     <div
       className={cn(
         'mobile-physio-shell flex h-dvh flex-col overflow-hidden bg-[color-mix(in_oklab,white_94%,var(--color-secondary)_6%)] text-[var(--color-ink)] print:h-auto print:overflow-visible',
-        androidOpaqueGlass && 'mp-android-opaque-glass'
+        androidOpaqueGlass && 'mp-android-opaque-glass',
+        !clinicOpen && 'mp-practice-inactive'
       )}
     >
       <MobilePhysioTopBar
@@ -127,7 +145,7 @@ export function MobilePhysioShell({
 
       <main
         ref={mainRef}
-        key={location.pathname}
+        key={`${location.pathname}${location.search}`}
         className={cn(
           'mp-shell-main min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-3 py-3 print:overflow-visible',
           showTabBar && 'pb-[var(--mp-content-pad-bottom)]'
@@ -147,87 +165,59 @@ export function MobilePhysioShell({
         />
       ) : null}
 
-      {clinicOpen ? (
-        <MobileSheet
-          open={maisOpen}
-          onClose={() => setMaisOpen(false)}
-          title={profileName}
-          subtitle={pt.physio.accountLabel}
-          disableRefraction={androidOpaqueGlass}
-        >
-          <nav aria-label="Mais">
-            <ul className="flex flex-col gap-2">
-              {physioMaisItems.map((item) => {
-                const Icon = item.icon
-                const active = isActive(item.href)
-                return (
-                  <li key={item.href}>
-                    <Link
-                      to={item.href}
-                      onClick={() => setMaisOpen(false)}
-                      className={cn(
-                        'flex min-h-[var(--mp-hit)] items-center gap-3.5 rounded-2xl px-4 py-3.5 text-sm font-bold transition-transform',
-                        pressClass,
-                        active
-                          ? 'bg-[color-mix(in_oklab,var(--color-primary)_12%,transparent)] text-[var(--color-primary)]'
-                          : 'text-[var(--color-ink)] hover:bg-[color-mix(in_oklab,var(--color-ink)_5%,transparent)]'
-                      )}
-                      style={pressStyle}
-                    >
-                      <Icon className="size-[1.125rem] shrink-0" aria-hidden="true" />
-                      {item.label}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
+      <MobileSheet
+        open={maisOpen}
+        onClose={() => setMaisOpen(false)}
+        title={profileName}
+        subtitle={pt.physio.accountLabel}
+        disableRefraction={androidOpaqueGlass}
+      >
+        <nav aria-label={clinicOpen ? 'Mais' : pt.physio.accountLabel}>
+          <ul className="flex flex-col gap-2">
+            {sheetItems.map((item) => {
+              const Icon = item.icon
+              const active = isActive(item.href)
+              return (
+                <li key={item.href}>
+                  <Link
+                    to={item.href}
+                    onClick={() => setMaisOpen(false)}
+                    className={cn(
+                      'flex min-h-[var(--mp-hit)] items-center gap-3.5 rounded-2xl px-4 py-3.5 text-sm font-bold transition-transform',
+                      pressClass,
+                      active
+                        ? 'bg-[color-mix(in_oklab,var(--color-primary)_12%,transparent)] text-[var(--color-primary)]'
+                        : 'text-[var(--color-ink)] hover:bg-[color-mix(in_oklab,var(--color-ink)_5%,transparent)]'
+                    )}
+                    style={pressStyle}
+                  >
+                    <Icon className="size-[1.125rem] shrink-0" aria-hidden="true" />
+                    {item.label}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
 
-          <div className="mt-5 border-t border-[color-mix(in_oklab,var(--color-ink)_8%,transparent)] pt-5">
-            <div className="mb-3 flex gap-2.5">
-              <button
-                type="button"
-                className={cn(
-                  'flex-1 rounded-2xl px-3 py-2.5 text-xs font-bold',
-                  locale === 'pt'
-                    ? 'bg-[color-mix(in_oklab,var(--color-primary)_14%,transparent)] text-[var(--color-ink)]'
-                    : 'bg-[color-mix(in_oklab,var(--color-ink)_6%,transparent)] text-[var(--color-ink)]/55'
-                )}
-                onClick={() => setLocale('pt')}
-              >
-                PT
-              </button>
-              <button
-                type="button"
-                className={cn(
-                  'flex-1 rounded-2xl px-3 py-2.5 text-xs font-bold',
-                  locale === 'en'
-                    ? 'bg-[color-mix(in_oklab,var(--color-primary)_14%,transparent)] text-[var(--color-ink)]'
-                    : 'bg-[color-mix(in_oklab,var(--color-ink)_6%,transparent)] text-[var(--color-ink)]/55'
-                )}
-                onClick={() => setLocale('en')}
-              >
-                EN
-              </button>
-            </div>
-            <button
-              type="button"
-              className={cn(
-                'flex min-h-[var(--mp-hit)] w-full items-center justify-center gap-2 rounded-2xl bg-[color-mix(in_oklab,var(--color-ink)_6%,transparent)] px-4 py-3 text-sm font-bold text-[var(--color-ink)] transition-transform',
-                pressClass
-              )}
-              style={pressStyle}
-              onClick={() => {
-                setMaisOpen(false)
-                void handleLogout()
-              }}
-            >
-              <LogOut className="size-4" aria-hidden="true" />
-              {pt.auth.logout}
-            </button>
-          </div>
-        </MobileSheet>
-      ) : null}
+        <div className="mt-5 border-t border-[color-mix(in_oklab,var(--color-ink)_8%,transparent)] pt-5">
+          <button
+            type="button"
+            className={cn(
+              'flex min-h-[var(--mp-hit)] w-full items-center justify-center gap-2 rounded-2xl bg-[color-mix(in_oklab,var(--color-ink)_6%,transparent)] px-4 py-3 text-sm font-bold text-[var(--color-ink)] transition-transform',
+              pressClass
+            )}
+            style={pressStyle}
+            onClick={() => {
+              setMaisOpen(false)
+              void handleLogout()
+            }}
+          >
+            <LogOut className="size-4" aria-hidden="true" />
+            {pt.auth.logout}
+          </button>
+        </div>
+      </MobileSheet>
     </div>
   )
 }

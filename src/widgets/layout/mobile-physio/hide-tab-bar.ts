@@ -7,5 +7,8 @@ export function shouldHidePhysioTabBar(pathname: string): boolean {
   if (pathname.startsWith('/physio/ferramentas/') && pathname !== ROUTES.physio.tools) {
     return true
   }
+  if (/^\/physio\/patients\/[^/]+\/relatorio\/?$/.test(pathname)) {
+    return true
+  }
   return false
 }

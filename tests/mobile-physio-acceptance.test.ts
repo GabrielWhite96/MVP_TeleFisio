@@ -30,4 +30,11 @@ describe('mobile physio acceptance guards', () => {
       /\.mobile-physio-shell\.mp-android-opaque-glass[\s\S]*backdrop-filter:\s*none/
     )
   })
+
+  it('keeps the inactive practice hub page title visible', () => {
+    expect(tokensCss).toContain('mp-practice-inactive')
+    expect(tokensCss).toMatch(
+      /\.mobile-physio-shell\.mp-practice-inactive \.page-title:not\(\.app-keep-title\):not\(\.hidden\)[\s\S]*display:\s*block/
+    )
+  })
 })

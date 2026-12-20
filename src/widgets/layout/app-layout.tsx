@@ -28,7 +28,6 @@ import { canManagePractice } from '@/entities/physiotherapist/model/subscription
 import { getNotifications } from '@/entities/notification/api/notification-api'
 import { queryKeys } from '@/shared/api/query-keys'
 import { useRealtimeNotifications } from '@/features/notifications/hooks/use-realtime-notifications'
-import { useTranslation } from '@/shared/config/i18n/use-translation'
 import { cn } from '@/shared/lib/utils'
 import { BrandMark } from '@/shared/ui/brand'
 import { MotionArc } from '@/shared/ui/motion-arc'
@@ -40,7 +39,7 @@ import { AccountSheet } from './mobile/account-sheet'
 import { MobileTabBar } from './mobile/mobile-tab-bar'
 import { MobileTopBar } from './mobile/mobile-top-bar'
 import type { NavItem, TabItem } from './mobile/types'
-import { MobilePhysioShell } from './mobile-physio/mobile-physio-shell'
+import { MobilePhysioShell, physioPageTitleForPath } from './mobile-physio/mobile-physio-shell'
 
 const navByRole: Record<UserRole, NavItem[]> = {
   patient: [
@@ -108,13 +107,13 @@ const physioSheetHrefs = [
   ROUTES.physio.profile,
 ] as const
 
-function pageTitleForPath(pathname: string, role: UserRole): string | undefined {
-  const all = role === 'physiotherapist'
-    ? [...navByRole.physiotherapist, ...physioHubNav]
-    : navByRole[role]
-  const match = all.find((item) => pathname.startsWith(item.href))
+function pageTitleForPath(pathname: string, role: UserRole, search = ''): string | undefined {
+  if (role === 'physiotherapist') {
+    return physioPageTitleForPath(pathname, search)
+  }
+  const match = navByRole[role].find((item) => pathname.startsWith(item.href))
   if (!match) return undefined
-  if (match.href === ROUTES.patient.dashboard || match.href === ROUTES.physio.dashboard) {
+  if (match.href === ROUTES.patient.dashboard) {
     return pt.patient.today
   }
   return match.shortLabel ?? match.label
@@ -140,14 +139,13 @@ export function AppLayout({ children }: { children?: ReactNode }) {
     || canManagePractice(physioQuery.data)
   const mainRef = useRef<HTMLElement>(null)
   const [accountOpen, setAccountOpen] = useState(false)
-  const { locale, setLocale } = useTranslation()
   useRealtimeNotifications()
   const content = children ?? <Outlet />
 
   useEffect(() => {
     setAccountOpen(false)
     mainRef.current?.scrollTo({ top: 0 })
-  }, [location.pathname])
+  }, [location.pathname, location.search])
 
   const unreadCount = useMemo(
     () => notificationsQuery.data?.filter((n) => !n.read_at).length ?? 0,
@@ -216,7 +214,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
     return location.pathname.startsWith(href)
   }
 
-  const topTitle = pageTitleForPath(location.pathname, profile.role)
+  const topTitle = pageTitleForPath(location.pathname, profile.role, location.search)
 
   if (isPhysio && isNativeUi()) {
     return (
@@ -272,28 +270,6 @@ export function AppLayout({ children }: { children?: ReactNode }) {
         </nav>
         <div className="relative shrink-0 p-4">
           <p className="mb-3 truncate text-sm font-bold">{profile.full_name}</p>
-          <div className="mb-2 flex gap-2">
-            <button
-              type="button"
-              className={cn(
-                'flex-1 rounded-xl px-3 py-2 text-xs font-bold',
-                locale === 'pt' ? 'bg-white/14' : 'text-[var(--color-ink-foreground)]/60 hover:bg-white/8'
-              )}
-              onClick={() => setLocale('pt')}
-            >
-              PT
-            </button>
-            <button
-              type="button"
-              className={cn(
-                'flex-1 rounded-xl px-3 py-2 text-xs font-bold',
-                locale === 'en' ? 'bg-white/14' : 'text-[var(--color-ink-foreground)]/60 hover:bg-white/8'
-              )}
-              onClick={() => setLocale('en')}
-            >
-              EN
-            </button>
-          </div>
           <button
             type="button"
             className="flex w-full items-center justify-start gap-2 rounded-xl px-3 py-2 text-sm font-bold text-[var(--color-ink-foreground)]/70 hover:bg-white/8 hover:text-[var(--color-ink-foreground)]"
@@ -316,7 +292,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
 
         <main
           ref={mainRef}
-          key={location.pathname}
+          key={`${location.pathname}${location.search}`}
           className="app-main min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-8 lg:p-10 print:overflow-visible"
         >
           <SubscriptionBanner />
@@ -339,8 +315,6 @@ export function AppLayout({ children }: { children?: ReactNode }) {
         subtitle={isPhysio ? pt.physio.accountLabel : pt.patient.account}
         items={sheetItems}
         isActive={isActive}
-        locale={locale}
-        onLocaleChange={setLocale}
         onLogout={handleLogout}
       />
     </div>

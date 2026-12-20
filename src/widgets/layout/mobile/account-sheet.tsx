@@ -12,8 +12,6 @@ export function AccountSheet({
   subtitle,
   items,
   isActive,
-  locale,
-  onLocaleChange,
   onLogout,
 }: {
   open: boolean
@@ -22,8 +20,6 @@ export function AccountSheet({
   subtitle?: string
   items: NavItem[]
   isActive: (href: string) => boolean
-  locale: string
-  onLocaleChange: (locale: 'pt' | 'en') => void
   onLogout: () => void
 }) {
   useEffect(() => {
@@ -113,32 +109,6 @@ export function AccountSheet({
         </nav>
 
         <div className="shrink-0 border-t border-[var(--color-border)]/60 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <div className="mb-2 flex gap-2">
-            <button
-              type="button"
-              className={cn(
-                'flex-1 rounded-xl px-3 py-2 text-xs font-bold',
-                locale === 'pt'
-                  ? 'bg-[var(--color-secondary)] text-[var(--color-secondary-foreground)]'
-                  : 'bg-[var(--color-muted)] text-[var(--color-muted-foreground)]'
-              )}
-              onClick={() => onLocaleChange('pt')}
-            >
-              PT
-            </button>
-            <button
-              type="button"
-              className={cn(
-                'flex-1 rounded-xl px-3 py-2 text-xs font-bold',
-                locale === 'en'
-                  ? 'bg-[var(--color-secondary)] text-[var(--color-secondary-foreground)]'
-                  : 'bg-[var(--color-muted)] text-[var(--color-muted-foreground)]'
-              )}
-              onClick={() => onLocaleChange('en')}
-            >
-              EN
-            </button>
-          </div>
           <button
             type="button"
             className="app-sheet-link flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-muted)] px-3 py-2.5 text-sm font-bold text-[var(--color-foreground)]"

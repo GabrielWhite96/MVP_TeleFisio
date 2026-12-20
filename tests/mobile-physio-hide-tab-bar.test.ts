@@ -22,6 +22,10 @@ describe('shouldHidePhysioTabBar', () => {
   it('keeps tab bar on primary hub routes', () => {
     expect(shouldHidePhysioTabBar(ROUTES.physio.dashboard)).toBe(false)
     expect(shouldHidePhysioTabBar(ROUTES.physio.patients)).toBe(false)
-    expect(shouldHidePhysioTabBar('/physio/pacientes/p1')).toBe(false)
+    expect(shouldHidePhysioTabBar('/physio/patients/p1')).toBe(false)
+  })
+
+  it('hides on patient report', () => {
+    expect(shouldHidePhysioTabBar('/physio/patients/p1/relatorio')).toBe(true)
   })
 })
