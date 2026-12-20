@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
-import { format, parseISO } from 'date-fns'
 import type { AppointmentWithRelations } from '@/entities/appointment/api/appointment-api'
 import { ROUTES, MODALITY_LABELS, APPOINTMENT_STATUS_LABELS } from '@/shared/config/routes'
 import { cn } from '@/shared/lib/utils'
 import {
   eventPositionStyle,
+  formatAgendaTime,
   getPatientDisplayName,
   modalityAccentClass,
 } from '@/features/physio-agenda/model/agenda-utils'
@@ -19,8 +19,7 @@ export function AgendaEventBlock({
   positioned?: boolean
 }) {
   const name = getPatientDisplayName(appointment)
-  const start = parseISO(appointment.scheduled_at)
-  const timeLabel = format(start, 'HH:mm')
+  const timeLabel = formatAgendaTime(appointment.scheduled_at)
   const style = positioned
     ? eventPositionStyle(appointment.scheduled_at, appointment.duration_minutes ?? 60)
     : undefined

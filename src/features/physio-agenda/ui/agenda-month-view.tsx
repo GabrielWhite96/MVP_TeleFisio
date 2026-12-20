@@ -1,7 +1,12 @@
-import { format, isSameDay, isSameMonth, isToday } from 'date-fns'
 import type { AppointmentWithRelations } from '@/entities/appointment/api/appointment-api'
 import { cn } from '@/shared/lib/utils'
-import { filterAppointmentsForDay } from '@/features/physio-agenda/model/agenda-utils'
+import {
+  agendaDayNumber,
+  filterAppointmentsForDay,
+  isAgendaToday,
+  isSameAgendaDay,
+  isSameAgendaMonth,
+} from '@/features/physio-agenda/model/agenda-utils'
 import { pt } from '@/shared/config/i18n/pt'
 
 const WEEKDAY_LABELS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
@@ -34,9 +39,9 @@ export function AgendaMonthView({
       <div className="grid grid-cols-7 gap-1">
         {days.map((day) => {
           const dayAppointments = filterAppointmentsForDay(appointments, day)
-          const inMonth = isSameMonth(day, anchor)
-          const selected = isSameDay(day, selectedDay)
-          const today = isToday(day)
+          const inMonth = isSameAgendaMonth(day, anchor)
+          const selected = isSameAgendaDay(day, selectedDay)
+          const today = isAgendaToday(day)
           const count = dayAppointments.length
 
           return (
@@ -57,7 +62,7 @@ export function AgendaMonthView({
                   today && 'bg-[var(--color-primary)] text-[var(--color-primary-foreground)]'
                 )}
               >
-                {format(day, 'd')}
+                {agendaDayNumber(day)}
               </span>
               {count > 0 && (
                 <div className="mt-auto flex w-full flex-col gap-0.5">

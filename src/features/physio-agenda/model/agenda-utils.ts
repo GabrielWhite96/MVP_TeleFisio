@@ -2,18 +2,19 @@ import {
   addDays,
   addMinutes,
   eachDayOfInterval,
-  endOfMonth,
-  endOfWeek,
   format,
-  isSameDay,
   parseISO,
-  startOfDay,
-  startOfMonth,
-  startOfWeek,
 } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import type { AppointmentWithRelations } from '@/entities/appointment/api/appointment-api'
 import type { AppointmentModality, AppointmentStatus } from '@/shared/types/database'
+import {
+  clinicDateFromInstant,
+  formatClinicTime,
+  getZonedDateTimeParts,
+  isSameClinicDay,
+  toClinicDateKey,
+} from '@/shared/lib/dates'
 
 export const AGENDA_HOUR_START = 7
 export const AGENDA_HOUR_END = 21
@@ -35,12 +36,30 @@ export function getPatientDisplayName(appointment: AppointmentWithRelations): st
   )
 }
 
+function clinicWeekday(date: Date): number {
+  const parts = getZonedDateTimeParts(date)
+  return new Date(Date.UTC(parts.year, parts.month - 1, parts.day, 12)).getUTCDay()
+}
+
+function clinicMonthStart(date: Date): Date {
+  const parts = getZonedDateTimeParts(date)
+  return new Date(parts.year, parts.month - 1, 1, 12, 0, 0, 0)
+}
+
+function clinicMonthEnd(date: Date): Date {
+  const parts = getZonedDateTimeParts(date)
+  return new Date(parts.year, parts.month, 0, 12, 0, 0, 0)
+}
+
 export function weekStartsOnMonday(date: Date) {
-  return startOfWeek(date, { weekStartsOn: 1 })
+  const noon = clinicDateFromInstant(date)
+  const weekday = clinicWeekday(noon)
+  const offset = weekday === 0 ? -6 : 1 - weekday
+  return addDays(noon, offset)
 }
 
 export function weekEndsOnSunday(date: Date) {
-  return endOfWeek(date, { weekStartsOn: 1 })
+  return addDays(weekStartsOnMonday(date), 6)
 }
 
 export function getWeekDays(anchor: Date): Date[] {
@@ -49,8 +68,8 @@ export function getWeekDays(anchor: Date): Date[] {
 }
 
 export function getMonthGridDays(anchor: Date): Date[] {
-  const monthStart = startOfMonth(anchor)
-  const monthEnd = endOfMonth(anchor)
+  const monthStart = clinicMonthStart(anchor)
+  const monthEnd = clinicMonthEnd(anchor)
   const gridStart = weekStartsOnMonday(monthStart)
   const gridEnd = weekEndsOnSunday(monthEnd)
   return eachDayOfInterval({ start: gridStart, end: gridEnd })
@@ -60,8 +79,9 @@ export function filterAppointmentsForDay(
   appointments: AppointmentWithRelations[],
   day: Date
 ): AppointmentWithRelations[] {
+  const dayKey = toClinicDateKey(day)
   return appointments
-    .filter((a) => isSameDay(parseISO(a.scheduled_at), day))
+    .filter((a) => toClinicDateKey(a.scheduled_at) === dayKey)
     .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))
 }
 
@@ -80,13 +100,13 @@ export function filterAppointmentsInRange(
     .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))
 }
 
-export function minutesFromAgendaStart(date: Date): number {
-  return date.getHours() * 60 + date.getMinutes() - AGENDA_HOUR_START * 60
+export function minutesFromAgendaStart(date: Date | string): number {
+  const parts = getZonedDateTimeParts(date)
+  return parts.hour * 60 + parts.minute - AGENDA_HOUR_START * 60
 }
 
 export function eventPositionStyle(scheduledAt: string, durationMinutes: number) {
-  const start = parseISO(scheduledAt)
-  const topMinutes = minutesFromAgendaStart(start)
+  const topMinutes = minutesFromAgendaStart(scheduledAt)
   const totalMinutes = (AGENDA_HOUR_END - AGENDA_HOUR_START) * 60
   const clampedTop = Math.max(0, Math.min(topMinutes, totalMinutes - 15))
   const heightMinutes = Math.max(20, durationMinutes)
@@ -120,7 +140,7 @@ export function timeFromColumnClick(offsetY: number): string {
 }
 
 export function toDateParam(date: Date): string {
-  return format(date, 'yyyy-MM-dd')
+  return toClinicDateKey(date)
 }
 
 export function buildNewAppointmentHref(date: Date, time?: string): string {
@@ -151,15 +171,17 @@ export function statusDotClass(status: AppointmentStatus): string {
 }
 
 export function navigateAnchor(anchor: Date, view: AgendaView, direction: -1 | 1): Date {
-  if (view === 'day') return addDays(anchor, direction)
-  if (view === 'week') return addDays(anchor, direction * 7)
-  // month + list navigate by month
-  return startOfMonth(addDays(startOfMonth(anchor), direction > 0 ? 32 : -1))
+  const clinicDay = clinicDateFromInstant(anchor)
+  if (view === 'day') return addDays(clinicDay, direction)
+  if (view === 'week') return addDays(clinicDay, direction * 7)
+  const monthStart = clinicMonthStart(anchor)
+  return clinicMonthStart(addDays(monthStart, direction > 0 ? 32 : -1))
 }
 
 export function rangeLabel(anchor: Date, view: AgendaView): string {
+  const clinicDay = clinicDateFromInstant(anchor)
   if (view === 'day') {
-    return format(anchor, "EEEE, d 'de' MMMM", { locale: ptBR })
+    return format(clinicDay, "EEEE, d 'de' MMMM", { locale: ptBR })
   }
   if (view === 'week') {
     const start = weekStartsOnMonday(anchor)
@@ -169,7 +191,7 @@ export function rangeLabel(anchor: Date, view: AgendaView): string {
     }
     return `${format(start, "d MMM", { locale: ptBR })} – ${format(end, "d MMM yyyy", { locale: ptBR })}`
   }
-  return format(anchor, 'MMMM yyyy', { locale: ptBR })
+  return format(clinicDay, 'MMMM yyyy', { locale: ptBR })
 }
 
 export function appointmentEnd(appointment: AppointmentWithRelations): Date {
@@ -177,11 +199,33 @@ export function appointmentEnd(appointment: AppointmentWithRelations): Date {
 }
 
 export function isWithinVisibleHours(scheduledAt: string): boolean {
-  const d = parseISO(scheduledAt)
-  const minutes = d.getHours() * 60 + d.getMinutes()
+  const parts = getZonedDateTimeParts(scheduledAt)
+  const minutes = parts.hour * 60 + parts.minute
   return minutes >= AGENDA_HOUR_START * 60 && minutes < AGENDA_HOUR_END * 60
 }
 
 export function startOfSelectedDay(date: Date) {
-  return startOfDay(date)
+  return clinicDateFromInstant(date)
+}
+
+export function formatAgendaTime(scheduledAt: string): string {
+  return formatClinicTime(scheduledAt)
+}
+
+export function isSameAgendaDay(left: Date, right: Date): boolean {
+  return isSameClinicDay(left, right)
+}
+
+export function isAgendaToday(day: Date, now = new Date()): boolean {
+  return isSameClinicDay(day, now)
+}
+
+export function isSameAgendaMonth(left: Date, right: Date): boolean {
+  const a = getZonedDateTimeParts(left)
+  const b = getZonedDateTimeParts(right)
+  return a.year === b.year && a.month === b.month
+}
+
+export function agendaDayNumber(day: Date): string {
+  return String(getZonedDateTimeParts(day).day)
 }
