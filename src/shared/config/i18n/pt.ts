@@ -7,6 +7,12 @@ export const pt = {
     loginBeatCheckIn: 'Check-in',
     loginBeatTrain: 'Treino',
     loginBeatVisit: 'Consulta',
+    physioLoginHeadline: 'Sua prática em ordem.',
+    physioLoginSubline:
+      'Agenda, prontuário, exercícios em casa e financeiro dos seus pacientes, na teleconsulta e na visita domiciliar.',
+    physioLoginBeatAgenda: 'Agenda',
+    physioLoginBeatRecord: 'Prontuário',
+    physioLoginBeatBilling: 'Financeiro',
   },
   auth: {
     login: 'Entrar',
@@ -15,13 +21,17 @@ export const pt = {
     showPassword: 'Mostrar senha',
     hidePassword: 'Ocultar senha',
     signup: 'Assinar',
+    createAccount: 'Criar conta',
     signupPhysio: 'Assinar o Fisionotes',
-    signupPhysioDescription: 'Informe seu e-mail para assinar. Você começa com 7 dias grátis; a conta é criada depois do checkout.',
+    signupPhysioDescription: 'Informe nome e e-mail para assinar. Você começa com 7 dias grátis, e a conta é criada depois do checkout.',
     subscribeTitle: 'Assinar o Fisionotes',
-    subscribeDescription: 'Informe seu e-mail. Você ganha 7 dias grátis; enviamos o acesso com e-mail e senha após o checkout.',
+    subscribeDescription: 'Informe seu nome completo e e-mail. Você ganha 7 dias grátis e recebe o acesso, com e-mail e senha, logo depois do checkout.',
+    subscribeDemoTitle: 'Conhecer o Fisionotes no teste',
+    subscribeDemoDescription:
+      'Não fazemos demonstração agendada. Você conhece o sistema usando: são 7 dias com tudo liberado, sem cobrança se cancelar no prazo. Informe seu nome completo e e-mail para ir ao checkout.',
     subscribeCta: 'Começar 7 dias grátis',
-    subscribeNote: 'Cartão no checkout, sem cobrança nos primeiros 7 dias. Cancele no teste e não paga nada. Depois, R$ 29,90/mês.',
-    subscribeSuccess: 'Checkout concluído. Se estiver tudo certo, você recebe um e-mail com o acesso em instantes — o teste grátis já começa.',
+    subscribeNote: 'Cartão no checkout, sem cobrança nos primeiros 7 dias. Cancele no teste e não paga nada.',
+    subscribeSuccess: 'Checkout concluído. Em instantes você recebe um e-mail com o acesso, e o teste grátis já começou.',
     subscribeCancel: 'Checkout cancelado. Você pode começar o teste grátis quando quiser.',
     logout: 'Sair',
     email: 'E-mail',
@@ -54,6 +64,7 @@ export const pt = {
     activateAccount: 'Ativar conta',
     nativeTagline: 'Fisioterapia no ritmo do seu corpo.',
     nativePatientHint: 'Paciente? Use o convite enviado pelo seu fisioterapeuta.',
+    webPatientHint: 'Paciente ou familiar? Você não precisa assinar. Entre com o e-mail e a senha criados pelo convite.',
   },
   common: {
     save: 'Salvar',
@@ -203,9 +214,10 @@ export const pt = {
     heroBrand: 'Fisionotes',
     heroTitle: 'Sistema para fisioterapeutas: agenda, prontuário e gestão em um só lugar',
     heroSubtitle:
-      'Software para consultório e clínicas de fisioterapia. Organize agenda, prontuário eletrônico, gestão de pacientes, exercícios em casa e financeiro — com teleconsulta e atendimento domiciliar.',
+      'Software para o fisioterapeuta que atende por conta própria. Organize agenda, prontuário eletrônico, pacientes, exercícios em casa e financeiro, na teleconsulta e na visita domiciliar.',
     heroPrimary: 'Começar 7 dias grátis',
-    heroDemo: 'Solicitar demonstração',
+    demoCtaWhatsApp: 'Pedir demonstração no WhatsApp',
+    demoCtaTrial: 'Conhecer no teste de 7 dias',
     heroSecondary: 'Já tenho conta',
     careLineTitle: 'Linha do cuidado',
     careStepComplaint: 'Queixa',
@@ -214,22 +226,22 @@ export const pt = {
     careStepCheckIn: 'Check-in',
     audienceTitle: 'Para quem o Fisionotes foi feito',
     audienceSubtitle:
-      'Um sistema de gestão para fisioterapia pensado para quem atende sozinho ou em equipe pequena — sem complexidade de ERPs genéricos.',
+      'Um sistema de gestão para o fisioterapeuta que atende sozinho, sem a complexidade de ERPs genéricos. Cada assinatura é de um profissional.',
     audienceSoloTitle: 'Fisioterapeutas autônomos',
     audienceSoloBody:
       'Quem precisa de agenda para fisioterapeutas, prontuário eletrônico e cobrança sem trocar de planilha o tempo todo.',
-    audienceClinicTitle: 'Clínicas e consultórios',
-    audienceClinicBody:
-      'Software para clínicas de fisioterapia que querem gestão de pacientes, evolução clínica e financeiro no mesmo fluxo.',
+    audienceFollowUpTitle: 'Acompanhamento entre sessões',
+    audienceFollowUpBody:
+      'Exercícios em casa, check-in diário e portal para paciente e familiar, para saber como o tratamento segue até a próxima consulta.',
     audienceHomeTitle: 'Atendimento domiciliar e teleconsulta',
     audienceHomeBody:
-      'Ferramentas para fisioterapeutas que alternam consultório, visita e vídeo — com o histórico do paciente sempre à mão.',
+      'Para quem divide a semana entre visitas domiciliares e teleconsultas, com o histórico do paciente sempre à mão.',
     audienceProblemTitle: 'O que resolve no dia a dia',
     audienceProblemBody:
       'Agenda dispersa, prontuário em pastas, adesão invisível e financeiro paralelo. O Fisionotes concentra a prática clínica e administrativa.',
     featuresTitle: 'Funcionalidades do sistema para fisioterapeutas',
     featuresSubtitle:
-      'Ferramentas reais do consultório: prontuário eletrônico, agenda, gestão de pacientes e financeiro — não um marketplace de pacientes.',
+      'O que o fisioterapeuta usa no dia a dia: prontuário eletrônico, agenda, gestão de pacientes e financeiro. Não é um marketplace de pacientes.',
     featureAgendaTitle: 'Agenda para fisioterapeutas',
     featureAgendaBody: 'Dia, semana e mês com teleconsulta e visita domiciliar. Sincronize com o Google Calendar.',
     featureChartTitle: 'Prontuário eletrônico',
@@ -239,7 +251,7 @@ export const pt = {
     featureExercisesTitle: 'Exercícios em casa',
     featureExercisesBody: 'Prescreva da biblioteca e acompanhe a adesão com dificuldade relatada pelo paciente.',
     featureCheckInTitle: 'Check-in diário',
-    featureCheckInBody: 'Dor, mobilidade e confiança em escala simples — para intervir antes da desistência.',
+    featureCheckInBody: 'Dor, mobilidade e confiança em escala simples, para intervir antes da desistência.',
     featureReportsTitle: 'Relatórios em PDF',
     featureReportsBody: 'Evolução por período com indicadores, sessões e plano para entregar ou arquivar.',
     featureBillingTitle: 'Financeiro da prática',
@@ -249,15 +261,16 @@ export const pt = {
     toolsTitle: 'Ferramentas para fisioterapeutas na consulta',
     toolsSubtitle:
       'Biblioteca clínica com testes, escalas, calculadoras e protocolos com fonte. Instrumentos protegidos são referenciados, não reproduzidos.',
-    toolsCount: '33 fichas',
-    toolsCategories: 'Testes funcionais, escalas, fórmulas, avaliação física, exercícios, protocolos e modelos Fisionotes.',
+    toolsCount: '25 fichas',
+    toolsCategories:
+      'Testes clínicos, escalas, fórmulas, avaliação física, protocolos, recursos terapêuticos, referências e modelos Fisionotes.',
     toolsChips: [
-      'Testes funcionais',
+      'Testes clínicos',
       'Escalas',
       'Fórmulas',
       'Avaliação física',
-      'Exercícios',
       'Protocolos',
+      'Recursos terapêuticos',
       'Modelos Fisionotes',
     ],
     benefitsTitle: 'Diferenciais de um software para fisioterapia',
@@ -269,22 +282,22 @@ export const pt = {
     benefitCompareBody: 'Compare avaliações lado a lado e veja a trajetória sem reabrir pastas.',
     benefitAdhereTitle: 'Adesão visível',
     benefitAdhereBody: 'Exercícios concluídos e check-ins mostram se o plano está saindo do papel.',
-    benefitPwaTitle: 'Consultório no celular',
-    benefitPwaBody: 'Use como app no telefone (PWA) entre visitas domiciliares e no consultório.',
+    benefitPwaTitle: 'Prática no celular',
+    benefitPwaBody: 'Use no telefone entre uma visita e outra, pelo navegador ou pelo aplicativo.',
     midCtaTitle: '7 dias grátis no sistema para fisioterapeutas',
     midCtaBody:
-      'Informe seu e-mail, faça o checkout e use o Fisionotes por 7 dias sem cobrança. Se cancelar no teste, não paga nada. Depois, R$ 29,90/mês.',
+      'Informe nome e e-mail, faça o checkout e use o Fisionotes por 7 dias sem cobrança. Se cancelar no teste, não paga nada. Depois, R$ 29,90/mês.',
     midCtaButton: 'Começar 7 dias grátis',
     originTitle: 'De fisioterapeuta para fisioterapeuta',
     originBody:
-      'A ideia não veio de um pitch. Veio da rotina de quem atende. A Dra. Isabelli Alvim, fisioterapeuta, idealizou o Fisionotes no meio da prática: evolução que fica para depois, exercício prescrito sem saber se chegou em casa, paciente que some entre uma sessão e a outra. Queria também um lugar com as ferramentas à mão e as questões de trabalho organizadas, tudo no mesmo fluxo. Um sistema na linguagem de quem trata, no domicílio, na clínica ou onde o paciente estiver, feito por fisioterapeuta, para fisioterapeuta.',
+      'A ideia não veio de um pitch. Veio da rotina de quem atende. A Dra. Isabelli Alvim, fisioterapeuta, idealizou o Fisionotes no meio da prática: evolução que fica para depois, exercício prescrito sem saber se chegou em casa, paciente que some entre uma sessão e a outra. Queria também um lugar com as ferramentas à mão e as questões de trabalho organizadas, tudo no mesmo fluxo. Um sistema na linguagem de quem trata, no domicílio, por vídeo ou onde o paciente estiver, feito por fisioterapeuta, para fisioterapeuta.',
     originName: 'Dra. Isabelli Alvim',
     originCredential: 'Fisioterapeuta · Idealizadora do Fisionotes',
     originCrefito: 'CREFITO 446993-F',
     originPhotoAlt: 'Dra. Isabelli Alvim, fisioterapeuta',
     pricingTitle: 'Como funciona a assinatura',
     pricingSubtitle:
-      'Um plano completo de software para consultório de fisioterapia. 7 dias grátis; depois, assinatura mensal. A conta profissional é criada após o checkout.',
+      'Um plano completo para um fisioterapeuta. 7 dias grátis e depois assinatura mensal. A conta profissional é criada após o checkout.',
     pricingAmountSuffix: '/mês',
     pricingTrialLabel: '7 dias grátis',
     pricingTrialHint: 'depois do teste',
@@ -297,7 +310,7 @@ export const pt = {
     faqTitle: 'Perguntas frequentes',
     faq1Q: 'Como funciona o teste grátis de 7 dias?',
     faq1A:
-      'Você informa o e-mail, conclui o checkout com cartão e já organiza sua prática. Nos primeiros 7 dias não há cobrança. Se cancelar nesse período, não paga nada. Depois do teste, a mensalidade de R$ 29,90 começa automaticamente.',
+      'Você informa nome e e-mail, conclui o checkout com cartão e já organiza sua prática. Nos primeiros 7 dias não há cobrança. Se cancelar nesse período, não paga nada. Depois do teste, a mensalidade de R$ 29,90 começa automaticamente.',
     faq2Q: 'O que fica bloqueado sem assinatura?',
     faq2A:
       'Quem já tem login e está inativo continua vendo o painel. Agenda, pacientes, prontuário, ferramentas, relatórios e financeiro ficam bloqueados até a assinatura voltar a ficar ativa.',
@@ -310,19 +323,17 @@ export const pt = {
       'Sim. Cancele pelos 7 dias de teste e não há cobrança. Depois do teste, ao encerrar a assinatura o acesso profissional é bloqueado; o histórico permanece para quando reativar.',
     faq6Q: 'O Fisionotes é um sistema para fisioterapeutas?',
     faq6A:
-      'Sim. É um software para clínicas e consultórios de fisioterapia: agenda, prontuário eletrônico, gestão de pacientes, financeiro, portal do paciente e ferramentas clínicas — inclusive teleconsulta e atendimento domiciliar.',
-    footerTagline: 'Sistema para fisioterapeutas — agenda, prontuário e gestão da prática.',
+      'Sim, para o fisioterapeuta que atende por conta própria: agenda, prontuário eletrônico, gestão de pacientes, financeiro, portal do paciente e ferramentas clínicas, com teleconsulta e visita domiciliar. Cada assinatura é de um profissional. Não há contas de equipe nem agenda compartilhada.',
+    footerTagline: 'Sistema para fisioterapeutas: agenda, prontuário e gestão da prática.',
     footerExplore: 'Explorar',
     footerLogin: 'Entrar',
     footerSignup: 'Começar grátis',
-    footerDemo: 'Solicitar demonstração',
     footerWhatsApp: 'Falar no WhatsApp',
     footerRights: 'Fisionotes',
   },
   seoPages: {
     backHome: 'Voltar à página inicial',
     ctaTrial: 'Começar 7 dias grátis',
-    ctaDemo: 'Solicitar demonstração',
     relatedTitle: 'Continue explorando',
     sistema: {
       path: '/sistema-para-fisioterapeutas',
@@ -331,11 +342,11 @@ export const pt = {
         'Conheça o sistema para fisioterapeutas Fisionotes: agenda, prontuário eletrônico, gestão de pacientes, financeiro e portal do paciente. Teste 7 dias grátis.',
       h1: 'Sistema para fisioterapeutas que organiza a prática do início ao fim',
       intro:
-        'O Fisionotes é um sistema para fisioterapeutas que concentra agenda, prontuário, exercícios, financeiro e acompanhamento do paciente em um fluxo só. Feito para quem atende em consultório, clínica, domicílio ou teleconsulta.',
+        'O Fisionotes é um sistema para fisioterapeutas que concentra agenda, prontuário, exercícios, financeiro e acompanhamento do paciente em um fluxo só. Feito para quem atende por conta própria, em visita domiciliar ou teleconsulta.',
       sections: [
         {
           title: 'O que é o Fisionotes',
-          body: 'É um software web para fisioterapeutas administrarem a prática clínica e administrativa sem depender de planilhas e apps desconectados. Você cadastra pacientes, registra evolução, agenda sessões e acompanha adesão ao plano.',
+          body: 'É um software para fisioterapeutas administrarem a prática clínica e administrativa sem depender de planilhas e apps desconectados, no navegador ou no aplicativo. Você cadastra pacientes, registra evolução, agenda sessões e acompanha adesão ao plano.',
         },
         {
           title: 'Problemas que o sistema resolve',
@@ -353,24 +364,28 @@ export const pt = {
     },
     clinicas: {
       path: '/software-para-clinicas-de-fisioterapia',
-      title: 'Software para Clínicas de Fisioterapia | Fisionotes',
+      title: 'Software para Clínica de Fisioterapia Individual | Fisionotes',
       description:
-        'Software para clínicas de fisioterapia com agenda, prontuário, gestão de pacientes e financeiro. Sistema de gestão para fisioterapia em um plano simples.',
-      h1: 'Software para clínicas de fisioterapia sem complexidade de ERP',
+        'Software para a clínica de fisioterapia de um profissional: agenda, prontuário, gestão de pacientes e financeiro, com teleconsulta e visita domiciliar, em um plano simples.',
+      h1: 'Software para a clínica de quem atende sozinho',
       intro:
-        'Clínicas e consultórios de fisioterapia precisam de sistema de gestão focado na rotina clínica — não de um hospitalário genérico. O Fisionotes organiza pacientes, sessões e cobrança com linguagem da fisioterapia.',
+        'O fisioterapeuta que tem a própria clínica precisa de um sistema de gestão focado na rotina clínica, não de um sistema hospitalar genérico. O Fisionotes organiza pacientes, sessões e cobrança na linguagem da fisioterapia.',
       sections: [
+        {
+          title: 'Um profissional por assinatura',
+          body: 'Cada assinatura é de um fisioterapeuta, com a própria agenda, os próprios pacientes e o próprio financeiro. Não há contas de equipe nem agenda compartilhada.',
+        },
         {
           title: 'Gestão de pacientes de fisioterapia',
           body: 'Cadastro, status de tratamento, prontuário e histórico no mesmo lugar. Veja quem está ativo, pausado, em reavaliação ou aguardando avaliação inicial.',
         },
         {
-          title: 'Agenda clínica e modalidades',
-          body: 'Organize dia, semana e mês com teleconsulta e atendimento domiciliar. Sincronize com o Google Calendar para a equipe não perder horário.',
+          title: 'Agenda com teleconsulta e visita domiciliar',
+          body: 'Organize dia, semana e mês nas duas modalidades do sistema: teleconsulta e visita domiciliar. Sincronize com o Google Calendar para não perder horário.',
         },
         {
           title: 'Financeiro alinhado à prática',
-          body: 'Controle o que cada paciente deve e registre Pix, dinheiro ou outro recebimento — sem misturar com ferramentas que não falam a língua do consultório.',
+          body: 'Controle o que cada paciente deve e registre Pix, dinheiro ou outro recebimento, sem misturar com ferramentas que não falam a língua da fisioterapia.',
         },
         {
           title: 'Portal para paciente e cuidador',
@@ -389,7 +404,7 @@ export const pt = {
       sections: [
         {
           title: 'Avaliação inicial estruturada',
-          body: 'Registre a entrada do paciente com o contexto clínico necessário para iniciar o plano — sem depender de formulários soltos ou papel.',
+          body: 'Registre a entrada do paciente com o contexto clínico necessário para iniciar o plano, sem depender de formulários soltos ou papel.',
         },
         {
           title: 'Evoluções e reavaliações',
@@ -401,7 +416,7 @@ export const pt = {
         },
         {
           title: 'Relatórios em PDF',
-          body: 'Gere evolução por período com indicadores, sessões e plano para entregar ao paciente, convênio ou arquivo da clínica.',
+          body: 'Gere evolução por período com indicadores, sessões e plano para entregar ao paciente, ao convênio ou guardar no seu arquivo.',
         },
       ],
     },
@@ -412,7 +427,7 @@ export const pt = {
         'Ferramentas para fisioterapeutas: testes, escalas, calculadoras e protocolos com fonte, dentro do sistema Fisionotes. Apoio clínico na consulta.',
       h1: 'Ferramentas para fisioterapeutas na hora da consulta',
       intro:
-        'Além de agenda e prontuário, o Fisionotes inclui uma biblioteca clínica com testes funcionais, escalas, fórmulas, avaliação física, exercícios e protocolos — com fonte indicada.',
+        'Além de agenda e prontuário, o Fisionotes inclui uma biblioteca clínica de 25 fichas: testes clínicos, escalas, fórmulas, avaliação física, protocolos, recursos terapêuticos e modelos, todos com fonte indicada.',
       sections: [
         {
           title: 'Biblioteca na consulta',
@@ -420,7 +435,7 @@ export const pt = {
         },
         {
           title: 'Do teste ao prontuário',
-          body: 'Use as ferramentas como apoio e registre a decisão clínica no prontuário eletrônico e no plano de tratamento — sem saltar entre sistemas.',
+          body: 'Use as ferramentas como apoio e registre a decisão clínica no prontuário eletrônico e no plano de tratamento, sem saltar entre sistemas.',
         },
         {
           title: 'Exercícios e adesão',
@@ -428,7 +443,7 @@ export const pt = {
         },
         {
           title: 'Parte de um sistema completo',
-          body: 'As ferramentas clínicas vivem no mesmo software para consultório de fisioterapia que já tem agenda, gestão de pacientes e financeiro.',
+          body: 'As ferramentas clínicas ficam no mesmo sistema que já tem agenda, gestão de pacientes e financeiro.',
         },
       ],
     },
@@ -670,7 +685,7 @@ export const pt = {
     vitalSigns: 'Sinais vitais',
     ausculta: 'Ausculta',
     mrc: 'MRC',
-    mrcHint: 'Marque o grau 0–5 em cada movimento, lado a lado.',
+    mrcHint: 'Marque o grau de 0 a 5 em cada movimento, lado a lado.',
     mrcLeft: 'Lado esquerdo',
     mrcRight: 'Lado direito',
     mrcSum: 'Soma',
@@ -722,14 +737,14 @@ export const pt = {
     addOrMark: 'Adicionar / Marcar',
     noItemsMarked: 'Nenhum item marcado ainda.',
     markDialogHint: 'Selecione os itens realizados nesta sessão.',
-    emptyCatalogHint: 'Catálogo ainda vazio — adicione um item abaixo para marcar rapidamente.',
+    emptyCatalogHint: 'Catálogo ainda vazio. Adicione um item abaixo para marcar rapidamente.',
     customItemPlaceholder: 'Novo item…',
     optionalObservation: 'Observação (opcional)',
     addObservation: '+ Observação',
     sessionConducts: 'Condutas da sessão',
     sessionConductsPlaceholder:
       'Descreva o que foi realizado nesta sessão (exercícios, treinos, orientações…)',
-    sessionConductsPrefillHint: 'Pré-preenchido com a última evolução — edite se precisar.',
+    sessionConductsPrefillHint: 'Pré-preenchido com a última evolução. Edite se precisar.',
     clearText: 'Limpar texto',
     generalObservationsOptional: 'Observações gerais (opcional)',
     yes: 'Sim',

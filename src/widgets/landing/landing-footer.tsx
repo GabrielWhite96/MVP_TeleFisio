@@ -6,7 +6,7 @@ import { DemoCtaLink, SubscribeCtaLink, WhatsAppCtaLink } from '@/widgets/landin
 
 const exploreLinks = [
   { to: ROUTES.seo.sistema, label: 'Sistema para fisioterapeutas' },
-  { to: ROUTES.seo.clinicas, label: 'Software para clínicas' },
+  { to: ROUTES.seo.clinicas, label: 'Clínica individual' },
   { to: ROUTES.seo.prontuario, label: 'Prontuário eletrônico' },
   { to: ROUTES.seo.ferramentas, label: 'Ferramentas clínicas' },
 ] as const
@@ -47,9 +47,7 @@ export function LandingFooter() {
             <DemoCtaLink
               placement="footer"
               className="transition-colors duration-150 ease-[var(--ease-out)] hover:text-white hover:underline"
-            >
-              {pt.landing.footerDemo}
-            </DemoCtaLink>
+            />
             <WhatsAppCtaLink
               placement="footer"
               className="transition-colors duration-150 ease-[var(--ease-out)] hover:text-white hover:underline"

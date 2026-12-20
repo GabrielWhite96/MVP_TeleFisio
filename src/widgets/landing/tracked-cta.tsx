@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/shared/config/routes'
+import { pt } from '@/shared/config/i18n/pt'
 import { getWhatsAppUrl, WHATSAPP_DEMO_MESSAGE } from '@/shared/config/site'
 import {
   trackDemoRequest,
@@ -22,7 +23,8 @@ export function SubscribeCtaLink({ placement, className, children }: SubscribeCt
   )
 }
 
-export function DemoCtaLink({ placement, className, children }: SubscribeCtaProps) {
+/** Without a WhatsApp number there is no live demo, so the label names the trial it leads to. */
+export function DemoCtaLink({ placement, className }: Omit<SubscribeCtaProps, 'children'>) {
   const whatsapp = getWhatsAppUrl(WHATSAPP_DEMO_MESSAGE)
 
   if (whatsapp) {
@@ -37,7 +39,7 @@ export function DemoCtaLink({ placement, className, children }: SubscribeCtaProp
           trackDemoRequest(placement, 'whatsapp')
         }}
       >
-        {children}
+        {pt.landing.demoCtaWhatsApp}
       </a>
     )
   }
@@ -48,7 +50,7 @@ export function DemoCtaLink({ placement, className, children }: SubscribeCtaProp
       className={className}
       onClick={() => trackDemoRequest(placement, 'subscribe_page')}
     >
-      {children}
+      {pt.landing.demoCtaTrial}
     </Link>
   )
 }
