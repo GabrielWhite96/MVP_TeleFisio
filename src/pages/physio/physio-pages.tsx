@@ -6,6 +6,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/hooks/use-auth'
+import { updateEmail, updatePassword } from '@/features/auth/api/auth-api'
+import { updatePasswordSchema } from '@/features/auth/model/schemas'
+import { updateProfile } from '@/entities/patient/api/patient-api'
 import { getPhysiotherapistByProfileId, updatePhysiotherapist } from '@/entities/physiotherapist/api/physiotherapist-api'
 import { canManagePractice } from '@/entities/physiotherapist/model/subscription-access'
 import { InactivePracticeHub } from '@/features/billing/ui/inactive-practice-hub'
@@ -59,6 +62,25 @@ import { isToday, isUpcoming } from '@/shared/lib/dates'
 import { isNativeUi } from '@/shared/native'
 import { ChevronRight, AlertTriangle, UserPlus, CalendarPlus, BarChart3 } from 'lucide-react'
 import type { PatientAccountStatus, PatientClinicalStatus } from '@/shared/types/database'
+
+const OPEN_APPOINTMENT_STATUSES = new Set(['scheduled', 'confirmed'])
+
+export function pickNextPhysioAppointment<T extends { scheduled_at: string; status: string }>(
+  appointments: readonly T[] | undefined,
+): T | null {
+  if (!appointments?.length) return null
+  let next: T | null = null
+  for (const appointment of appointments) {
+    if (!OPEN_APPOINTMENT_STATUSES.has(appointment.status)) continue
+    if (!isUpcoming(appointment.scheduled_at)) continue
+    if (!next || appointment.scheduled_at < next.scheduled_at) next = appointment
+  }
+  return next
+}
+
+function refetchAll(refetchers: Array<() => unknown>) {
+  for (const refetch of refetchers) void refetch()
+}
 
 export function PhysioDashboardPage() {
   const { user } = useAuth()
@@ -140,12 +162,33 @@ export function PhysioDashboardPage() {
     )
   }
 
+  if (physioQuery.isError && !physioQuery.data) {
+    if (isNativeUi()) {
+      return (
+        <MobileErrorState
+          message="Não foi possível carregar o painel"
+          onRetry={() => {
+            void physioQuery.refetch()
+          }}
+        />
+      )
+    }
+    return (
+      <ErrorState
+        message="Não foi possível carregar o painel"
+        onRetry={() => {
+          void physioQuery.refetch()
+        }}
+      />
+    )
+  }
+
   if (physioQuery.data && !practiceOpen) {
     return <InactivePracticeHub />
   }
 
   if (isNativeUi()) {
-    const nextAppointment = today[0] ?? upcoming[0] ?? null
+    const nextAppointment = pickNextPhysioAppointment(appointmentsQuery.data)
     const dashboardError =
       appointmentsQuery.isError || patientsQuery.isError || atRiskQuery.isError
         ? 'Não foi possível carregar o painel'
@@ -172,6 +215,32 @@ export function PhysioDashboardPage() {
         }))}
         onboarding={onboardingQuery.data ?? null}
         practiceOpen={practiceOpen}
+      />
+    )
+  }
+
+  const dashboardLoadFailed =
+    appointmentsQuery.isError ||
+    patientsQuery.isError ||
+    statsQuery.isError ||
+    onboardingQuery.isError ||
+    atRiskQuery.isError ||
+    notificationsQuery.isError
+
+  if (dashboardLoadFailed) {
+    return (
+      <ErrorState
+        message="Não foi possível carregar o painel"
+        onRetry={() => {
+          refetchAll([
+            () => appointmentsQuery.refetch(),
+            () => patientsQuery.refetch(),
+            () => statsQuery.refetch(),
+            () => onboardingQuery.refetch(),
+            () => atRiskQuery.refetch(),
+            () => notificationsQuery.refetch(),
+          ])
+        }}
       />
     )
   }
@@ -435,6 +504,17 @@ export function PhysioAgendaPage() {
     )
   }
 
+  if (physioQuery.isError || appointmentsQuery.isError) {
+    return (
+      <ErrorState
+        message="Não foi possível carregar a agenda"
+        onRetry={() => {
+          refetchAll([() => physioQuery.refetch(), () => appointmentsQuery.refetch()])
+        }}
+      />
+    )
+  }
+
   return (
     <PhysioAgenda
       appointments={appointmentsQuery.data ?? []}
@@ -467,6 +547,17 @@ export function PhysioBillingPage() {
       return <MobileFirstPaintLoader label="Carregando financeiro" />
     }
     return <PhysioBillingOverview physiotherapistId={physioQuery.data.id} />
+  }
+
+  if (physioQuery.isError && !physioQuery.data) {
+    return (
+      <ErrorState
+        message="Não foi possível carregar o financeiro"
+        onRetry={() => {
+          void physioQuery.refetch()
+        }}
+      />
+    )
   }
 
   if (!physioQuery.data) {
@@ -585,8 +676,20 @@ export function PhysioPatientsPage() {
         </Select>
       </div>
 
-      {patientsQuery.isLoading && <LoadingSpinner />}
-      {!filtered.length && !patientsQuery.isLoading && (
+      {(physioQuery.isLoading || patientsQuery.isLoading) && <LoadingSpinner />}
+      {(physioQuery.isError || patientsQuery.isError) && !physioQuery.isLoading && !patientsQuery.isLoading && (
+        <ErrorState
+          message="Não foi possível carregar os pacientes"
+          onRetry={() => {
+            refetchAll([() => physioQuery.refetch(), () => patientsQuery.refetch()])
+          }}
+        />
+      )}
+      {!filtered.length &&
+        !physioQuery.isLoading &&
+        !patientsQuery.isLoading &&
+        !physioQuery.isError &&
+        !patientsQuery.isError && (
         <EmptyState
           title="Nenhum paciente encontrado"
           description="Cadastre seu primeiro paciente para iniciar avaliações e tratamentos."
@@ -627,7 +730,29 @@ export function PhysioPatientNewPage() {
     enabled: !!user?.id,
   })
 
+  if (physioQuery.isError && !physioQuery.data) {
+    if (isNativeUi()) {
+      return (
+        <MobileErrorState
+          message="Não foi possível carregar o cadastro"
+          onRetry={() => {
+            void physioQuery.refetch()
+          }}
+        />
+      )
+    }
+    return (
+      <ErrorState
+        message="Não foi possível carregar o cadastro"
+        onRetry={() => {
+          void physioQuery.refetch()
+        }}
+      />
+    )
+  }
+
   if (!physioQuery.data) {
+    if (isNativeUi()) return <MobileFirstPaintLoader label="Carregando cadastro" />
     return <LoadingSpinner className="mx-auto mt-8 h-8 w-8" />
   }
 
@@ -875,7 +1000,29 @@ export function PhysioAppointmentNewPage() {
     enabled: !!user?.id,
   })
 
+  if (physioQuery.isError && !physioQuery.data) {
+    if (isNativeUi()) {
+      return (
+        <MobileErrorState
+          message="Não foi possível carregar a nova consulta"
+          onRetry={() => {
+            void physioQuery.refetch()
+          }}
+        />
+      )
+    }
+    return (
+      <ErrorState
+        message="Não foi possível carregar a nova consulta"
+        onRetry={() => {
+          void physioQuery.refetch()
+        }}
+      />
+    )
+  }
+
   if (!physioQuery.data) {
+    if (isNativeUi()) return <MobileFirstPaintLoader label="Carregando nova consulta" />
     return <LoadingSpinner className="mx-auto mt-8 h-8 w-8" />
   }
 
@@ -952,43 +1099,274 @@ const physioProfileSchema = z.object({
   bio: z.string().optional(),
 })
 
-export function PhysioProfilePage() {
-  const { user } = useAuth()
+const physioAccountSchema = z.object({
+  fullName: z.string().min(2, 'Nome deve ter no mínimo 2 caracteres'),
+  email: z.string().email('E-mail inválido'),
+})
+
+function ufLabel(code: string, name: string) {
+  return `${code} (${name})`
+}
+
+function PhysioAccountForm({
+  userId,
+  currentName,
+  currentEmail,
+  native,
+}: {
+  userId: string
+  currentName: string
+  currentEmail: string
+  native: boolean
+}) {
   const queryClient = useQueryClient()
+  const { register, handleSubmit, formState: { errors } } = useForm({
+    resolver: zodResolver(physioAccountSchema),
+    values: {
+      fullName: currentName,
+      email: currentEmail,
+    },
+  })
+
+  const mutation = useMutation({
+    mutationFn: async (data: z.infer<typeof physioAccountSchema>) => {
+      await updateProfile(userId, { full_name: data.fullName })
+      const emailChanged = data.email.trim().toLowerCase() !== currentEmail.trim().toLowerCase()
+      if (emailChanged) await updateEmail(data.email.trim())
+      return { emailChanged }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile(userId) })
+    },
+  })
+
+  return (
+    <Card>
+      <CardHeader className="p-4 pb-2">
+        <CardTitle className="text-base">{pt.patient.account}</CardTitle>
+      </CardHeader>
+      <CardContent className="pt-2">
+        <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="physio-full-name">{pt.auth.fullName}</Label>
+            <Input id="physio-full-name" autoComplete="name" {...register('fullName')} />
+            {errors.fullName ? (
+              <p className="text-sm text-[var(--color-destructive)]" role="alert">{errors.fullName.message}</p>
+            ) : null}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="physio-email">{pt.auth.email}</Label>
+            <Input id="physio-email" type="email" autoComplete="email" {...register('email')} />
+            {errors.email ? (
+              <p className="text-sm text-[var(--color-destructive)]" role="alert">{errors.email.message}</p>
+            ) : null}
+          </div>
+          {mutation.isSuccess ? (
+            <p className="text-sm text-green-600">
+              {mutation.data?.emailChanged
+                ? 'Conta atualizada. Confirme o novo e-mail na caixa de entrada.'
+                : 'Conta atualizada.'}
+            </p>
+          ) : null}
+          {mutation.error ? (
+            <p className="text-sm text-[var(--color-destructive)]" role="alert">
+              {(mutation.error as Error).message}
+            </p>
+          ) : null}
+          <Button
+            type="submit"
+            size={native ? 'lg' : 'default'}
+            className={native ? 'w-full' : undefined}
+            disabled={mutation.isPending}
+          >
+            {mutation.isPending ? pt.common.loading : pt.common.save}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  )
+}
+
+function PhysioPasswordForm({ native }: { native: boolean }) {
+  const { register, handleSubmit, reset, formState: { errors } } = useForm({
+    resolver: zodResolver(updatePasswordSchema),
+  })
+
+  const mutation = useMutation({
+    mutationFn: (data: z.infer<typeof updatePasswordSchema>) => updatePassword(data.password),
+    onSuccess: () => reset(),
+  })
+
+  return (
+    <Card>
+      <CardHeader className="p-4 pb-2">
+        <CardTitle className="text-base">{pt.auth.password}</CardTitle>
+      </CardHeader>
+      <CardContent className="pt-2">
+        <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="physio-new-password">{pt.auth.newPassword}</Label>
+            <Input
+              id="physio-new-password"
+              type="password"
+              autoComplete="new-password"
+              {...register('password')}
+            />
+            {errors.password ? (
+              <p className="text-sm text-[var(--color-destructive)]" role="alert">{errors.password.message}</p>
+            ) : null}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="physio-confirm-password">{pt.auth.confirmPassword}</Label>
+            <Input
+              id="physio-confirm-password"
+              type="password"
+              autoComplete="new-password"
+              {...register('confirmPassword')}
+            />
+            {errors.confirmPassword ? (
+              <p className="text-sm text-[var(--color-destructive)]" role="alert">{errors.confirmPassword.message}</p>
+            ) : null}
+          </div>
+          {mutation.isSuccess ? (
+            <p className="text-sm text-green-600">Senha atualizada.</p>
+          ) : null}
+          {mutation.error ? (
+            <p className="text-sm text-[var(--color-destructive)]" role="alert">
+              {(mutation.error as Error).message}
+            </p>
+          ) : null}
+          <Button
+            type="submit"
+            size={native ? 'lg' : 'default'}
+            className={native ? 'w-full' : undefined}
+            disabled={mutation.isPending}
+          >
+            {mutation.isPending ? pt.common.loading : pt.auth.saveNewPassword}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  )
+}
+
+function PhysioProfessionalForm({
+  physiotherapistId,
+  userId,
+  licenseNumber,
+  province,
+  experienceYears,
+  bio,
+  native,
+}: {
+  physiotherapistId: string
+  userId: string
+  licenseNumber: string
+  province: string
+  experienceYears?: number
+  bio: string
+  native: boolean
+}) {
+  const queryClient = useQueryClient()
+  const { register, handleSubmit, setValue, watch } = useForm({
+    resolver: zodResolver(physioProfileSchema),
+    values: {
+      licenseNumber,
+      province,
+      experienceYears,
+      bio,
+    },
+  })
+
+  const mutation = useMutation({
+    mutationFn: (data: z.infer<typeof physioProfileSchema>) =>
+      updatePhysiotherapist(physiotherapistId, {
+        license_number: data.licenseNumber || null,
+        province: data.province || null,
+        experience_years: data.experienceYears ?? null,
+        bio: data.bio || null,
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.physiotherapist(userId) }),
+  })
+
+  return (
+    <Card>
+      <CardHeader className="p-4 pb-2">
+        <CardTitle className="text-base">{pt.physio.professionalProfile}</CardTitle>
+      </CardHeader>
+      <CardContent className="pt-2">
+        <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
+          <div className="space-y-2">
+            <Label>{pt.physio.licenseNumber}</Label>
+            <Input {...register('licenseNumber')} />
+          </div>
+          <div className="space-y-2">
+            <Label>{pt.clinicalRecord.province}</Label>
+            <Select value={watch('province')} onValueChange={(v) => setValue('province', v)}>
+              <SelectTrigger><SelectValue placeholder={pt.common.select} /></SelectTrigger>
+              <SelectContent>
+                {BRAZILIAN_UFS.map((uf) => (
+                  <SelectItem key={uf.code} value={uf.code}>{ufLabel(uf.code, uf.name)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>{pt.physio.experienceYears}</Label>
+            <Input type="number" {...register('experienceYears')} />
+          </div>
+          <div className="space-y-2">
+            <Label>{pt.physio.bio}</Label>
+            <Textarea {...register('bio')} />
+          </div>
+          {mutation.isSuccess ? (
+            <p className="text-sm text-green-600">Perfil profissional atualizado.</p>
+          ) : null}
+          {mutation.error ? (
+            <p className="text-sm text-[var(--color-destructive)]" role="alert">
+              {(mutation.error as Error).message}
+            </p>
+          ) : null}
+          <Button
+            type="submit"
+            size={native ? 'lg' : 'default'}
+            className={native ? 'w-full' : undefined}
+            disabled={mutation.isPending}
+          >
+            {mutation.isPending ? pt.common.loading : pt.common.save}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  )
+}
+
+export function PhysioProfilePage() {
+  const { user, profile } = useAuth()
   const physioQuery = useQuery({
     queryKey: queryKeys.physiotherapist(user?.id ?? ''),
     queryFn: () => getPhysiotherapistByProfileId(user!.id),
     enabled: !!user?.id,
   })
 
-  const { register, handleSubmit, setValue, watch } = useForm({
-    resolver: zodResolver(physioProfileSchema),
-    values: {
-      licenseNumber: physioQuery.data?.license_number ?? '',
-      province: physioQuery.data?.province ?? '',
-      experienceYears: physioQuery.data?.experience_years ?? undefined,
-      bio: physioQuery.data?.bio ?? '',
-    },
-  })
-
-  const mutation = useMutation({
-    mutationFn: (data: z.infer<typeof physioProfileSchema>) =>
-      updatePhysiotherapist(physioQuery.data!.id, {
-        license_number: data.licenseNumber || null,
-        province: data.province || null,
-        experience_years: data.experienceYears ?? null,
-        bio: data.bio || null,
-      }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.physiotherapist(user!.id) }),
-  })
-
   const native = isNativeUi()
-  if (native && physioQuery.isLoading && !physioQuery.data) {
-    return <MobileFirstPaintLoader label="Carregando perfil" />
+  if (physioQuery.isLoading && !physioQuery.data) {
+    if (native) return <MobileFirstPaintLoader label="Carregando perfil" />
+    return <LoadingSpinner className="mx-auto mt-8 h-8 w-8" />
   }
-  if (native && physioQuery.isError && !physioQuery.data) {
+  if (physioQuery.isError && !physioQuery.data) {
+    if (native) {
+      return (
+        <MobileErrorState
+          message="Não foi possível carregar o perfil"
+          onRetry={() => {
+            void physioQuery.refetch()
+          }}
+        />
+      )
+    }
     return (
-      <MobileErrorState
+      <ErrorState
         message="Não foi possível carregar o perfil"
         onRetry={() => {
           void physioQuery.refetch()
@@ -1002,43 +1380,26 @@ export function PhysioProfilePage() {
         {native ? null : (
           <h1 className="page-title hidden md:block">{pt.physio.professionalProfile}</h1>
         )}
-        <Card>
-          <CardContent className="pt-6">
-            <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
-              <div className="space-y-2">
-                <Label>{pt.physio.licenseNumber}</Label>
-                <Input {...register('licenseNumber')} />
-              </div>
-              <div className="space-y-2">
-                <Label>{pt.clinicalRecord.province}</Label>
-                <Select value={watch('province')} onValueChange={(v) => setValue('province', v)}>
-                  <SelectTrigger><SelectValue placeholder={pt.common.select} /></SelectTrigger>
-                  <SelectContent>
-                    {BRAZILIAN_UFS.map((uf) => (
-                      <SelectItem key={uf.code} value={uf.code}>{uf.code} — {uf.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>{pt.physio.experienceYears}</Label>
-                <Input type="number" {...register('experienceYears')} />
-              </div>
-              <div className="space-y-2">
-                <Label>{pt.physio.bio}</Label>
-                <Textarea {...register('bio')} />
-              </div>
-              <Button
-                type="submit"
-                size={native ? 'lg' : 'default'}
-                className={native ? 'w-full' : undefined}
-                disabled={mutation.isPending}
-              >
-                {pt.common.save}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+        {user ? (
+          <PhysioAccountForm
+            userId={user.id}
+            currentName={profile?.full_name ?? ''}
+            currentEmail={user.email ?? ''}
+            native={native}
+          />
+        ) : null}
+        <PhysioPasswordForm native={native} />
+        {physioQuery.data && user ? (
+          <PhysioProfessionalForm
+            physiotherapistId={physioQuery.data.id}
+            userId={user.id}
+            licenseNumber={physioQuery.data.license_number ?? ''}
+            province={physioQuery.data.province ?? ''}
+            experienceYears={physioQuery.data.experience_years ?? undefined}
+            bio={physioQuery.data.bio ?? ''}
+            native={native}
+          />
+        ) : null}
         <BiometricUnlockSettings />
         {physioQuery.data && <AvailabilityEditor physiotherapistId={physioQuery.data.id} />}
       </div>

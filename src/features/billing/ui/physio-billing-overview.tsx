@@ -7,7 +7,7 @@ import { ROUTES, BILLING_MODE_LABELS, BANKNOTE_METHOD_LABELS } from '@/shared/co
 import { isNativeUi } from '@/shared/native'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
-import { EmptyState, LoadingSpinner } from '@/shared/ui/states'
+import { EmptyState, ErrorState, LoadingSpinner } from '@/shared/ui/states'
 import { ChevronRight } from 'lucide-react'
 import {
   MobileEmptyState,
@@ -27,9 +27,19 @@ export function PhysioBillingOverview({ physiotherapistId }: { physiotherapistId
     return <LoadingSpinner />
   }
 
-  if (isNativeUi() && query.isError) {
+  if (query.isError) {
+    if (isNativeUi()) {
+      return (
+        <MobileErrorState
+          message="Não foi possível carregar o financeiro"
+          onRetry={() => {
+            void query.refetch()
+          }}
+        />
+      )
+    }
     return (
-      <MobileErrorState
+      <ErrorState
         message="Não foi possível carregar o financeiro"
         onRetry={() => {
           void query.refetch()

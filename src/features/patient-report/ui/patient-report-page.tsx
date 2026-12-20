@@ -202,7 +202,16 @@ export function PhysioReportsPage() {
           onChange={(event) => setSearch(event.target.value)}
         />
         {(physioQuery.isLoading || patientsQuery.isLoading) && <LoadingSpinner />}
-        {!filtered.length && !patientsQuery.isLoading && !physioQuery.isLoading && (
+        {failed && !loading ? (
+          <ErrorState
+            message="Não foi possível carregar os relatórios"
+            onRetry={() => {
+              void physioQuery.refetch()
+              void patientsQuery.refetch()
+            }}
+          />
+        ) : null}
+        {!filtered.length && !loading && !failed && (
           <EmptyState title={copy.empty} description={copy.emptyHint} />
         )}
         <div className="space-y-2">

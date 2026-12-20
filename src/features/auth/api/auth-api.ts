@@ -68,6 +68,11 @@ export async function updatePassword(password: string) {
   if (error) throw new Error(getSupabaseErrorMessage(error))
 }
 
+export async function updateEmail(email: string) {
+  const { error } = await supabase.auth.updateUser({ email })
+  if (error) throw new Error(getSupabaseErrorMessage(error))
+}
+
 export async function getSession() {
   const { data, error } = await supabase.auth.getSession()
   if (error) throw new Error(getSupabaseErrorMessage(error))
