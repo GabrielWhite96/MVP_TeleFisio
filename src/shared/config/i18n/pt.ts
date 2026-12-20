@@ -751,6 +751,7 @@ export const pt = {
     emptyHistory: 'Nenhum registro clínico',
     emptyHistoryHint: 'Avaliações e evoluções aparecerão aqui.',
     clickToOpen: 'Clique para ver detalhes',
+    tapToOpen: 'Toque para ver detalhes',
     recordDetailHint: 'Detalhes do registro clínico',
     comparisonNeedTwo: 'Comparação indisponível',
     comparisonNeedTwoHint: 'É necessário ao menos duas avaliações (inicial e/ou reavaliações).',

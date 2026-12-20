@@ -28,16 +28,21 @@ import { Badge } from '@/shared/ui/badge'
 import { RichButton } from '@/shared/ui/spell/rich-button'
 import { MP_MOTION, prefersReducedMotion } from '@/widgets/layout/mobile-physio/motion'
 import { AppointmentList } from '@/widgets/dashboard/dashboard-widgets'
-import { ClinicalRecordWorkspace } from '@/features/clinical-record/ui/clinical-record-workspace'
-import { TreatmentPlanCard } from '@/features/treatment-plan/ui/treatment-plan-card'
-import { TreatmentPlanForm } from '@/features/treatment-plan/ui/treatment-plan-form'
-import { DischargePlanButton } from '@/features/treatment-plan/ui/discharge-plan-button'
-import { ClinicalStatusActions } from '@/features/patients/ui/clinical-status-actions'
-import { PatientBillingPanel } from '@/features/billing/ui/patient-billing-panel'
-import { ClinicalTimeline } from '@/features/clinical-timeline/ui/clinical-timeline'
-import { AssignExerciseForm, PatientExerciseList } from '@/features/exercises/ui/exercise-components'
-import { ExerciseLibraryEditor } from '@/features/exercises/ui/exercise-library-editor'
-import { PatientInvitePanel } from '@/features/patients/ui/patient-invite-panel'
+import { ClinicalRecordWorkspaceNative } from '@/features/clinical-record/ui/clinical-record-workspace-native'
+import {
+  PatientPlanSectionNative,
+  TreatmentPlanCardNative,
+} from '@/features/treatment-plan/ui/treatment-plan-native'
+import { ClinicalStatusActionsNative } from '@/features/patients/ui/clinical-status-actions-native'
+import { PatientBillingPanelNative } from '@/features/billing/ui/patient-billing-panel-native'
+import { ClinicalTimelineNative } from '@/features/clinical-timeline/ui/clinical-timeline-native'
+import {
+  ExerciseAssignSectionNative,
+  PatientExerciseListNative,
+} from '@/features/exercises/ui/exercise-components-native'
+import { PatientInvitePanelNative } from '@/features/patients/ui/patient-invite-panel-native'
+import { MobileEmptyState, MobileFirstPaintLoader } from '@/widgets/layout/mobile-physio/mobile-states'
+import { MobilePrimaryButton } from '@/widgets/layout/mobile-physio/mobile-controls'
 import {
   PATIENT_HUB_SECTIONS,
   findPatientHubSection,
@@ -271,9 +276,7 @@ function PatientHubSectionScreen({
           patientName={props.patient.full_name}
           reduce={reduce}
         />
-        <h1 className="font-display text-[1.625rem] font-semibold leading-tight tracking-tight text-[var(--color-ink)]">
-          {sectionLabel}
-        </h1>
+        <h1 className="sr-only">{sectionLabel}</h1>
       </header>
 
       <div className="space-y-4">
@@ -341,39 +344,37 @@ function PatientHubSectionContent({
         />
       )
     case 'records':
-      return <ClinicalRecordWorkspace physiotherapistId={physiotherapistId} patientId={patient.id} />
+      return <ClinicalRecordWorkspaceNative physiotherapistId={physiotherapistId} patientId={patient.id} />
     case 'plan':
       return (
-        <>
-          <TreatmentPlanCard patientId={patient.id} />
-          <DischargePlanButton patientId={patient.id} />
-          <TreatmentPlanForm physiotherapistId={physiotherapistId} patientId={patient.id} />
-        </>
+        <PatientPlanSectionNative patientId={patient.id} physiotherapistId={physiotherapistId} />
       )
     case 'appointments':
       return (
-        <AppointmentList
+        <PatientHubAppointments
+          patientId={patient.id}
           appointments={appointments}
           loading={appointmentsLoading}
-          role="physiotherapist"
         />
       )
     case 'billing':
-      return <PatientBillingPanel patientId={patient.id} physiotherapistId={physiotherapistId} />
+      return <PatientBillingPanelNative patientId={patient.id} physiotherapistId={physiotherapistId} />
     case 'timeline':
-      return <ClinicalTimeline patientId={patient.id} />
+      return <ClinicalTimelineNative patientId={patient.id} />
     case 'exercises':
-      return <PatientExerciseList patientId={patient.id} />
+      return (
+        <PatientExerciseListNative
+          patientId={patient.id}
+          assignHref={patientHubSectionHref(ROUTES.physio.patient(patient.id), 'assign')}
+        />
+      )
     case 'assign':
       return (
-        <>
-          <AssignExerciseForm patientId={patient.id} physiotherapistId={physiotherapistId} />
-          <ExerciseLibraryEditor />
-        </>
+        <ExerciseAssignSectionNative patientId={patient.id} physiotherapistId={physiotherapistId} />
       )
     case 'invite':
       return (
-        <PatientInvitePanel
+        <PatientInvitePanelNative
           patientId={patient.id}
           physiotherapistId={physiotherapistId}
           invitedBy={invitedBy}
@@ -426,7 +427,7 @@ function PatientHubSummary({
         <p className="text-sm text-[var(--color-muted-foreground)]">
           {pt.physio.accountLabel}: {ACCOUNT_STATUS_LABELS[patient.account_status]}
         </p>
-        <ClinicalStatusActions
+        <ClinicalStatusActionsNative
           patientId={patient.id}
           physiotherapistId={physiotherapistId}
           status={patient.clinical_status}
@@ -447,7 +448,42 @@ function PatientHubSummary({
         )}
       </section>
 
-      <TreatmentPlanCard patientId={patient.id} />
+      <TreatmentPlanCardNative
+        patientId={patient.id}
+        emptyAction={
+          <MobilePrimaryButton asChild>
+            <Link to={patientHubSectionHref(ROUTES.physio.patient(patient.id), 'plan')}>
+              {pt.treatmentPlan.create}
+            </Link>
+          </MobilePrimaryButton>
+        }
+      />
     </>
   )
+}
+
+function PatientHubAppointments({
+  patientId,
+  appointments,
+  loading,
+}: {
+  patientId: string
+  appointments: HubAppointments
+  loading?: boolean
+}) {
+  if (loading) return <MobileFirstPaintLoader label="Carregando consultas" />
+  if (appointments.length === 0) {
+    return (
+      <MobileEmptyState
+        title="Nenhuma consulta com este paciente"
+        description="Agende a primeira consulta para acompanhar o tratamento."
+        action={
+          <MobilePrimaryButton asChild>
+            <Link to={`${ROUTES.physio.appointmentNew}?patientId=${patientId}`}>Agendar consulta</Link>
+          </MobilePrimaryButton>
+        }
+      />
+    )
+  }
+  return <AppointmentList appointments={appointments} role="physiotherapist" />
 }

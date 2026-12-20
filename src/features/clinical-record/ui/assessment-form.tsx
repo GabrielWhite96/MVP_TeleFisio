@@ -7,6 +7,9 @@ import { queryKeys } from '@/shared/api/query-keys'
 import { Button } from '@/shared/ui/button'
 import { Input, Label, Textarea } from '@/shared/ui/input'
 import { pt } from '@/shared/config/i18n/pt'
+import { cn } from '@/shared/lib/utils'
+import { isNativeUi } from '@/shared/native'
+import { NATIVE_TOUCH } from '@/widgets/layout/mobile-physio/mobile-controls'
 import {
   AUSCULTA_OPTIONS,
   GONIOMETRY_JOINTS,
@@ -59,6 +62,7 @@ export function AssessmentForm({
   defaultValues,
   onSuccess,
 }: AssessmentFormProps) {
+  const native = isNativeUi()
   const queryClient = useQueryClient()
   const [nextEvaluationAt, setNextEvaluationAt] = useState<string | null>(null)
   const { register, control, handleSubmit, watch, setValue } = useForm<AssessmentStructuredData>({
@@ -294,7 +298,11 @@ export function AssessmentForm({
             {pt.clinicalRecord.saveHint}
           </p>
         )}
-        <Button type="submit" disabled={mutation.isPending} className="sm:min-w-44">
+        <Button
+          type="submit"
+          disabled={mutation.isPending}
+          className={cn('sm:min-w-44', native && NATIVE_TOUCH)}
+        >
           {mutation.isPending ? pt.common.loading : pt.clinicalRecord.saveRecord}
         </Button>
       </div>

@@ -1,36 +1,16 @@
-import { useFieldArray, useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Trash2 } from 'lucide-react'
-import { createTreatmentPlan, createTreatmentGoal } from '@/entities/treatment-plan/api/treatment-plan-api'
 import type { GoalMetricType } from '@/entities/treatment-plan/api/treatment-plan-api'
-import { queryKeys } from '@/shared/api/query-keys'
+import {
+  EMPTY_GOAL,
+  METRIC_TYPES,
+  useTreatmentPlanForm,
+} from '@/features/treatment-plan/model/use-treatment-plan-form'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Input, Label } from '@/shared/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { GOAL_METRIC_LABELS } from '@/shared/config/routes'
 import { pt } from '@/shared/config/i18n/pt'
-
-const goalSchema = z.object({
-  title: z.string().min(2, 'Informe o título da meta'),
-  metricType: z.enum(['distance', 'reps', 'pain_scale', 'custom']),
-  targetValue: z.coerce.number().optional(),
-  unit: z.string().optional(),
-})
-
-const planSchema = z.object({
-  primaryGoal: z.string().min(3, 'Informe o objetivo principal'),
-  condition: z.string().optional(),
-  durationWeeks: z.coerce.number().min(1).max(52),
-  frequency: z.string().min(1, 'Informe a frequência'),
-  goals: z.array(goalSchema).min(1, 'Adicione ao menos uma meta'),
-})
-
-type PlanFormData = z.infer<typeof planSchema>
-
-const METRIC_TYPES = Object.keys(GOAL_METRIC_LABELS) as GoalMetricType[]
 
 interface TreatmentPlanFormProps {
   patientId: string
@@ -39,49 +19,11 @@ interface TreatmentPlanFormProps {
 }
 
 export function TreatmentPlanForm({ patientId, physiotherapistId, onSuccess }: TreatmentPlanFormProps) {
-  const queryClient = useQueryClient()
-  const { register, control, handleSubmit, setValue, watch, formState: { errors } } = useForm<PlanFormData>({
-    resolver: zodResolver(planSchema),
-    defaultValues: {
-      primaryGoal: '',
-      condition: '',
-      durationWeeks: 8,
-      frequency: '2 sessões/semana',
-      goals: [{ title: '', metricType: 'custom', targetValue: undefined, unit: '' }],
-    },
-  })
-
-  const { fields, append, remove } = useFieldArray({ control, name: 'goals' })
-
-  const mutation = useMutation({
-    mutationFn: async (data: PlanFormData) => {
-      const plan = await createTreatmentPlan({
-        patientId,
-        physiotherapistId,
-        primaryGoal: data.primaryGoal,
-        condition: data.condition || undefined,
-        durationWeeks: data.durationWeeks,
-        frequency: data.frequency,
-      })
-      await Promise.all(
-        data.goals.map((goal) =>
-          createTreatmentGoal({
-            treatmentPlanId: plan.id,
-            title: goal.title,
-            metricType: goal.metricType,
-            targetValue: goal.targetValue,
-            unit: goal.unit || undefined,
-          })
-        )
-      )
-      return plan
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.treatmentPlans(patientId) })
-      queryClient.invalidateQueries({ queryKey: queryKeys.activeTreatmentPlan(patientId) })
-      onSuccess?.()
-    },
-  })
+  const {
+    form: { register, handleSubmit, setValue, watch, formState: { errors } },
+    goals: { fields, append, remove },
+    mutation,
+  } = useTreatmentPlanForm({ patientId, physiotherapistId, onSuccess })
 
   return (
     <Card>
@@ -117,7 +59,7 @@ export function TreatmentPlanForm({ patientId, physiotherapistId, onSuccess }: T
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => append({ title: '', metricType: 'custom', targetValue: undefined, unit: '' })}
+                onClick={() => append({ ...EMPTY_GOAL })}
               >
                 <Plus className="h-4 w-4" />
                 {pt.treatmentPlan.addGoal}

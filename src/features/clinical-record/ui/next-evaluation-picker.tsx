@@ -4,6 +4,8 @@ import { Input, Label } from '@/shared/ui/input'
 import { Button } from '@/shared/ui/button'
 import { cn } from '@/shared/lib/utils'
 import { pt } from '@/shared/config/i18n/pt'
+import { isNativeUi } from '@/shared/native'
+import { NATIVE_TOUCH } from '@/widgets/layout/mobile-physio/mobile-controls'
 
 interface NextEvaluationPickerProps {
   value: string | null
@@ -17,6 +19,7 @@ const PRESETS = [
 ]
 
 export function NextEvaluationPicker({ value, onChange }: NextEvaluationPickerProps) {
+  const native = isNativeUi()
   const [custom, setCustom] = useState(false)
   const dateValue = value ? format(new Date(value), 'yyyy-MM-dd') : ''
 
@@ -35,9 +38,10 @@ export function NextEvaluationPicker({ value, onChange }: NextEvaluationPickerPr
           <Button
             key={p.days}
             type="button"
-            size="sm"
+            size={native ? 'default' : 'sm'}
             variant="outline"
             className={cn(
+              native && NATIVE_TOUCH,
               !custom &&
                 value &&
                 Math.abs(new Date(value).getTime() - addDays(new Date(), p.days).setHours(12, 0, 0, 0)) <
@@ -51,9 +55,9 @@ export function NextEvaluationPicker({ value, onChange }: NextEvaluationPickerPr
         ))}
         <Button
           type="button"
-          size="sm"
+          size={native ? 'default' : 'sm'}
           variant="outline"
-          className={cn(custom && 'border-[var(--color-primary)]')}
+          className={cn(native && NATIVE_TOUCH, custom && 'border-[var(--color-primary)]')}
           onClick={() => {
             setCustom(true)
             if (!value) onChange(null)
@@ -62,7 +66,13 @@ export function NextEvaluationPicker({ value, onChange }: NextEvaluationPickerPr
           {pt.clinicalRecord.customDate}
         </Button>
         {value && (
-          <Button type="button" size="sm" variant="ghost" onClick={() => onChange(null)}>
+          <Button
+            type="button"
+            size={native ? 'default' : 'sm'}
+            variant="ghost"
+            className={cn(native && NATIVE_TOUCH)}
+            onClick={() => onChange(null)}
+          >
             {pt.clinicalRecord.clearDate}
           </Button>
         )}

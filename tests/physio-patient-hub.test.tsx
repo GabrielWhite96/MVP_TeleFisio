@@ -99,6 +99,36 @@ vi.mock('@/features/patients/ui/patient-invite-panel', () => ({
   PatientInvitePanel: () => <div data-testid="patient-invite-panel" />,
 }))
 
+vi.mock('@/features/clinical-record/ui/clinical-record-workspace-native', () => ({
+  ClinicalRecordWorkspaceNative: ({ patientId }: { patientId: string }) => (
+    <div data-testid="clinical-record-workspace">record:{patientId}</div>
+  ),
+}))
+vi.mock('@/features/treatment-plan/ui/treatment-plan-native', () => ({
+  PatientPlanSectionNative: () => <div data-testid="patient-plan-section" />,
+  TreatmentPlanCardNative: () => <div data-testid="treatment-plan-card" />,
+}))
+vi.mock('@/features/patients/ui/clinical-status-actions-native', () => ({
+  ClinicalStatusActionsNative: () => <div data-testid="clinical-status-actions" />,
+}))
+vi.mock('@/features/billing/ui/patient-billing-panel-native', () => ({
+  PatientBillingPanelNative: () => <div data-testid="patient-billing-panel" />,
+}))
+vi.mock('@/features/clinical-timeline/ui/clinical-timeline-native', () => ({
+  ClinicalTimelineNative: () => <div data-testid="clinical-timeline" />,
+}))
+vi.mock('@/features/exercises/ui/exercise-components-native', () => ({
+  PatientExerciseListNative: ({ assignHref }: { assignHref: string }) => (
+    <a data-testid="patient-exercise-list" href={assignHref}>
+      assign
+    </a>
+  ),
+  ExerciseAssignSectionNative: () => <div data-testid="assign-exercise-form" />,
+}))
+vi.mock('@/features/patients/ui/patient-invite-panel-native', () => ({
+  PatientInvitePanelNative: () => <div data-testid="patient-invite-panel" />,
+}))
+
 import { PhysioPatientHub } from '@/features/physio-mobile-patients/ui/physio-patient-hub'
 import { PATIENT_HUB_SECTIONS } from '@/features/physio-mobile-patients/model/patient-hub-sections'
 import { PhysioPatientDetailPage } from '@/pages/physio/physio-pages'
@@ -227,6 +257,40 @@ describe('PhysioPatientHub', () => {
     expect(screen.getByTestId('location')).toHaveTextContent(patientPath)
     expect(screen.getByTestId('location')).not.toHaveTextContent('tab=')
     expect(screen.getByRole('navigation', { name: /áreas do paciente/i })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['plan', 'patient-plan-section'],
+    ['billing', 'patient-billing-panel'],
+    ['timeline', 'clinical-timeline'],
+    ['exercises', 'patient-exercise-list'],
+    ['assign', 'assign-exercise-form'],
+    ['invite', 'patient-invite-panel'],
+  ])('renders the native %s section', (section, testId) => {
+    renderHub(section)
+    expect(screen.getByTestId(testId)).toBeInTheDocument()
+  })
+
+  it('keeps the section title out of the page body because the shell shows it', () => {
+    renderHub('billing')
+    expect(screen.getByRole('heading', { level: 1, name: 'Cobrança' })).toHaveClass('sr-only')
+  })
+
+  it('points the exercises section at the assign section', () => {
+    renderHub('exercises')
+    expect(screen.getByTestId('patient-exercise-list')).toHaveAttribute(
+      'href',
+      `${ROUTES.physio.patient('pat-1')}?tab=assign`,
+    )
+  })
+
+  it('shows a physio-facing empty state when the patient has no appointments', () => {
+    renderHub('appointments')
+    expect(screen.getByText(/nenhuma consulta com este paciente/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /agendar consulta/i })).toHaveAttribute(
+      'href',
+      `${ROUTES.physio.appointmentNew}?patientId=pat-1`,
+    )
   })
 
   it('falls back to the hub home for an unknown section', () => {

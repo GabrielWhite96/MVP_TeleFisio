@@ -97,7 +97,7 @@ function formatVitals(v: VitalSigns): string {
   if (v.rr != null) parts.push(`FR ${v.rr}`)
   if (v.spo2 != null) parts.push(`SpO₂ ${v.spo2}%`)
   if (v.bpSystolic != null || v.bpDiastolic != null) {
-    parts.push(`PA ${v.bpSystolic ?? '—'}/${v.bpDiastolic ?? '—'}`)
+    parts.push(`PA ${v.bpSystolic ?? '-'}/${v.bpDiastolic ?? '-'}`)
   }
   if (v.temperature != null) parts.push(`Temp ${v.temperature}°C`)
   return parts.join(' · ')
@@ -191,7 +191,7 @@ function AssessmentView({ data }: { data: AssessmentStructuredData }) {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-[var(--color-muted-foreground)]">—</p>
+          <p className="text-sm text-[var(--color-muted-foreground)]">Não informado</p>
         )}
         <Field
           label={pt.clinicalRecord.shortenings}
@@ -199,7 +199,7 @@ function AssessmentView({ data }: { data: AssessmentStructuredData }) {
             data.findings.shorteningsDeformities.yes == null
               ? null
               : data.findings.shorteningsDeformities.yes
-                ? `Sim${data.findings.shorteningsDeformities.detail ? ` — ${data.findings.shorteningsDeformities.detail}` : ''}`
+                ? `Sim${data.findings.shorteningsDeformities.detail ? `: ${data.findings.shorteningsDeformities.detail}` : ''}`
                 : 'Não'
           }
         />
@@ -209,7 +209,7 @@ function AssessmentView({ data }: { data: AssessmentStructuredData }) {
             data.findings.muscleStrengthLoss.yes == null
               ? null
               : data.findings.muscleStrengthLoss.yes
-                ? `Sim${data.findings.muscleStrengthLoss.detail ? ` — ${data.findings.muscleStrengthLoss.detail}` : ''}`
+                ? `Sim${data.findings.muscleStrengthLoss.detail ? `: ${data.findings.muscleStrengthLoss.detail}` : ''}`
                 : 'Não'
           }
         />
@@ -219,7 +219,7 @@ function AssessmentView({ data }: { data: AssessmentStructuredData }) {
             data.findings.mobilityLoss.yes == null
               ? null
               : data.findings.mobilityLoss.yes
-                ? `Sim${data.findings.mobilityLoss.detail ? ` — ${data.findings.mobilityLoss.detail}` : ''}`
+                ? `Sim${data.findings.mobilityLoss.detail ? `: ${data.findings.mobilityLoss.detail}` : ''}`
                 : 'Não'
           }
         />
@@ -241,7 +241,7 @@ function EvolutionView({ data }: { data: EvolutionStructuredData }) {
   return (
     <div className="space-y-4">
       <Section title={pt.clinicalRecord.vitalSigns}>
-        <p className="text-sm">{formatVitals(data.vitals) || '—'}</p>
+        <p className="text-sm">{formatVitals(data.vitals) || 'Não informado'}</p>
       </Section>
 
       <Section title={pt.clinicalRecord.sessionConducts}>
@@ -284,6 +284,30 @@ function LegacyView({ record }: { record: ClinicalRecord }) {
   )
 }
 
+export function recordTypeLabel(record: ClinicalRecord): string {
+  return TYPE_LABEL[(record.record_type ?? 'evolution') as ClinicalRecordType]
+}
+
+export function recordNextEvaluationHint(record: ClinicalRecord): string {
+  return record.next_evaluation_at
+    ? `${pt.clinicalRecord.nextEvaluation}: ${formatDate(record.next_evaluation_at)}`
+    : pt.clinicalRecord.recordDetailHint
+}
+
+export function ClinicalRecordDetailBody({ record }: { record: ClinicalRecord }) {
+  const type = (record.record_type ?? 'evolution') as ClinicalRecordType
+  const assessment = asAssessment(record.structured_data)
+  const evolution = asEvolution(record.structured_data)
+
+  if (assessment && (type === 'initial_assessment' || type === 'reassessment')) {
+    return <AssessmentView data={assessment} />
+  }
+  if (evolution && type === 'evolution') {
+    return <EvolutionView data={evolution} />
+  }
+  return <LegacyView record={record} />
+}
+
 export function ClinicalRecordDetailDialog({
   record,
   open,
@@ -291,32 +315,18 @@ export function ClinicalRecordDetailDialog({
 }: ClinicalRecordDetailDialogProps) {
   if (!record) return null
 
-  const type = (record.record_type ?? 'evolution') as ClinicalRecordType
-  const assessment = asAssessment(record.structured_data)
-  const evolution = asEvolution(record.structured_data)
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <div className="flex flex-wrap items-center gap-2 pr-6">
-            <DialogTitle>{TYPE_LABEL[type]}</DialogTitle>
+            <DialogTitle>{recordTypeLabel(record)}</DialogTitle>
             <Badge variant="secondary">{formatDateTime(record.created_at)}</Badge>
           </div>
-          <DialogDescription>
-            {record.next_evaluation_at
-              ? `${pt.clinicalRecord.nextEvaluation}: ${formatDate(record.next_evaluation_at)}`
-              : pt.clinicalRecord.recordDetailHint}
-          </DialogDescription>
+          <DialogDescription>{recordNextEvaluationHint(record)}</DialogDescription>
         </DialogHeader>
 
-        {assessment && (type === 'initial_assessment' || type === 'reassessment') ? (
-          <AssessmentView data={assessment} />
-        ) : evolution && type === 'evolution' ? (
-          <EvolutionView data={evolution} />
-        ) : (
-          <LegacyView record={record} />
-        )}
+        <ClinicalRecordDetailBody record={record} />
       </DialogContent>
     </Dialog>
   )
