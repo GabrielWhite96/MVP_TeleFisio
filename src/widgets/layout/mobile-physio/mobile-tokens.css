@@ -59,17 +59,14 @@
 }
 
 /*
- * Inactive practice hub still uses PageHeader. Keep that in-page title visible
- * without unhiding titles that pages already mark hidden on native.
+ * Inactive hub keeps its PageHeader title. Kickers stay hidden with the rest
+ * of the native shell, and the title uses normal tracking at this size.
  */
-.mobile-physio-shell.mp-practice-inactive .page-title:not(.app-keep-title):not(.hidden) {
+.mobile-physio-shell.mp-inactive-hub .page-title:not(.app-keep-title):not(.hidden) {
   display: block;
   font-size: 1.25rem;
   line-height: 1.2;
-}
-
-.mobile-physio-shell.mp-practice-inactive .page-kicker:not(.hidden) {
-  display: block;
+  letter-spacing: 0;
 }
 
 /*

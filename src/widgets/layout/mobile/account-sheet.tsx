@@ -57,7 +57,7 @@ export function AccountSheet({
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'app-sheet-panel absolute inset-x-0 bottom-0 flex max-h-[82dvh] flex-col rounded-t-[1.5rem] bg-[var(--color-card)] text-[var(--color-foreground)] shadow-[var(--shadow-lift)]',
+          'app-sheet-panel absolute inset-x-0 bottom-0 flex max-h-[82dvh] flex-col rounded-t-[1.5rem] bg-[var(--color-card)] text-[var(--color-foreground)] shadow-[0_8px_24px_rgb(7_36_30_/_0.12)]',
           open && 'is-visible'
         )}
       >
@@ -75,7 +75,7 @@ export function AccountSheet({
           <button
             type="button"
             onClick={onClose}
-            className="app-chrome-btn flex size-9 items-center justify-center rounded-xl text-[var(--color-muted-foreground)]"
+            className="app-chrome-btn flex size-11 items-center justify-center rounded-xl text-[var(--color-muted-foreground)]"
             aria-label={pt.common.close}
           >
             <X className="size-4" aria-hidden="true" />
@@ -93,7 +93,7 @@ export function AccountSheet({
                     to={item.href}
                     onClick={onClose}
                     className={cn(
-                      'app-sheet-link flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold',
+                      'app-sheet-link flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold',
                       active
                         ? 'bg-[var(--color-secondary)] text-[var(--color-secondary-foreground)]'
                         : 'text-[var(--color-foreground)] hover:bg-[var(--color-accent)]'
@@ -111,7 +111,7 @@ export function AccountSheet({
         <div className="shrink-0 border-t border-[var(--color-border)]/60 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
-            className="app-sheet-link flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-muted)] px-3 py-2.5 text-sm font-bold text-[var(--color-foreground)]"
+            className="app-sheet-link flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-muted)] px-3 py-3 text-sm font-semibold text-[var(--color-foreground)]"
             onClick={() => {
               onClose()
               onLogout()

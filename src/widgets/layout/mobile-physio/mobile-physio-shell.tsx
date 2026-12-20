@@ -109,7 +109,11 @@ export function MobilePhysioShell({
   const hideTabBar = shouldHidePhysioTabBar(location.pathname)
   const showTabBar = !hideTabBar
   const tabs: TabItem[] = clinicOpen ? physioPrimaryTabs : physioHubTabs
-  const topTitle = physioPageTitleForPath(location.pathname, location.search)
+  const inactiveHub = !clinicOpen && location.pathname === ROUTES.physio.dashboard
+  // The inactive hub keeps its in-page title, so the top bar stays on the brand mark.
+  const topTitle = inactiveHub
+    ? undefined
+    : physioPageTitleForPath(location.pathname, location.search)
   const pressClass = pressScaleClass(reduce)
   const pressStyle = pressTransitionStyle(reduce)
   const sheetItems = clinicOpen ? physioMaisItems : physioInactiveAccountItems
@@ -131,7 +135,8 @@ export function MobilePhysioShell({
       className={cn(
         'mobile-physio-shell flex h-dvh flex-col overflow-hidden bg-[color-mix(in_oklab,white_94%,var(--color-secondary)_6%)] text-[var(--color-ink)] print:h-auto print:overflow-visible',
         androidOpaqueGlass && 'mp-android-opaque-glass',
-        !clinicOpen && 'mp-practice-inactive'
+        !clinicOpen && 'mp-practice-inactive',
+        inactiveHub && 'mp-inactive-hub'
       )}
     >
       <MobilePhysioTopBar
@@ -183,7 +188,7 @@ export function MobilePhysioShell({
                     to={item.href}
                     onClick={() => setMaisOpen(false)}
                     className={cn(
-                      'flex min-h-[var(--mp-hit)] items-center gap-3.5 rounded-2xl px-4 py-3.5 text-sm font-bold transition-transform',
+                      'flex min-h-[var(--mp-hit)] items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition-[transform,background-color]',
                       pressClass,
                       active
                         ? 'bg-[color-mix(in_oklab,var(--color-primary)_12%,transparent)] text-[var(--color-primary)]'
@@ -204,7 +209,7 @@ export function MobilePhysioShell({
           <button
             type="button"
             className={cn(
-              'flex min-h-[var(--mp-hit)] w-full items-center justify-center gap-2 rounded-2xl bg-[color-mix(in_oklab,var(--color-ink)_6%,transparent)] px-4 py-3 text-sm font-bold text-[var(--color-ink)] transition-transform',
+              'flex min-h-[var(--mp-hit)] w-full items-center justify-center gap-2 rounded-2xl bg-[color-mix(in_oklab,var(--color-ink)_6%,transparent)] px-4 py-3 text-sm font-semibold text-[var(--color-ink)] transition-transform',
               pressClass
             )}
             style={pressStyle}
@@ -213,7 +218,7 @@ export function MobilePhysioShell({
               void handleLogout()
             }}
           >
-            <LogOut className="size-4" aria-hidden="true" />
+            <LogOut className="size-[1.125rem]" aria-hidden="true" />
             {pt.auth.logout}
           </button>
         </div>

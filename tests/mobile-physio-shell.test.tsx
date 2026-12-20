@@ -186,6 +186,8 @@ describe('MobilePhysioShell branch', () => {
 
     expect(await screen.findByRole('link', { name: /assinatura/i })).toBeInTheDocument()
     expect(document.querySelector('.mobile-physio-shell.mp-practice-inactive')).toBeTruthy()
+    expect(document.querySelector('.mobile-physio-shell.mp-inactive-hub')).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: pt.patient.today })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /^mais$/i }))
     const sheet = await screen.findByRole('dialog')
