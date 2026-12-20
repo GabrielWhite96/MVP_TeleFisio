@@ -33,6 +33,8 @@ const other: PhysioPatient = {
   full_name: 'Bruno Lima',
   email: 'bruno@example.com',
   phone: '11888887777',
+  clinical_status: 'awaiting_assessment',
+  account_status: 'invite_pending',
 }
 
 describe('PhysioPatientsMobileList', () => {
@@ -57,6 +59,19 @@ describe('PhysioPatientsMobileList', () => {
     )
 
     await user.type(screen.getByPlaceholderText(/buscar por nome/i), 'bruno')
+    expect(screen.getByText('Bruno Lima')).toBeInTheDocument()
+    expect(screen.queryByText('Maria Oliveira')).not.toBeInTheDocument()
+  })
+
+  it('filters patients by clinical status chips', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <PhysioPatientsMobileList patients={[fixture, other]} practiceOpen />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Aguardando avaliação' }))
     expect(screen.getByText('Bruno Lima')).toBeInTheDocument()
     expect(screen.queryByText('Maria Oliveira')).not.toBeInTheDocument()
   })

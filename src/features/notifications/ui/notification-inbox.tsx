@@ -5,6 +5,7 @@ import {
   getNotifications,
   markAllNotificationsRead,
   markNotificationRead,
+  patientIdFromNotification,
 } from '@/entities/notification/api/notification-api'
 import { useAuth } from '@/features/auth/hooks/use-auth'
 import { queryKeys } from '@/shared/api/query-keys'
@@ -17,9 +18,13 @@ import type { Notification } from '@/shared/types/database'
 
 export function notificationHref(role: string | undefined, metadata: unknown) {
   const appointmentId = appointmentIdFromNotification(metadata)
-  if (!appointmentId) return null
-  if (role === 'physiotherapist') return ROUTES.physio.appointment(appointmentId)
-  if (role === 'patient') return ROUTES.patient.appointment(appointmentId)
+  if (appointmentId) {
+    if (role === 'physiotherapist') return ROUTES.physio.appointment(appointmentId)
+    if (role === 'patient') return ROUTES.patient.appointment(appointmentId)
+    return null
+  }
+  const patientId = patientIdFromNotification(metadata)
+  if (patientId && role === 'physiotherapist') return ROUTES.physio.patient(patientId)
   return null
 }
 

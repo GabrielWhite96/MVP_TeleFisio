@@ -23,10 +23,18 @@ const HIGH_PAIN_THRESHOLD = 7
 const LOW_ADHERENCE_THRESHOLD = 50
 const MISSING_CHECK_IN_DAYS = 7
 
-export function appointmentIdFromNotification(metadata: unknown): string | null {
+function metadataString(metadata: unknown, key: string): string | null {
   if (!metadata || typeof metadata !== 'object') return null
-  const value = (metadata as Record<string, unknown>).appointment_id
+  const value = (metadata as Record<string, unknown>)[key]
   return typeof value === 'string' && value.trim() ? value : null
+}
+
+export function appointmentIdFromNotification(metadata: unknown): string | null {
+  return metadataString(metadata, 'appointment_id')
+}
+
+export function patientIdFromNotification(metadata: unknown): string | null {
+  return metadataString(metadata, 'patient_id')
 }
 
 export async function getNotifications(userId: string) {

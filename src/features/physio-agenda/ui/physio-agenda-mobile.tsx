@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { endOfDay, endOfMonth, startOfDay, startOfMonth } from 'date-fns'
-import { CalendarPlus, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarPlus, ChevronLeft, ChevronRight, Link2 } from 'lucide-react'
 import type { AppointmentWithRelations } from '@/entities/appointment/api/appointment-api'
 import {
   agendaDayNumber,
@@ -16,6 +16,9 @@ import {
   rangeLabel,
   statusDotClass,
 } from '@/features/physio-agenda/model/agenda-utils'
+import { GoogleCalendarConnectButton } from '@/features/physio-agenda/ui/google-calendar-connect'
+import { CancelDialog } from '@/features/scheduling/ui/cancel-dialog'
+import { RescheduleDialog } from '@/features/scheduling/ui/reschedule-dialog'
 import { formatInTimeZone } from '@/shared/lib/dates'
 import { APPOINTMENT_STATUS_LABELS, MODALITY_LABELS, ROUTES } from '@/shared/config/routes'
 import { pt } from '@/shared/config/i18n/pt'
@@ -30,11 +33,20 @@ import {
 import { MP_MOTION, prefersReducedMotion } from '@/widgets/layout/mobile-physio/motion'
 
 type MobileAgendaView = 'day' | 'list'
+type MobileAgendaStatus = 'active' | 'closed' | 'all'
+
+const CLOSED_STATUSES = new Set(['cancelled', 'no_show'])
 
 function pressStyle(reduce: boolean) {
   return {
     transitionDuration: reduce ? '0ms' : `${MP_MOTION.uiMs}ms`,
   } as const
+}
+
+function matchesStatus(status: string, filter: MobileAgendaStatus) {
+  if (filter === 'all') return true
+  if (filter === 'closed') return CLOSED_STATUSES.has(status)
+  return !CLOSED_STATUSES.has(status)
 }
 
 export function PhysioAgendaMobile({
@@ -52,28 +64,36 @@ export function PhysioAgendaMobile({
 }) {
   const reduce = prefersReducedMotion()
   const [view, setView] = useState<MobileAgendaView>('day')
+  const [statusFilter, setStatusFilter] = useState<MobileAgendaStatus>('active')
   const [anchor, setAnchor] = useState(() => new Date())
   const [selectedDay, setSelectedDay] = useState(() => new Date())
   const [createOpen, setCreateOpen] = useState(false)
+  const [calendarOpen, setCalendarOpen] = useState(false)
   const [editTarget, setEditTarget] = useState<AppointmentWithRelations | null>(null)
+  const [rescheduleTarget, setRescheduleTarget] = useState<AppointmentWithRelations | null>(null)
+  const [cancelTarget, setCancelTarget] = useState<AppointmentWithRelations | null>(null)
 
-  const activeAppointments = useMemo(
-    () => appointments.filter((a) => a.status !== 'cancelled' && a.status !== 'no_show'),
-    [appointments],
+  const visibleAppointments = useMemo(
+    () => appointments.filter((a) => matchesStatus(a.status, statusFilter)),
+    [appointments, statusFilter],
   )
 
   const weekDays = useMemo(() => getWeekDays(anchor), [anchor])
 
   const dayAppointments = useMemo(
-    () => filterAppointmentsForDay(activeAppointments, selectedDay),
-    [activeAppointments, selectedDay],
+    () => filterAppointmentsForDay(visibleAppointments, selectedDay),
+    [visibleAppointments, selectedDay],
   )
 
   const listAppointments = useMemo(() => {
     const start = startOfMonth(anchor)
     const end = endOfMonth(anchor)
-    return filterAppointmentsInRange(activeAppointments, startOfDay(start), endOfDay(end))
-  }, [activeAppointments, anchor])
+    return filterAppointmentsInRange(visibleAppointments, startOfDay(start), endOfDay(end))
+  }, [visibleAppointments, anchor])
+
+  const canChange = editTarget
+    ? editTarget.status === 'scheduled' || editTarget.status === 'confirmed'
+    : false
 
   if (loading) {
     return <MobileFirstPaintLoader label="Carregando agenda" />
@@ -85,11 +105,21 @@ export function PhysioAgendaMobile({
 
   return (
     <div className="relative mx-auto flex w-full max-w-lg flex-col gap-5 px-4 pb-24 pt-1">
-      <header className="space-y-1">
-        <p className="text-sm text-[var(--color-muted-foreground)]">{pt.physio.agenda}</p>
-        <h1 className="font-display text-[1.625rem] font-semibold leading-tight tracking-tight text-[var(--color-ink)] capitalize">
+      <header className="flex items-start justify-between gap-3">
+        <h1 className="min-w-0 font-display text-[1.625rem] font-semibold leading-tight tracking-tight text-[var(--color-ink)]">
           {rangeLabel(view === 'day' ? selectedDay : anchor, view)}
         </h1>
+        {physiotherapistId ? (
+          <button
+            type="button"
+            onClick={() => setCalendarOpen(true)}
+            className="inline-flex min-h-[var(--mp-hit,2.75rem)] min-w-[var(--mp-hit,2.75rem)] items-center justify-center rounded-xl text-[var(--color-ink)]/70 transition-transform active:scale-[0.97]"
+            style={pressStyle(reduce)}
+            aria-label={pt.agenda.googleConnect}
+          >
+            <Link2 className="size-5" aria-hidden />
+          </button>
+        ) : null}
       </header>
 
       <div
@@ -121,6 +151,34 @@ export function PhysioAgendaMobile({
                 selected
                   ? 'bg-[var(--color-primary)] text-white shadow-[0_4px_12px_color-mix(in_oklab,var(--color-ink)_10%,transparent)]'
                   : 'text-[var(--color-ink)]/60',
+              )}
+              style={pressStyle(reduce)}
+            >
+              {item.label}
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label={pt.agenda.filterStatus}>
+        {([
+          { id: 'active' as const, label: 'Ativas' },
+          { id: 'closed' as const, label: 'Canceladas e faltas' },
+          { id: 'all' as const, label: 'Todas' },
+        ]).map((item) => {
+          const selected = statusFilter === item.id
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => setStatusFilter(item.id)}
+              className={cn(
+                'shrink-0 rounded-full border px-3 text-sm font-medium touch-manipulation transition-transform active:scale-[0.97]',
+                'min-h-[var(--mp-hit,2.75rem)]',
+                selected
+                  ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
+                  : 'border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)]',
               )}
               style={pressStyle(reduce)}
             >
@@ -180,7 +238,7 @@ export function PhysioAgendaMobile({
           <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="Dias da semana">
             {weekDays.map((day) => {
               const active = isSameAgendaDay(day, selectedDay)
-              const count = filterAppointmentsForDay(activeAppointments, day).length
+              const count = filterAppointmentsForDay(visibleAppointments, day).length
               return (
                 <button
                   key={day.toISOString()}
@@ -218,18 +276,20 @@ export function PhysioAgendaMobile({
             {dayAppointments.length === 0 ? (
               <div className="rounded-[1.35rem] bg-[var(--color-card)]">
                 <MobileEmptyState
-                  title={pt.agenda.noAppointmentsDay}
-                  description="Que tal agendar a próxima?"
+                  title={statusFilter === 'closed' ? 'Nenhuma cancelada ou falta neste dia' : pt.agenda.noAppointmentsDay}
+                  description={statusFilter === 'active' ? 'Que tal agendar a próxima?' : undefined}
                   action={
-                    <RichButton
-                      color="teal"
-                      size="lg"
-                      className="min-h-[var(--mp-hit,2.75rem)] rounded-xl"
-                      onClick={() => setCreateOpen(true)}
-                    >
-                      <CalendarPlus className="size-4" aria-hidden />
-                      Agendar para este dia
-                    </RichButton>
+                    statusFilter === 'active' ? (
+                      <RichButton
+                        color="teal"
+                        size="lg"
+                        className="min-h-[var(--mp-hit,2.75rem)] rounded-xl"
+                        onClick={() => setCreateOpen(true)}
+                      >
+                        <CalendarPlus className="size-4" aria-hidden />
+                        Agendar para este dia
+                      </RichButton>
+                    ) : undefined
                   }
                 />
               </div>
@@ -325,6 +385,19 @@ export function PhysioAgendaMobile({
       </MobileSheet>
 
       <MobileSheet
+        open={calendarOpen}
+        onClose={() => setCalendarOpen(false)}
+        title="Google Agenda"
+        subtitle="Sincronize as consultas com o calendário"
+      >
+        <div className="pb-2">
+          {physiotherapistId ? (
+            <GoogleCalendarConnectButton physiotherapistId={physiotherapistId} layout="native" />
+          ) : null}
+        </div>
+      </MobileSheet>
+
+      <MobileSheet
         open={!!editTarget}
         onClose={() => setEditTarget(null)}
         title={editTarget ? getPatientDisplayName(editTarget) : 'Consulta'}
@@ -350,9 +423,51 @@ export function PhysioAgendaMobile({
                 reduce={reduce}
               />
             ) : null}
+            {canChange ? (
+              <>
+                <SheetButton
+                  label={pt.appointment.reschedule}
+                  reduce={reduce}
+                  onClick={() => {
+                    setRescheduleTarget(editTarget)
+                    setEditTarget(null)
+                  }}
+                />
+                <SheetButton
+                  label={pt.appointment.cancel}
+                  reduce={reduce}
+                  destructive
+                  onClick={() => {
+                    setCancelTarget(editTarget)
+                    setEditTarget(null)
+                  }}
+                />
+              </>
+            ) : null}
           </div>
         ) : null}
       </MobileSheet>
+
+      {rescheduleTarget ? (
+        <RescheduleDialog
+          appointmentId={rescheduleTarget.id}
+          currentScheduledAt={rescheduleTarget.scheduled_at}
+          open
+          onOpenChange={(open) => {
+            if (!open) setRescheduleTarget(null)
+          }}
+        />
+      ) : null}
+
+      {cancelTarget ? (
+        <CancelDialog
+          appointmentId={cancelTarget.id}
+          open
+          onOpenChange={(open) => {
+            if (!open) setCancelTarget(null)
+          }}
+        />
+      ) : null}
     </div>
   )
 }
@@ -429,5 +544,32 @@ function SheetLink({
       {label}
       <ChevronRight className="size-4 shrink-0 text-[var(--color-muted-foreground)]" aria-hidden />
     </Link>
+  )
+}
+
+function SheetButton({
+  label,
+  onClick,
+  reduce,
+  destructive = false,
+}: {
+  label: string
+  onClick: () => void
+  reduce: boolean
+  destructive?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        'flex min-h-[var(--mp-hit,2.75rem)] items-center justify-between gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition-transform active:scale-[0.99]',
+        destructive ? 'text-[var(--color-destructive)]' : 'text-[var(--color-ink)]',
+      )}
+      style={pressStyle(reduce)}
+    >
+      {label}
+      <ChevronRight className="size-4 shrink-0 text-[var(--color-muted-foreground)]" aria-hidden />
+    </button>
   )
 }

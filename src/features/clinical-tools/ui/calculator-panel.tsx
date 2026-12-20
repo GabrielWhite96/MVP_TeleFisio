@@ -1,18 +1,22 @@
 import { useState, type FormEvent } from 'react'
 import { pt } from '@/shared/config/i18n/pt'
+import { isNativeUi } from '@/shared/native'
 import { Button } from '@/shared/ui/button'
 import { Input, Label } from '@/shared/ui/input'
+import { RichButton } from '@/shared/ui/spell/rich-button'
 import type { CalculatorOutcome, ClinicalTool } from '../model/types'
 import { isInteractiveTool } from '../model/types'
-
-const fieldClass =
-  'flex h-10 w-full rounded-md border border-[var(--color-input)] bg-transparent px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)]'
 
 export function CalculatorPanel({ tool }: { tool: ClinicalTool }) {
   const [values, setValues] = useState<Record<string, string>>({})
   const [outcome, setOutcome] = useState<CalculatorOutcome | null>(null)
 
   if (!isInteractiveTool(tool)) return null
+
+  const native = isNativeUi()
+  const fieldClass = native
+    ? 'flex min-h-[var(--mp-hit,2.75rem)] w-full rounded-2xl border-0 bg-[var(--color-muted)] px-3.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)]'
+    : 'flex h-10 w-full rounded-md border border-[var(--color-input)] bg-transparent px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)]'
 
   const visibleFields = tool.fields.filter((field) => {
     if (!field.visibleWhen) return true
@@ -53,6 +57,7 @@ export function CalculatorPanel({ tool }: { tool: ClinicalTool }) {
                 <Input
                   id={inputId}
                   inputMode="decimal"
+                  className={native ? 'min-h-[var(--mp-hit,2.75rem)]' : undefined}
                   value={values[field.id] ?? ''}
                   onChange={(event) => setValues((current) => ({ ...current, [field.id]: event.target.value }))}
                 />
@@ -62,11 +67,18 @@ export function CalculatorPanel({ tool }: { tool: ClinicalTool }) {
           )
         })}
       </div>
-      <div className="flex gap-2">
-        <Button type="submit">{pt.tools.calculate}</Button>
+      <div className={native ? 'flex flex-col gap-2' : 'flex gap-2'}>
+        {native ? (
+          <RichButton type="submit" color="teal" className="min-h-[var(--mp-hit,2.75rem)] w-full rounded-xl">
+            {pt.tools.calculate}
+          </RichButton>
+        ) : (
+          <Button type="submit">{pt.tools.calculate}</Button>
+        )}
         <Button
           type="button"
           variant="outline"
+          className={native ? 'min-h-[var(--mp-hit,2.75rem)] w-full' : undefined}
           onClick={() => {
             setValues({})
             setOutcome(null)

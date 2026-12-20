@@ -87,6 +87,11 @@
   box-shadow: var(--mp-glass-rim), var(--mp-glass-shadow);
 }
 
+/* Glass sets position:relative; the floating sheet still has to pin to the bottom. */
+.mp-sheet .mp-sheet-panel.mp-liquid-glass {
+  position: absolute;
+}
+
 /* Milky: denser fill for tab bars that hold labels */
 .mp-liquid-glass--milky {
   --mp-glass-tint: rgb(255 255 255 / 0.62);
