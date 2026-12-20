@@ -25,8 +25,16 @@ import {
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { PageHeader } from '@/shared/ui/page-header'
-import { LoadingSpinner } from '@/shared/ui/states'
+import { ErrorState, LoadingSpinner } from '@/shared/ui/states'
 import { MobileErrorState, MobileFirstPaintLoader } from '@/widgets/layout/mobile-physio/mobile-states'
+
+function subscriptionPageDescription(active: boolean, trialing: boolean) {
+  if (!active) return pt.saas.pageDescription
+  if (trialing) {
+    return 'O teste grátis está em andamento. Agenda, pacientes, prontuário e ferramentas estão disponíveis.'
+  }
+  return 'Agenda, pacientes, prontuário e ferramentas estão disponíveis.'
+}
 
 const planBullets = [
   pt.landing.pricingBullet1,
@@ -82,13 +90,22 @@ export function PhysioSubscriptionPage() {
     )
   }
 
-  if (isNativeUi() && physioQuery.isError) {
+  if (physioQuery.isError) {
+    const retry = () => {
+      void physioQuery.refetch()
+    }
+    if (isNativeUi()) {
+      return (
+        <MobileErrorState
+          message="Não foi possível carregar a assinatura"
+          onRetry={retry}
+        />
+      )
+    }
     return (
-      <MobileErrorState
+      <ErrorState
         message="Não foi possível carregar a assinatura"
-        onRetry={() => {
-          void physioQuery.refetch()
-        }}
+        onRetry={retry}
       />
     )
   }
@@ -97,6 +114,7 @@ export function PhysioSubscriptionPage() {
   const active = physio ? canManagePractice(physio) : false
   const trialing = physio ? isInTrial(physio) : false
   const daysLeft = physio ? trialDaysLeft(physio.trial_ends_at) : null
+  const pageDescription = subscriptionPageDescription(active, trialing)
   const action = resolveBillingCheckoutAction({
     isNative: native,
     entitled: active,
@@ -110,12 +128,12 @@ export function PhysioSubscriptionPage() {
   return (
     <div className={nativeUi ? 'mx-auto flex w-full max-w-lg flex-col gap-4' : 'mx-auto flex w-full max-w-lg flex-col gap-6'}>
       {nativeUi ? (
-        <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">{pt.saas.pageDescription}</p>
+        <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">{pageDescription}</p>
       ) : (
         <PageHeader.Root>
           <PageHeader.Copy>
             <PageHeader.Title>{pt.saas.pageTitle}</PageHeader.Title>
-            <PageHeader.Description>{pt.saas.pageDescription}</PageHeader.Description>
+            <PageHeader.Description>{pageDescription}</PageHeader.Description>
           </PageHeader.Copy>
         </PageHeader.Root>
       )}
