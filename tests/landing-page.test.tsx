@@ -60,6 +60,14 @@ describe('LandingPage', () => {
     expect(document.querySelector('#faq')).toBeTruthy()
   })
 
+  it('links Origem in the header and mobile menu', () => {
+    const originLinks = screen.getAllByRole('link', { name: pt.landing.navOrigin, hidden: true })
+    expect(originLinks.length).toBeGreaterThanOrEqual(2)
+    for (const link of originLinks) {
+      expect(link).toHaveAttribute('href', '#origem')
+    }
+  })
+
   it('sends the demo CTA to the trial when no WhatsApp number is set', () => {
     for (const link of screen.getAllByRole('link', { name: pt.landing.demoCtaTrial })) {
       expect(link).toHaveAttribute('href', '/assinar?intent=demo')

@@ -4,6 +4,7 @@ import { ROUTES } from '@/shared/config/routes'
 import { BRAND_NAME } from '@/shared/config/brand'
 import { BrandMark } from '@/shared/ui/brand'
 import { DEFAULT_SITE_URL, getSiteUrl, getSupportEmail } from '@/shared/config/site'
+import { pt } from '@/shared/config/i18n/pt'
 
 const UPDATED_AT = '20 de dezembro de 2026'
 
@@ -15,40 +16,46 @@ function LegalShell({
   children: ReactNode
 }) {
   return (
-    <div className="min-h-screen bg-[var(--color-background)] text-[var(--color-foreground)] antialiased">
-      <header className="border-b border-[var(--color-border)]">
+    <div className="landing-root min-h-screen bg-[var(--landing-paper)] font-[family-name:var(--font-landing-sans)] text-[var(--landing-ink)] antialiased">
+      <a
+        href="#conteudo"
+        className="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:m-0 focus:inline-flex focus:h-auto focus:w-auto focus:overflow-visible focus:whitespace-normal focus:rounded-md focus:bg-[var(--landing-teal)] focus:px-4 focus:py-2 focus:text-white"
+      >
+        {pt.landing.skipToContent}
+      </a>
+      <header className="border-b border-[color-mix(in_oklab,var(--landing-teal)_14%,transparent)] bg-[color-mix(in_oklab,var(--landing-paper)_92%,white)]">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link to={ROUTES.home} className="min-w-0">
             <BrandMark layout="horizontal" size="md" className="max-h-9" />
           </Link>
           <Link
             to={ROUTES.home}
-            className="text-sm font-medium text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-foreground)]"
+            className="text-sm font-medium text-[var(--landing-ink-muted)] transition-colors hover:text-[var(--landing-ink)]"
           >
-            Voltar ao início
+            {pt.legal.backHome}
           </Link>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)]">
-          {BRAND_NAME}
+      <main id="conteudo" className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+        <p className="text-sm font-medium text-[var(--landing-teal)]">{BRAND_NAME}</p>
+        <h1 className="mt-2 font-[family-name:var(--font-landing-display)] text-3xl font-semibold tracking-tight sm:text-4xl">
+          {title}
+        </h1>
+        <p className="mt-3 text-sm text-[var(--landing-ink-muted)]">
+          {pt.legal.updatedPrefix} {UPDATED_AT}. {pt.legal.reviewNotice}
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-        <p className="mt-3 text-sm text-[var(--color-muted-foreground)]">
-          Última atualização: {UPDATED_AT}. Texto ainda sujeito a revisão jurídica.
-        </p>
-        <div className="prose-legal mt-8 space-y-6 text-base leading-relaxed text-[var(--color-foreground)]">
+        <div className="prose-legal mt-8 space-y-6 text-base leading-relaxed text-[var(--landing-ink)]">
           {children}
         </div>
-        <nav className="mt-12 flex flex-wrap gap-4 border-t border-[var(--color-border)] pt-6 text-sm">
-          <Link to={ROUTES.privacy} className="font-medium text-[var(--color-primary)] hover:underline">
-            Política de Privacidade
+        <nav className="mt-12 flex flex-wrap gap-4 border-t border-[color-mix(in_oklab,var(--landing-teal)_14%,transparent)] pt-6 text-sm">
+          <Link to={ROUTES.privacy} className="font-medium text-[var(--landing-teal)] hover:underline">
+            {pt.legal.privacy}
           </Link>
-          <Link to={ROUTES.terms} className="font-medium text-[var(--color-primary)] hover:underline">
-            Termos de Uso
+          <Link to={ROUTES.terms} className="font-medium text-[var(--landing-teal)] hover:underline">
+            {pt.legal.terms}
           </Link>
-          <Link to={ROUTES.home} className="text-[var(--color-muted-foreground)] hover:underline">
-            Início
+          <Link to={ROUTES.home} className="text-[var(--landing-ink-muted)] hover:underline">
+            {pt.legal.home}
           </Link>
         </nav>
       </main>
@@ -59,7 +66,7 @@ function LegalShell({
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+      <h2 className="font-[family-name:var(--font-landing-display)] text-xl font-semibold tracking-tight">{title}</h2>
       {children}
     </section>
   )
@@ -70,7 +77,7 @@ export function PrivacyPolicyPage() {
   const supportEmail = getSupportEmail()
 
   return (
-    <LegalShell title="Política de Privacidade">
+    <LegalShell title={pt.legal.privacy}>
       <Section title="1. Quem somos">
         <p>
           O {BRAND_NAME} ({site}) é um sistema de gestão para fisioterapeutas, com teleconsulta e com
@@ -163,7 +170,7 @@ export function PrivacyPolicyPage() {
       <Section title="9. Contato">
         <p>
           Dúvidas sobre privacidade ou dados pessoais:{' '}
-          <a href={`mailto:${supportEmail}`} className="font-medium text-[var(--color-primary)] hover:underline">
+          <a href={`mailto:${supportEmail}`} className="font-medium text-[var(--landing-teal)] hover:underline">
             {supportEmail}
           </a>
           . Site: {site}.
@@ -178,12 +185,12 @@ export function TermsOfUsePage() {
   const supportEmail = getSupportEmail()
 
   return (
-    <LegalShell title="Termos de Uso">
+    <LegalShell title={pt.legal.terms}>
       <Section title="1. Aceitação">
         <p>
           Ao acessar ou usar o {BRAND_NAME} ({site}), você concorda com estes Termos e com a{' '}
-          <Link to={ROUTES.privacy} className="font-medium text-[var(--color-primary)] hover:underline">
-            Política de Privacidade
+          <Link to={ROUTES.privacy} className="font-medium text-[var(--landing-teal)] hover:underline">
+            {pt.legal.privacy}
           </Link>
           . Se não concordar, não utilize o serviço.
         </p>
@@ -265,7 +272,7 @@ export function TermsOfUsePage() {
       <Section title="10. Contato">
         <p>
           Contato:{' '}
-          <a href={`mailto:${supportEmail}`} className="font-medium text-[var(--color-primary)] hover:underline">
+          <a href={`mailto:${supportEmail}`} className="font-medium text-[var(--landing-teal)] hover:underline">
             {supportEmail}
           </a>
           {' '}· {site}.

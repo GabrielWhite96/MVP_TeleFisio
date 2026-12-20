@@ -13,6 +13,7 @@ const anchors = [
   { href: '#funcionalidades', label: pt.landing.navFeatures },
   { href: '#ferramentas', label: pt.landing.navTools },
   { href: '#vantagens', label: pt.landing.navBenefits },
+  { href: '#origem', label: pt.landing.navOrigin },
   { href: '#assinatura', label: pt.landing.navPricing },
   { href: '#faq', label: pt.landing.navFaq },
 ] as const
@@ -35,13 +36,13 @@ export function LandingHeader({ headerRef, progressRef }: LandingHeaderProps) {
             </span>
           </a>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Seções">
+          <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Seções">
             {anchors.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 data-landing-nav=""
-                className="landing-nav-link rounded-lg px-3 py-2 text-sm font-medium text-[var(--landing-ink-muted)]"
+                className="landing-nav-link rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--landing-ink-muted)]"
               >
                 {item.label}
               </a>
@@ -66,7 +67,7 @@ export function LandingHeader({ headerRef, progressRef }: LandingHeaderProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="xl:hidden"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="landing-mobile-nav"

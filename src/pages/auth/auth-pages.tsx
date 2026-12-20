@@ -96,7 +96,7 @@ function WebAuthLayout({ intro, children }: { intro: ReactNode; children: ReactN
       </div>
 
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[88rem] flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_28rem]">
-        <div className="flex flex-col gap-10 px-6 pt-6 pb-8 lg:px-14 lg:py-12">
+        <div className="flex flex-col gap-6 px-6 pt-6 pb-8 lg:gap-10 lg:px-14 lg:py-12">
           <Link
             to={ROUTES.home}
             className="auth-home-mark"

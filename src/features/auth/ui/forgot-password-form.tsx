@@ -30,7 +30,7 @@ export function ForgotPasswordForm() {
         {pt.auth.resetPassword}
       </h2>
       <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">
-        Enviaremos um link de recuperação para seu e-mail.
+        {pt.auth.resetHint}
       </p>
       <div className="mt-6">
         {mutation.isSuccess ? (
