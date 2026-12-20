@@ -228,7 +228,7 @@ function formatBirthDate(value: string): string {
 }
 
 function deltaText(scale: ScaleDelta): string {
-  if (scale.first == null || scale.last == null) return '—'
+  if (scale.first == null || scale.last == null) return '-'
   if (scale.delta == null) return String(scale.last)
   const sign = scale.delta > 0 ? `+${scale.delta}` : String(scale.delta)
   return `${scale.first} → ${scale.last} (${sign})`
@@ -406,7 +406,7 @@ export function PatientReportPdf({
   const latest = report.comparison.latest
 
   return (
-    <Document title={`Relatório clínico — ${patientName}`} author={physioName || 'Fisionotes'}>
+    <Document title={`Relatório clínico: ${patientName}`} author={physioName || 'Fisionotes'}>
       <Page size="A4" style={styles.page}>
         <View style={styles.hero}>
           <Text style={styles.kicker}>Fisionotes · {copy.documentLabel}</Text>
@@ -474,11 +474,11 @@ export function PatientReportPdf({
             {[...report.checkIns].reverse().map((item) => (
               <View key={item.id} style={styles.row} wrap={false}>
                 <Text style={[styles.cell, { width: '16%' }]}>{formatDate(item.at)}</Text>
-                <Text style={[styles.cell, { width: '12%' }]}>{item.pain ?? '—'}</Text>
-                <Text style={[styles.cell, { width: '16%' }]}>{item.mobility ?? '—'}</Text>
-                <Text style={[styles.cell, { width: '16%' }]}>{item.confidence ?? '—'}</Text>
-                <Text style={[styles.cell, { width: '16%' }]}>{item.difficulty ?? '—'}</Text>
-                <Text style={[styles.cell, { width: '24%' }]}>{item.notes || '—'}</Text>
+                <Text style={[styles.cell, { width: '12%' }]}>{item.pain ?? '-'}</Text>
+                <Text style={[styles.cell, { width: '16%' }]}>{item.mobility ?? '-'}</Text>
+                <Text style={[styles.cell, { width: '16%' }]}>{item.confidence ?? '-'}</Text>
+                <Text style={[styles.cell, { width: '16%' }]}>{item.difficulty ?? '-'}</Text>
+                <Text style={[styles.cell, { width: '24%' }]}>{item.notes || '-'}</Text>
               </View>
             ))}
           </View>
@@ -488,8 +488,8 @@ export function PatientReportPdf({
         <View style={styles.statRow}>
           <Stat label={copy.sessionsDone} value={String(report.attendance.completed)} />
           <Stat label={copy.noShows} value={String(report.attendance.noShow)} />
-          <Stat label={copy.adherence7} value={report.adherence7 == null ? '—' : `${report.adherence7}%`} />
-          <Stat label={copy.adherence30} value={report.adherence30 == null ? '—' : `${report.adherence30}%`} />
+          <Stat label={copy.adherence7} value={report.adherence7 == null ? '-' : `${report.adherence7}%`} />
+          <Stat label={copy.adherence30} value={report.adherence30 == null ? '-' : `${report.adherence30}%`} />
           <Stat
             label={copy.nextEvaluation}
             value={report.nextEvaluationAt ? formatDate(report.nextEvaluationAt) : copy.noNextEvaluation}
@@ -513,7 +513,7 @@ export function PatientReportPdf({
             {report.plan.goals.map((goal) => (
               <View key={goal.title} wrap={false} style={{ marginTop: 6 }}>
                 <Text>
-                  {goal.title} — {goal.current ?? '—'} / {goal.target ?? '—'} {goal.unit ?? ''}
+                  {goal.title}: {goal.current ?? '-'} / {goal.target ?? '-'} {goal.unit ?? ''}
                   {goal.percent != null ? ` (${goal.percent}%)` : ''}
                 </Text>
                 <Text style={styles.muted}>{GOAL_METRIC_LABELS[goal.metricType] ?? goal.metricType}</Text>
@@ -537,7 +537,7 @@ export function PatientReportPdf({
               shortGoal={initial?.shortTermGoal}
               longGoal={initial?.longTermGoal}
               deficits={initial?.deficits}
-              emptyLabel={initial ? undefined : '—'}
+              emptyLabel={initial ? undefined : '-'}
             />
             <AssessmentBlock
               title={copy.latest}
@@ -546,7 +546,7 @@ export function PatientReportPdf({
               shortGoal={latest?.shortTermGoal}
               longGoal={latest?.longTermGoal}
               deficits={latest?.deficits}
-              emptyLabel={latest ? undefined : (initial ? copy.noReassessment : '—')}
+              emptyLabel={latest ? undefined : (initial ? copy.noReassessment : '-')}
             />
           </View>
         )}
@@ -584,7 +584,7 @@ export function PatientReportPdf({
             <Text style={{ width: 70 }}>{formatDate(item.at)}</Text>
             <View style={{ flex: 1 }}>
               {item.vitals ? <Text style={styles.muted}>{item.vitals}</Text> : null}
-              <Text>{item.conducts || '—'}</Text>
+              <Text>{item.conducts || '-'}</Text>
               {item.observations ? <Text style={styles.muted}>{item.observations}</Text> : null}
             </View>
           </View>
@@ -599,7 +599,7 @@ export function PatientReportPdf({
             {VITAL_FIELDS
               .filter((field) => typeof latestVital[field.key] === 'number')
               .map((field) => `${field.label} ${latestVital[field.key]}`)
-              .join(' · ') || '—'}
+              .join(' · ') || '-'}
           </Text>
         )}
         {report.vitals.length === 1 && <Empty>{copy.needTwoPoints}</Empty>}
@@ -617,8 +617,8 @@ export function PatientReportPdf({
               return (
                 <View key={field.label} style={styles.row} wrap={false}>
                   <Text style={[styles.cell, { width: '34%' }]}>{field.label}</Text>
-                  <Text style={[styles.cell, { width: '33%' }]}>{typeof start === 'number' ? start : '—'}</Text>
-                  <Text style={[styles.cell, { width: '33%' }]}>{typeof end === 'number' ? end : '—'}</Text>
+                  <Text style={[styles.cell, { width: '33%' }]}>{typeof start === 'number' ? start : '-'}</Text>
+                  <Text style={[styles.cell, { width: '33%' }]}>{typeof end === 'number' ? end : '-'}</Text>
                 </View>
               )
             })}
@@ -677,9 +677,9 @@ export function PatientReportPdf({
             {report.exercises.map((item) => (
               <View key={item.id} style={styles.row} wrap={false}>
                 <Text style={[styles.cell, { width: '34%' }]}>{item.title}</Text>
-                <Text style={[styles.cell, { width: '14%' }]}>{item.sets ?? '—'}</Text>
-                <Text style={[styles.cell, { width: '16%' }]}>{item.reps ?? '—'}</Text>
-                <Text style={[styles.cell, { width: '18%' }]}>{item.frequency || '—'}</Text>
+                <Text style={[styles.cell, { width: '14%' }]}>{item.sets ?? '-'}</Text>
+                <Text style={[styles.cell, { width: '16%' }]}>{item.reps ?? '-'}</Text>
+                <Text style={[styles.cell, { width: '18%' }]}>{item.frequency || '-'}</Text>
                 <Text style={[styles.cell, { width: '18%' }]}>{item.completions}</Text>
               </View>
             ))}
@@ -751,11 +751,11 @@ function AssessmentBlock({
       ) : (
         <View>
           <Text style={styles.muted}>{copy.chiefComplaint}</Text>
-          <Text style={{ marginBottom: 3 }}>{complaint || '—'}</Text>
+          <Text style={{ marginBottom: 3 }}>{complaint || '-'}</Text>
           <Text style={styles.muted}>{copy.shortTermGoal}</Text>
-          <Text style={{ marginBottom: 3 }}>{shortGoal || '—'}</Text>
+          <Text style={{ marginBottom: 3 }}>{shortGoal || '-'}</Text>
           <Text style={styles.muted}>{copy.longTermGoal}</Text>
-          <Text style={{ marginBottom: 3 }}>{longGoal || '—'}</Text>
+          <Text style={{ marginBottom: 3 }}>{longGoal || '-'}</Text>
           <Text style={styles.muted}>{copy.deficits}</Text>
           <Text>{deficits?.length ? deficits.join('; ') : copy.noDeficits}</Text>
         </View>

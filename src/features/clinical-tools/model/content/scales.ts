@@ -123,7 +123,7 @@ export const scaleTools: ClinicalTool[] = [
         year: 2000,
       },
     ],
-    interpretation: 'Há 10 seções, cada uma de 0 a 5. O resultado percentual é a soma dividida pelo máximo possível das seções respondidas, vezes 100. Se uma seção fica em branco, o denominador diminui. Fairbank e Pynsent (2000) descrevem 0–20% como incapacidade mínima, 21–40% moderada, 41–60% grave, 61–80% muito grave e 81–100% como pessoas restritas ao leito ou com sintomas exagerados, na leitura dos autores.',
+    interpretation: 'Há 10 seções, cada uma de 0 a 5. O resultado percentual é a soma dividida pelo máximo possível das seções respondidas, vezes 100. Se uma seção fica em branco, o denominador diminui. Fairbank e Pynsent (2000) descrevem 0 a 20% como incapacidade mínima, 21 a 40% moderada, 41 a 60% grave, 61 a 80% muito grave e 81 a 100% como pessoas restritas ao leito ou com sintomas exagerados, na leitura dos autores.',
   },
   {
     id: 'berg',

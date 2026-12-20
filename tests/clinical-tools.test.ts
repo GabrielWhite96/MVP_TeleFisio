@@ -14,6 +14,22 @@ describe('clinical tools catalog', () => {
     expect(CLINICAL_TOOLS.length).toBeGreaterThan(20)
   })
 
+  it('keeps catalog copy free of em and en dashes', () => {
+    const dashes = /[\u2013\u2014]/
+    const offenders: string[] = []
+    const walk = (value: unknown) => {
+      if (typeof value === 'string') {
+        if (dashes.test(value)) offenders.push(value)
+      } else if (Array.isArray(value)) {
+        value.forEach(walk)
+      } else if (value && typeof value === 'object') {
+        Object.values(value).forEach(walk)
+      }
+    }
+    walk(CLINICAL_TOOLS)
+    expect(offenders).toEqual([])
+  })
+
   it('finds the timed up and go by fall symptom without accents', () => {
     const found = filterTools(CLINICAL_TOOLS, { text: 'queda' })
     expect(found.map((tool) => tool.id)).toContain('timed-up-and-go')
@@ -85,7 +101,7 @@ describe('clinical calculators', () => {
     expect(result).toMatchObject({
       lines: [
         { value: '180 bpm' },
-        { value: '108–131 bpm' },
+        { value: '108 a 131 bpm' },
       ],
     })
   })

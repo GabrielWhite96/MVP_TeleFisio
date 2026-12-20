@@ -289,7 +289,7 @@ export function PatientProfilePage() {
                     <SelectTrigger><SelectValue placeholder={pt.common.select} /></SelectTrigger>
                     <SelectContent>
                       {BRAZILIAN_UFS.map((uf) => (
-                        <SelectItem key={uf.code} value={uf.code}>{uf.code} — {uf.name}</SelectItem>
+                        <SelectItem key={uf.code} value={uf.code}>{uf.code} · {uf.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>

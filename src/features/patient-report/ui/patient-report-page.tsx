@@ -168,7 +168,7 @@ export function PhysioReportsPage() {
                   <div className="min-w-0 flex-1 space-y-1">
                     <p className="truncate text-[0.9375rem] font-semibold text-[var(--color-ink)]">{patient.full_name}</p>
                     <p className="truncate text-sm text-[var(--color-muted-foreground)]">
-                      {[patient.email, patient.city].filter(Boolean).join(' · ') || '—'}
+                      {[patient.email, patient.city].filter(Boolean).join(' · ') || '-'}
                     </p>
                     <Badge variant="secondary">{CLINICAL_STATUS_LABELS[patient.clinical_status]}</Badge>
                   </div>
@@ -228,7 +228,7 @@ export function PhysioReportsPage() {
                   <Badge variant="secondary">{CLINICAL_STATUS_LABELS[patient.clinical_status]}</Badge>
                 </div>
                 <p className="truncate text-sm text-[var(--color-muted-foreground)]">
-                  {[patient.email, patient.city].filter(Boolean).join(' · ') || '—'}
+                  {[patient.email, patient.city].filter(Boolean).join(' · ') || '-'}
                 </p>
               </div>
               <span className="hidden text-sm font-medium text-[var(--color-primary)] sm:inline">{copy.open}</span>

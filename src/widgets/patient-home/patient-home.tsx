@@ -258,7 +258,7 @@ export function PatientCareSummary({
 }) {
   if (loading) return <Skeleton className="min-h-24 w-full rounded-r-2xl md:min-h-32 md:rounded-r-[1.75rem]" />
 
-  const statusLabel = clinicalStatus ? CLINICAL_STATUS_LABELS[clinicalStatus] ?? clinicalStatus : '—'
+  const statusLabel = clinicalStatus ? CLINICAL_STATUS_LABELS[clinicalStatus] ?? clinicalStatus : '-'
 
   return (
     <TapeStrip className="relative isolate overflow-hidden bg-[var(--color-clay)]">
@@ -315,7 +315,7 @@ export function PatientProgressCard({
         <div>
           <p className="text-[10px] text-[var(--color-ink-foreground)]/65 md:text-sm">{pt.patient.painToday}</p>
           <p className="mt-0.5 font-display text-lg font-semibold tabular-nums md:mt-1 md:text-4xl">
-            {checkIn ? (checkIn.pain_level ?? '—') : '—'}
+            {checkIn ? (checkIn.pain_level ?? '-') : '-'}
           </p>
         </div>
       </div>

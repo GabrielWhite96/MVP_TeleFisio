@@ -150,7 +150,7 @@ export function computeTrainingHeartRate(values: CalculatorValues): CalculatorOu
     const high = karvonenTarget(hrMax, restingHr, range.high)
     lines.push({
       label: `Faixa ${range.name}`,
-      value: `${formatNumber(low, 0)}–${formatNumber(high, 0)} bpm`,
+      value: `${formatNumber(low, 0)} a ${formatNumber(high, 0)} bpm`,
       detail: `${range.low}% a ${range.high}% da reserva`,
     })
   } else if (range.high != null) {

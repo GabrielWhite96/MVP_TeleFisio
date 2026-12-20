@@ -101,6 +101,6 @@ export async function createPackageCheckout(input: {
 
 export function packageUsageLabel(purchase: PackagePurchase): string {
   const pkg = purchase.package
-  if (!pkg) return '—'
+  if (!pkg) return '-'
   return `${purchase.home_visits_used}/${pkg.home_visits_included} domiciliar · ${purchase.virtual_sessions_used}/${pkg.virtual_sessions_included} virtual`
 }

@@ -85,7 +85,7 @@ export function CheckInTodaySummary({ checkIn }: { checkIn: CheckIn }) {
           {metrics.map((metric) => (
             <div key={metric.label} className="rounded-xl bg-[var(--color-muted)] p-3 text-center md:rounded-2xl md:p-4">
               <p className="text-xs text-[var(--color-muted-foreground)] md:text-sm">{metric.label}</p>
-              <p className="mt-1 font-display text-2xl font-semibold tabular-nums leading-none md:text-3xl">{metric.value ?? '—'}</p>
+              <p className="mt-1 font-display text-2xl font-semibold tabular-nums leading-none md:text-3xl">{metric.value ?? '-'}</p>
             </div>
           ))}
         </div>

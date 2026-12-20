@@ -88,8 +88,8 @@ export function AdminUsersPage() {
   } as const
 
   const physioName = (profiles: { full_name: string } | { full_name: string }[] | null) => {
-    if (!profiles) return '—'
-    return Array.isArray(profiles) ? profiles[0]?.full_name ?? '—' : profiles.full_name
+    if (!profiles) return '-'
+    return Array.isArray(profiles) ? profiles[0]?.full_name ?? '-' : profiles.full_name
   }
 
   const roleLabels: Record<string, string> = {
@@ -120,7 +120,7 @@ export function AdminUsersPage() {
                   <TableRow key={u.id}>
                     <TableCell className="font-medium">{u.full_name}</TableCell>
                     <TableCell><Badge variant="secondary">{roleLabels[u.role]}</Badge></TableCell>
-                    <TableCell>{u.phone ?? '—'}</TableCell>
+                    <TableCell>{u.phone ?? '-'}</TableCell>
                     <TableCell>{formatDateTime(u.created_at)}</TableCell>
                     <TableCell>
                       {u.role !== 'admin' && (
@@ -210,8 +210,8 @@ export function AdminAppointmentsPage() {
                   return (
                     <TableRow key={a.id}>
                       <TableCell>{formatDateTime(a.scheduled_at)}</TableCell>
-                      <TableCell>{patient?.profiles?.full_name ?? '—'}</TableCell>
-                      <TableCell>{physio?.profiles?.full_name ?? '—'}</TableCell>
+                      <TableCell>{patient?.profiles?.full_name ?? '-'}</TableCell>
+                      <TableCell>{physio?.profiles?.full_name ?? '-'}</TableCell>
                       <TableCell>{MODALITY_LABELS[a.modality]}</TableCell>
                       <TableCell><Badge variant="outline">{APPOINTMENT_STATUS_LABELS[a.status]}</Badge></TableCell>
                     </TableRow>
@@ -253,7 +253,7 @@ export function AdminAuditLogsPage() {
                     <TableCell>{formatDateTime(log.created_at)}</TableCell>
                     <TableCell className="font-medium">{log.action}</TableCell>
                     <TableCell>{log.entity_type}{log.entity_id ? ` · ${log.entity_id.slice(0, 8)}` : ''}</TableCell>
-                    <TableCell className="font-mono text-xs">{log.actor_id?.slice(0, 8) ?? '—'}</TableCell>
+                    <TableCell className="font-mono text-xs">{log.actor_id?.slice(0, 8) ?? '-'}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
