@@ -43,15 +43,15 @@ describe('native platform helpers', () => {
 })
 
 describe('legal page SEO', () => {
-  it('exposes privacy and terms metadata without indexing flags beyond private SEO', () => {
+  it('exposes privacy and terms metadata as indexable pages listed in the sitemap', () => {
     const privacy = getSeoForPath('/privacidade')
     expect(privacy.title).toContain('Privacidade')
-    expect(privacy.index).toBe(false)
+    expect(privacy.index).toBe(true)
     expect(privacy.canonicalPath).toBe('/privacidade')
 
     const terms = getSeoForPath('/termos')
     expect(terms.title).toContain('Termos')
-    expect(terms.index).toBe(false)
+    expect(terms.index).toBe(true)
     expect(terms.canonicalPath).toBe('/termos')
   })
 })

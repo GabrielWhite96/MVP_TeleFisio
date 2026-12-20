@@ -58,6 +58,26 @@ export const INDEXABLE_SEO_PAGES: SeoPage[] = [
   }),
 ]
 
+/** Indexed and listed in the sitemap, but rendered by the SPA only (no pre-rendered HTML file). */
+export const LEGAL_SEO_PAGES: SeoPage[] = [
+  {
+    title: `Política de Privacidade | ${BRAND_NAME}`,
+    description: `Política de Privacidade do ${BRAND_NAME}: tratamento de dados pessoais e de saúde, LGPD e direitos do titular.`,
+    path: '/privacidade',
+    canonicalPath: '/privacidade',
+    index: true,
+    jsonLd: 'none',
+  },
+  {
+    title: `Termos de Uso | ${BRAND_NAME}`,
+    description: `Termos de Uso do ${BRAND_NAME}: condições de uso do sistema de gestão para fisioterapeutas e da teleconsulta.`,
+    path: '/termos',
+    canonicalPath: '/termos',
+    index: true,
+    jsonLd: 'none',
+  },
+]
+
 const PRIVATE_SEO: SeoPage = {
   title: BRAND_NAME,
   description: SEO_DESCRIPTION,
@@ -69,7 +89,7 @@ const PRIVATE_SEO: SeoPage = {
 
 export function getSeoForPath(pathname: string): SeoPage {
   const path = (pathname.split('?')[0] || '/').replace(/\/$/, '') || '/'
-  const indexed = INDEXABLE_SEO_PAGES.find((page) => page.path === path)
+  const indexed = [...INDEXABLE_SEO_PAGES, ...LEGAL_SEO_PAGES].find((page) => page.path === path)
   if (indexed) return indexed
 
   if (path === '/assinar') {
@@ -79,26 +99,6 @@ export function getSeoForPath(pathname: string): SeoPage {
       canonicalPath: '/',
       title: `Assinar o ${BRAND_NAME}`,
       description: `Assine o ${BRAND_NAME}, sistema para fisioterapeutas, por ${SAAS_PLAN.amountLabel}/${SAAS_PLAN.interval}. Agenda, prontuário eletrônico, financeiro e portal do paciente.`,
-    }
-  }
-
-  if (path === '/privacidade') {
-    return {
-      ...PRIVATE_SEO,
-      path,
-      canonicalPath: '/privacidade',
-      title: `Política de Privacidade | ${BRAND_NAME}`,
-      description: `Política de Privacidade do ${BRAND_NAME}: tratamento de dados pessoais e de saúde, LGPD e direitos do titular.`,
-    }
-  }
-
-  if (path === '/termos') {
-    return {
-      ...PRIVATE_SEO,
-      path,
-      canonicalPath: '/termos',
-      title: `Termos de Uso | ${BRAND_NAME}`,
-      description: `Termos de Uso do ${BRAND_NAME}: condições de uso da plataforma de gestão e tele-fisioterapia.`,
     }
   }
 
@@ -258,6 +258,8 @@ export function buildRobotsTxt(siteUrl = getSiteUrl()): string {
     'Allow: /software-para-clinicas-de-fisioterapia',
     'Allow: /prontuario-eletronico-fisioterapeutas',
     'Allow: /ferramentas-para-fisioterapeutas',
+    'Allow: /privacidade',
+    'Allow: /termos',
     'Disallow: /auth/',
     'Disallow: /assinar',
     'Disallow: /patient/',
@@ -271,10 +273,12 @@ export function buildRobotsTxt(siteUrl = getSiteUrl()): string {
 }
 
 export function buildSitemapXml(siteUrl = getSiteUrl(), lastmod = new Date().toISOString().slice(0, 10)): string {
-  const urls = INDEXABLE_SEO_PAGES.map((page) => {
+  const legalPaths = new Set(LEGAL_SEO_PAGES.map((page) => page.path))
+  const urls = [...INDEXABLE_SEO_PAGES, ...LEGAL_SEO_PAGES].map((page) => {
     const loc = page.path === '/' ? `${siteUrl}/` : `${siteUrl}${page.path}`
-    const priority = page.path === '/' ? '1.0' : '0.8'
-    const changefreq = page.path === '/' ? 'weekly' : 'monthly'
+    const legal = legalPaths.has(page.path)
+    const priority = page.path === '/' ? '1.0' : legal ? '0.3' : '0.8'
+    const changefreq = page.path === '/' ? 'weekly' : legal ? 'yearly' : 'monthly'
     return [
       '  <url>',
       `    <loc>${loc}</loc>`,
@@ -349,7 +353,7 @@ export function buildLandingPrerenderHtml(): string {
   ] as const
   const audiences = [
     [pt.landing.audienceSoloTitle, pt.landing.audienceSoloBody],
-    [pt.landing.audienceClinicTitle, pt.landing.audienceClinicBody],
+    [pt.landing.audienceFollowUpTitle, pt.landing.audienceFollowUpBody],
     [pt.landing.audienceHomeTitle, pt.landing.audienceHomeBody],
   ] as const
   const faqs = [
@@ -366,21 +370,24 @@ export function buildLandingPrerenderHtml(): string {
   <h1>${escapeHtml(pt.landing.heroTitle)}</h1>
   <p>${escapeHtml(pt.landing.heroSubtitle)}</p>
   <p>${escapeHtml(pt.landing.featuresSubtitle)}</p>
-  <p><a href="/assinar">${escapeHtml(pt.landing.heroPrimary)}</a> · <a href="/assinar?intent=demo">${escapeHtml(pt.landing.heroDemo)}</a></p>
+  <p><a href="/assinar">${escapeHtml(pt.landing.heroPrimary)}</a> · <a href="/assinar?intent=demo">${escapeHtml(pt.landing.demoCtaTrial)}</a></p>
   <h2>${escapeHtml(pt.landing.audienceTitle)}</h2>
   <p>${escapeHtml(pt.landing.audienceSubtitle)}</p>
   <ul>
-    ${audiences.map(([title, body]) => `<li><strong>${escapeHtml(title)}</strong> — ${escapeHtml(body)}</li>`).join('\n    ')}
+    ${audiences.map(([title, body]) => `<li><strong>${escapeHtml(title)}</strong>: ${escapeHtml(body)}</li>`).join('\n    ')}
   </ul>
   <p>${escapeHtml(pt.landing.audienceProblemBody)}</p>
   <h2>${escapeHtml(pt.landing.featuresTitle)}</h2>
   <ul>
-    ${features.map(([title, body]) => `<li><strong>${escapeHtml(title)}</strong> — ${escapeHtml(body)}</li>`).join('\n    ')}
+    ${features.map(([title, body]) => `<li><strong>${escapeHtml(title)}</strong>: ${escapeHtml(body)}</li>`).join('\n    ')}
   </ul>
   <h2>${escapeHtml(pt.landing.toolsTitle)}</h2>
-  <p>${escapeHtml(pt.landing.toolsSubtitle)}</p>
+  <p>${escapeHtml(pt.landing.toolsCount)}. ${escapeHtml(pt.landing.toolsSubtitle)}</p>
   <h2>${escapeHtml(pt.landing.benefitsTitle)}</h2>
   <p>${escapeHtml(pt.landing.benefitsSubtitle)}</p>
+  <h2>${escapeHtml(pt.landing.originTitle)}</h2>
+  <p>${escapeHtml(pt.landing.originBody)}</p>
+  <p><strong>${escapeHtml(pt.landing.originName)}</strong>, ${escapeHtml(pt.landing.originCredential)}. ${escapeHtml(pt.landing.originCrefito)}.</p>
   <h2>${escapeHtml(pt.landing.pricingTitle)}</h2>
   <p>${escapeHtml(pt.landing.pricingSubtitle)} ${escapeHtml(SAAS_PLAN.amountLabel)}${escapeHtml(pt.landing.pricingAmountSuffix)}.</p>
   <h2>${escapeHtml(pt.landing.faqTitle)}</h2>
@@ -404,7 +411,7 @@ export function buildIntentPrerenderHtml(key: SeoIntentKey): string {
   <p><a href="/">${escapeHtml(pt.seoPages.backHome)}</a></p>
   <h1>${escapeHtml(page.h1)}</h1>
   <p>${escapeHtml(page.intro)}</p>
-  <p><a href="/assinar">${escapeHtml(pt.seoPages.ctaTrial)}</a> · <a href="/assinar?intent=demo">${escapeHtml(pt.seoPages.ctaDemo)}</a></p>
+  <p><a href="/assinar">${escapeHtml(pt.seoPages.ctaTrial)}</a> · <a href="/assinar?intent=demo">${escapeHtml(pt.landing.demoCtaTrial)}</a></p>
   ${page.sections.map((section) => `<h2>${escapeHtml(section.title)}</h2>\n  <p>${escapeHtml(section.body)}</p>`).join('\n  ')}
   <h2>${escapeHtml(pt.seoPages.relatedTitle)}</h2>
   <ul>
@@ -443,9 +450,9 @@ export function getSeoHtmlRoutes(): string[] {
  */
 export function buildNetlifyRedirects(): string {
   return [
-    '# Generated by fisionotes-seo — do not edit by hand.',
+    '# Generated by fisionotes-seo. Do not edit by hand.',
     '# SEO HTML is served via Pretty URLs from `{slug}.html` (see netlify.toml).',
-    '# Only the SPA fallback lives here — never trailing-slash-only 301 rules.',
+    '# Only the SPA fallback lives here, never trailing-slash-only 301 rules.',
     '/*    /index.html   200',
     '',
   ].join('\n')
