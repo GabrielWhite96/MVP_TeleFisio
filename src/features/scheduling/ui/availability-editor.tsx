@@ -7,7 +7,7 @@ import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Input, Label } from '@/shared/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
-import { LoadingSpinner } from '@/shared/ui/states'
+import { ErrorState, LoadingSpinner } from '@/shared/ui/states'
 import { getDayName } from '@/shared/lib/dates'
 import { MODALITY_LABELS } from '@/shared/config/routes'
 import { pt } from '@/shared/config/i18n/pt'
@@ -37,7 +37,7 @@ interface AvailabilityEditorProps {
 
 export function AvailabilityEditor({ physiotherapistId }: AvailabilityEditorProps) {
   const queryClient = useQueryClient()
-  const [slots, setSlots] = useState<SlotDraft[]>([emptySlot()])
+  const [slots, setSlots] = useState<SlotDraft[]>([])
 
   const query = useQuery({
     queryKey: queryKeys.availability(physiotherapistId),
@@ -48,7 +48,7 @@ export function AvailabilityEditor({ physiotherapistId }: AvailabilityEditorProp
   useEffect(() => {
     if (!query.data) return
     if (query.data.length === 0) {
-      setSlots([emptySlot()])
+      setSlots([])
       return
     }
     setSlots(
@@ -83,7 +83,20 @@ export function AvailabilityEditor({ physiotherapistId }: AvailabilityEditorProp
       </CardHeader>
       <CardContent className="space-y-4">
         {query.isLoading && <LoadingSpinner />}
-        {slots.map((slot, index) => (
+        {query.isError && !query.isLoading ? (
+          <ErrorState
+            message="Não foi possível carregar a disponibilidade"
+            onRetry={() => {
+              void query.refetch()
+            }}
+          />
+        ) : null}
+        {!query.isLoading && !query.isError && slots.length === 0 ? (
+          <p className="text-sm text-[var(--color-muted-foreground)]">
+            Nenhum horário cadastrado. Adicione um horário para abrir a agenda.
+          </p>
+        ) : null}
+        {!query.isError && slots.map((slot, index) => (
           <div key={index} className="grid gap-3 rounded-lg border p-4 sm:grid-cols-5 sm:items-end">
             <div className="space-y-2">
               <Label>{pt.scheduling.day}</Label>
@@ -137,7 +150,7 @@ export function AvailabilityEditor({ physiotherapistId }: AvailabilityEditorProp
               type="button"
               variant="ghost"
               size="icon"
-              disabled={slots.length === 1}
+              disabled={slots.length === 0}
               onClick={() => setSlots((s) => s.filter((_, i) => i !== index))}
             >
               <Trash2 className="h-4 w-4" />
@@ -146,7 +159,7 @@ export function AvailabilityEditor({ physiotherapistId }: AvailabilityEditorProp
         ))}
         {mutation.isSuccess && <p className="text-sm text-green-600">{pt.scheduling.saved}</p>}
         {mutation.error && <p className="text-sm text-red-600">{(mutation.error as Error).message}</p>}
-        <Button onClick={() => mutation.mutate()} disabled={mutation.isPending || slots.length === 0}>
+        <Button onClick={() => mutation.mutate()} disabled={mutation.isPending || query.isLoading || query.isError}>
           {mutation.isPending ? pt.common.loading : pt.scheduling.saveSlots}
         </Button>
       </CardContent>

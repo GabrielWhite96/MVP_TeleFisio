@@ -12,7 +12,7 @@ import { ROUTES } from '@/shared/config/routes'
 import { pt } from '@/shared/config/i18n/pt'
 import { formatDateTime } from '@/shared/lib/dates'
 import { Button } from '@/shared/ui/button'
-import { EmptyState, LoadingSpinner } from '@/shared/ui/states'
+import { EmptyState, ErrorState, LoadingSpinner } from '@/shared/ui/states'
 import type { Notification } from '@/shared/types/database'
 
 export function notificationHref(role: string | undefined, metadata: unknown) {
@@ -62,7 +62,17 @@ export function NotificationInbox({ userId }: { userId: string }) {
         )}
       </div>
       {query.isLoading && <LoadingSpinner />}
-      {!query.data?.length && !query.isLoading && <EmptyState title={pt.notifications.empty} />}
+      {query.isError && !query.isLoading && (
+        <ErrorState
+          message="Não foi possível carregar as notificações"
+          onRetry={() => {
+            void query.refetch()
+          }}
+        />
+      )}
+      {!query.data?.length && !query.isLoading && !query.isError && (
+        <EmptyState title={pt.notifications.empty} />
+      )}
       <div className="overflow-hidden rounded-2xl bg-[var(--color-card)] md:space-y-3 md:rounded-none md:bg-transparent">
         {query.data?.map((n) => (
           <button
