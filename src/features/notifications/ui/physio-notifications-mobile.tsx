@@ -11,7 +11,7 @@ import { queryKeys } from '@/shared/api/query-keys'
 import { pt } from '@/shared/config/i18n/pt'
 import { formatDateTime } from '@/shared/lib/dates'
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/button'
+import { RichButton } from '@/shared/ui/spell/rich-button'
 import type { Notification } from '@/shared/types/database'
 import {
   MobileEmptyState,
@@ -66,15 +66,14 @@ export function PhysioNotificationsMobile({ userId }: { userId: string }) {
   return (
     <div className="flex flex-col gap-4">
       {unread > 0 ? (
-        <Button
-          variant="outline"
-          size="lg"
-          className="self-start"
+        <RichButton
+          color="default"
+          className="min-h-[var(--mp-hit,2.75rem)] self-start rounded-xl px-4"
           onClick={() => markAll.mutate()}
           disabled={markAll.isPending}
         >
           {pt.notifications.markAllRead}
-        </Button>
+        </RichButton>
       ) : null}
 
       {!items.length ? (

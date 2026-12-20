@@ -1,9 +1,28 @@
-import { render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { AppointmentWithRelations } from '@/entities/appointment/api/appointment-api'
 import { PhysioAgendaMobile } from '@/features/physio-agenda/ui/physio-agenda-mobile'
+
+vi.mock('@/entities/google-calendar/api/google-calendar-api', () => ({
+  getGoogleCalendarConnection: vi.fn(async () => null),
+  startGoogleCalendarOAuth: vi.fn(),
+  disconnectGoogleCalendar: vi.fn(),
+  backfillGoogleCalendar: vi.fn(),
+}))
+
+function renderAgenda(appointments: AppointmentWithRelations[]) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <PhysioAgendaMobile appointments={appointments} physiotherapistId="physio-1" />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+}
 
 const fixture: AppointmentWithRelations = {
   id: 'appt-1',
@@ -22,11 +41,7 @@ const fixture: AppointmentWithRelations = {
 
 describe('PhysioAgendaMobile', () => {
   it('defaults to day view with day/list control and no week toggle', () => {
-    render(
-      <MemoryRouter>
-        <PhysioAgendaMobile appointments={[fixture]} physiotherapistId="physio-1" />
-      </MemoryRouter>
-    )
+    renderAgenda([fixture])
 
     expect(screen.getByRole('tablist', { name: /visualização/i })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: /^dia$/i })).toHaveAttribute('aria-selected', 'true')
@@ -36,11 +51,7 @@ describe('PhysioAgendaMobile', () => {
   })
 
   it('renders day appointments as a list, not a wide week grid', () => {
-    render(
-      <MemoryRouter>
-        <PhysioAgendaMobile appointments={[fixture]} physiotherapistId="physio-1" />
-      </MemoryRouter>
-    )
+    renderAgenda([fixture])
 
     expect(screen.getByText('Ana Souza')).toBeInTheDocument()
     expect(screen.queryByTestId('agenda-week-grid')).not.toBeInTheDocument()
@@ -48,11 +59,7 @@ describe('PhysioAgendaMobile', () => {
 
   it('opens create sheet from FAB', async () => {
     const user = userEvent.setup()
-    render(
-      <MemoryRouter>
-        <PhysioAgendaMobile appointments={[]} physiotherapistId="physio-1" />
-      </MemoryRouter>
-    )
+    renderAgenda([])
 
     await user.click(screen.getByRole('button', { name: /nova consulta/i }))
     expect(screen.getByRole('dialog', { name: /nova consulta/i })).toBeInTheDocument()
@@ -66,13 +73,43 @@ describe('PhysioAgendaMobile', () => {
       status: 'cancelled',
       patient: { id: 'pat-2', profile_id: 'prof-2', full_name: 'Cancelado Silva', city: null, province: null },
     }
-    render(
-      <MemoryRouter>
-        <PhysioAgendaMobile appointments={[fixture, cancelled]} physiotherapistId="physio-1" />
-      </MemoryRouter>
-    )
+    renderAgenda([fixture, cancelled])
 
     expect(screen.getByText('Ana Souza')).toBeInTheDocument()
     expect(screen.queryByText('Cancelado Silva')).not.toBeInTheDocument()
+  })
+
+  it('shows cancelled appointments when the closed filter is on', async () => {
+    const user = userEvent.setup()
+    const cancelled: AppointmentWithRelations = {
+      ...fixture,
+      id: 'appt-cancelled',
+      status: 'cancelled',
+      patient: { id: 'pat-2', profile_id: 'prof-2', full_name: 'Cancelado Silva', city: null, province: null },
+    }
+    renderAgenda([fixture, cancelled])
+
+    await user.click(screen.getByRole('button', { name: 'Canceladas e faltas' }))
+    expect(screen.getByText('Cancelado Silva')).toBeInTheDocument()
+    expect(screen.queryByText('Ana Souza')).not.toBeInTheDocument()
+  })
+
+  it('offers reschedule and cancel on the appointment sheet', async () => {
+    const user = userEvent.setup()
+    renderAgenda([fixture])
+
+    await user.click(screen.getByRole('button', { name: /ana souza/i }))
+    expect(screen.getByRole('button', { name: /reagendar/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /cancelar consulta/i })).toBeInTheDocument()
+  })
+
+  it('opens the Google Calendar sheet from the agenda', async () => {
+    const user = userEvent.setup()
+    renderAgenda([fixture])
+
+    await user.click(screen.getByRole('button', { name: /conectar google agenda/i }))
+    const dialog = screen.getByRole('dialog', { name: /google agenda/i })
+    expect(dialog).toBeInTheDocument()
+    expect(await within(dialog).findByRole('button', { name: /conectar google agenda/i })).toBeInTheDocument()
   })
 })

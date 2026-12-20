@@ -1,6 +1,7 @@
 import { Star } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 import { pt } from '@/shared/config/i18n/pt'
+import { isNativeUi } from '@/shared/native'
 
 export function FavoriteButton({
   active,
@@ -11,6 +12,7 @@ export function FavoriteButton({
   name: string
   onToggle: () => void
 }) {
+  const native = isNativeUi()
   return (
     <button
       type="button"
@@ -18,7 +20,10 @@ export function FavoriteButton({
       aria-label={active ? pt.tools.removeFavorite.replace('{name}', name) : pt.tools.addFavorite.replace('{name}', name)}
       onClick={onToggle}
       className={cn(
-        'inline-flex size-9 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--color-accent)] md:size-10',
+        'inline-flex shrink-0 items-center justify-center rounded-lg hover:bg-[var(--color-accent)]',
+        native
+          ? 'min-h-[var(--mp-hit,2.75rem)] min-w-[var(--mp-hit,2.75rem)] touch-manipulation'
+          : 'size-9 md:size-10',
         active ? 'text-[var(--color-primary)]' : 'text-[var(--color-muted-foreground)]',
       )}
     >

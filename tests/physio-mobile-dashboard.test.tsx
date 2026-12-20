@@ -68,5 +68,33 @@ describe('PhysioMobileDashboard', () => {
 
     expect(screen.getByText('Bruno Lima')).toBeInTheDocument()
     expect(screen.getByText(/dor alta/i)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: /pendências/i })).toBeInTheDocument()
+    expect(screen.queryByText(/pacientes em atenção/i)).not.toBeInTheDocument()
+  })
+
+  it('lists the rest of the day after the next appointment', () => {
+    render(
+      <MemoryRouter>
+        <PhysioMobileDashboard
+          nextAppointment={nextAppointment}
+          restOfDay={[
+            {
+              id: 'appt-2',
+              modality: 'home_visit',
+              status: 'confirmed',
+              scheduled_at: '2030-06-15T18:00:00.000Z',
+              patient: { full_name: 'Carla Dias' },
+            },
+          ]}
+          atRisk={[]}
+          awaitingPatients={[]}
+          unreadReminders={[]}
+          onboarding={null}
+        />
+      </MemoryRouter>
+    )
+
+    expect(screen.getByRole('list', { name: /restante do dia/i })).toBeInTheDocument()
+    expect(screen.getByText('Carla Dias')).toBeInTheDocument()
   })
 })

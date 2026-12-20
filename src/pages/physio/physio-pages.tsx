@@ -16,7 +16,7 @@ import { getPhysioOnboarding, getPhysioPatientStats } from '@/entities/physiothe
 import { getPhysioOwnedPatients, getPatientById } from '@/entities/patient/api/patient-api'
 import { getAppointments, getAppointmentById } from '@/entities/appointment/api/appointment-api'
 import { getAtRiskPatients, getNotifications } from '@/entities/notification/api/notification-api'
-import { NotificationInbox } from '@/features/notifications/ui/notification-inbox'
+import { NotificationInbox, notificationHref } from '@/features/notifications/ui/notification-inbox'
 import { PhysioNotificationsMobile } from '@/features/notifications/ui/physio-notifications-mobile'
 import { hasInitialAssessment } from '@/entities/clinical-record/api/clinical-record-api'
 import { AppointmentSession } from '@/features/appointment-session/ui/appointment-session'
@@ -149,6 +149,7 @@ export function PhysioDashboardPage() {
       return <PhysioMobileDashboard
         loading
         nextAppointment={null}
+        restOfDay={[]}
         atRisk={[]}
         awaitingPatients={[]}
         unreadReminders={[]}
@@ -189,14 +190,27 @@ export function PhysioDashboardPage() {
 
   if (isNativeUi()) {
     const nextAppointment = pickNextPhysioAppointment(appointmentsQuery.data)
+    const restOfDay = (appointmentsQuery.data ?? [])
+      .filter((appointment) => {
+        if (appointment.id === nextAppointment?.id) return false
+        if (appointment.status !== 'scheduled' && appointment.status !== 'confirmed') return false
+        return isToday(appointment.scheduled_at)
+      })
+      .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))
+      .slice(0, 5)
     const dashboardError =
       appointmentsQuery.isError || patientsQuery.isError || atRiskQuery.isError
         ? 'Não foi possível carregar o painel'
         : null
+    const dashboardLoading =
+      (appointmentsQuery.isLoading && !appointmentsQuery.data) ||
+      (patientsQuery.isLoading && !patientsQuery.data) ||
+      (atRiskQuery.isLoading && !atRiskQuery.data) ||
+      (notificationsQuery.isLoading && !notificationsQuery.data)
 
     return (
       <PhysioMobileDashboard
-        loading={appointmentsQuery.isLoading && !appointmentsQuery.data}
+        loading={dashboardLoading}
         error={dashboardError}
         onRetry={() => {
           void appointmentsQuery.refetch()
@@ -206,12 +220,14 @@ export function PhysioDashboardPage() {
           void notificationsQuery.refetch()
         }}
         nextAppointment={nextAppointment}
+        restOfDay={restOfDay}
         atRisk={atRiskQuery.data ?? []}
         awaitingPatients={awaitingPatients.map((p) => ({ id: p.id, full_name: p.full_name }))}
         unreadReminders={unreadReminders.map((n) => ({
           id: n.id,
           title: n.title,
           body: n.body,
+          href: notificationHref('physiotherapist', n.metadata) ?? ROUTES.physio.notifications,
         }))}
         onboarding={onboardingQuery.data ?? null}
         practiceOpen={practiceOpen}

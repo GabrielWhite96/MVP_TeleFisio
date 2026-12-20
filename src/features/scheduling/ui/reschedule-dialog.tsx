@@ -13,8 +13,20 @@ import {
   DialogTitle,
 } from '@/shared/ui/dialog'
 import { Input, Label } from '@/shared/ui/input'
-import { combineDateAndTime } from '@/shared/lib/dates'
+import {
+  clinicDateTimeToIso,
+  combineDateAndTime,
+  formatClinicTime,
+  toClinicDateKey,
+} from '@/shared/lib/dates'
 import { pt } from '@/shared/config/i18n/pt'
+import { isNativeUi } from '@/shared/native'
+import { MobileSheet } from '@/widgets/layout/mobile-physio/mobile-sheet'
+import {
+  MobilePrimaryButton,
+  MobileSecondaryButton,
+  MobileSheetActions,
+} from '@/widgets/layout/mobile-physio/mobile-controls'
 
 const schema = z.object({
   date: z.string().min(1, 'Selecione uma data'),
@@ -37,19 +49,26 @@ export function RescheduleDialog({
   onOpenChange,
 }: RescheduleDialogProps) {
   const queryClient = useQueryClient()
-  const current = new Date(currentScheduledAt)
+  const native = isNativeUi()
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
-    values: {
-      date: current.toISOString().slice(0, 10),
-      time: `${current.getHours().toString().padStart(2, '0')}:${current.getMinutes().toString().padStart(2, '0')}`,
-    },
+    values: native
+      ? {
+          date: toClinicDateKey(currentScheduledAt),
+          time: formatClinicTime(currentScheduledAt),
+        }
+      : {
+          date: new Date(currentScheduledAt).toISOString().slice(0, 10),
+          time: `${new Date(currentScheduledAt).getHours().toString().padStart(2, '0')}:${new Date(currentScheduledAt).getMinutes().toString().padStart(2, '0')}`,
+        },
   })
 
   const mutation = useMutation({
     mutationFn: (data: FormData) => {
-      const scheduledAt = combineDateAndTime(new Date(`${data.date}T12:00:00`), data.time)
-      return rescheduleAppointment(appointmentId, scheduledAt.toISOString())
+      const scheduledAt = native
+        ? clinicDateTimeToIso(data.date, data.time)
+        : combineDateAndTime(new Date(`${data.date}T12:00:00`), data.time).toISOString()
+      return rescheduleAppointment(appointmentId, scheduledAt)
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.appointment(appointmentId) })
@@ -60,6 +79,46 @@ export function RescheduleDialog({
     },
   })
 
+  const fields = (
+    <>
+      <div className="space-y-2">
+        <Label htmlFor="reschedule-date">{pt.appointment.newDate}</Label>
+        <Input id="reschedule-date" type="date" className={native ? 'h-11' : undefined} {...register('date')} />
+        {errors.date && <p className="text-sm text-red-600">{errors.date.message}</p>}
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="reschedule-time">{pt.appointment.newTime}</Label>
+        <Input id="reschedule-time" type="time" className={native ? 'h-11' : undefined} {...register('time')} />
+        {errors.time && <p className="text-sm text-red-600">{errors.time.message}</p>}
+      </div>
+      {mutation.error && (
+        <p className="text-sm text-red-600">{(mutation.error as Error).message}</p>
+      )}
+    </>
+  )
+
+  if (native) {
+    return (
+      <MobileSheet
+        open={open}
+        onClose={() => onOpenChange(false)}
+        title={pt.scheduling.rescheduleTitle}
+      >
+        <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4 pb-1">
+          {fields}
+          <MobileSheetActions>
+            <MobilePrimaryButton type="submit" disabled={mutation.isPending}>
+              {mutation.isPending ? pt.common.loading : pt.appointment.reschedule}
+            </MobilePrimaryButton>
+            <MobileSecondaryButton type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+              {pt.common.cancel}
+            </MobileSecondaryButton>
+          </MobileSheetActions>
+        </form>
+      </MobileSheet>
+    )
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -67,19 +126,7 @@ export function RescheduleDialog({
           <DialogTitle>{pt.scheduling.rescheduleTitle}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="reschedule-date">{pt.appointment.newDate}</Label>
-            <Input id="reschedule-date" type="date" {...register('date')} />
-            {errors.date && <p className="text-sm text-red-600">{errors.date.message}</p>}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="reschedule-time">{pt.appointment.newTime}</Label>
-            <Input id="reschedule-time" type="time" {...register('time')} />
-            {errors.time && <p className="text-sm text-red-600">{errors.time.message}</p>}
-          </div>
-          {mutation.error && (
-            <p className="text-sm text-red-600">{(mutation.error as Error).message}</p>
-          )}
+          {fields}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {pt.common.cancel}

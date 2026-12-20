@@ -14,6 +14,12 @@ import {
 } from '@/shared/ui/dialog'
 import { Label, Textarea } from '@/shared/ui/input'
 import { pt } from '@/shared/config/i18n/pt'
+import { isNativeUi } from '@/shared/native'
+import { MobileSheet } from '@/widgets/layout/mobile-physio/mobile-sheet'
+import {
+  MobileSecondaryButton,
+  MobileSheetActions,
+} from '@/widgets/layout/mobile-physio/mobile-controls'
 
 const schema = z.object({
   reason: z.string().min(3, 'Informe o motivo do cancelamento'),
@@ -30,6 +36,7 @@ interface CancelDialogProps {
 
 export function CancelDialog({ appointmentId, open, onOpenChange, onCancelled }: CancelDialogProps) {
   const queryClient = useQueryClient()
+  const native = isNativeUi()
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: { reason: '' },
@@ -47,6 +54,50 @@ export function CancelDialog({ appointmentId, open, onOpenChange, onCancelled }:
     },
   })
 
+  const fields = (
+    <>
+      <div className="space-y-2">
+        <Label htmlFor="cancel-reason">{pt.appointment.cancelReason}</Label>
+        <Textarea
+          id="cancel-reason"
+          rows={4}
+          placeholder={pt.scheduling.reasonPlaceholder}
+          {...register('reason')}
+        />
+        {errors.reason && <p className="text-sm text-red-600">{errors.reason.message}</p>}
+      </div>
+      {mutation.error && (
+        <p className="text-sm text-red-600">{(mutation.error as Error).message}</p>
+      )}
+    </>
+  )
+
+  if (native) {
+    return (
+      <MobileSheet
+        open={open}
+        onClose={() => onOpenChange(false)}
+        title={pt.scheduling.cancelTitle}
+      >
+        <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4 pb-1">
+          {fields}
+          <MobileSheetActions>
+            <MobileSecondaryButton
+              type="submit"
+              variant="destructive"
+              disabled={mutation.isPending}
+            >
+              {mutation.isPending ? pt.common.loading : pt.scheduling.cancelConfirm}
+            </MobileSecondaryButton>
+            <MobileSecondaryButton type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+              {pt.common.back}
+            </MobileSecondaryButton>
+          </MobileSheetActions>
+        </form>
+      </MobileSheet>
+    )
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -54,19 +105,7 @@ export function CancelDialog({ appointmentId, open, onOpenChange, onCancelled }:
           <DialogTitle>{pt.scheduling.cancelTitle}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="cancel-reason">{pt.appointment.cancelReason}</Label>
-            <Textarea
-              id="cancel-reason"
-              rows={4}
-              placeholder={pt.scheduling.reasonPlaceholder}
-              {...register('reason')}
-            />
-            {errors.reason && <p className="text-sm text-red-600">{errors.reason.message}</p>}
-          </div>
-          {mutation.error && (
-            <p className="text-sm text-red-600">{(mutation.error as Error).message}</p>
-          )}
+          {fields}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {pt.common.back}

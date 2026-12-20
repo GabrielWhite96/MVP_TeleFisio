@@ -15,7 +15,25 @@ import { CalculatorPanel } from './calculator-panel'
 import { FavoriteButton } from './favorite-button'
 import { useToolPrefs } from './use-tool-prefs'
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  title,
+  children,
+  collapsible = false,
+}: {
+  title: string
+  children: ReactNode
+  collapsible?: boolean
+}) {
+  if (collapsible) {
+    return (
+      <details className="rounded-[1.35rem] bg-[var(--color-card)] px-4 py-1">
+        <summary className="flex min-h-[var(--mp-hit,2.75rem)] cursor-pointer list-none items-center text-sm font-semibold text-[var(--color-ink)] touch-manipulation [&::-webkit-details-marker]:hidden">
+          {title}
+        </summary>
+        <div className="space-y-2 pb-3">{children}</div>
+      </details>
+    )
+  }
   return (
     <section className="space-y-2">
       <h2 className="text-sm font-semibold">{title}</h2>
@@ -140,62 +158,70 @@ export function PhysioToolDetailPage() {
         <CalculatorPanel tool={tool} />
 
         {tool.indications && tool.indications.length > 0 && (
-          <Section title={pt.tools.indications}><ItemList items={tool.indications} /></Section>
+          <Section title={pt.tools.indications} collapsible={nativeDense}><ItemList items={tool.indications} /></Section>
         )}
         {tool.contraindications && tool.contraindications.length > 0 && (
-          <Section title={pt.tools.contraindications}><ItemList items={tool.contraindications} /></Section>
+          <Section title={pt.tools.contraindications} collapsible={nativeDense}><ItemList items={tool.contraindications} /></Section>
         )}
         {tool.materials && tool.materials.length > 0 && (
-          <Section title={pt.tools.materials}><ItemList items={tool.materials} /></Section>
+          <Section title={pt.tools.materials} collapsible={nativeDense}><ItemList items={tool.materials} /></Section>
         )}
         {tool.positioning && (
-          <Section title={pt.tools.positioning}><p className="text-sm">{tool.positioning}</p></Section>
+          <Section title={pt.tools.positioning} collapsible={nativeDense}><p className="text-sm">{tool.positioning}</p></Section>
         )}
         {tool.steps && tool.steps.length > 0 && (
-          <Section title={stepsTitle(tool)}>
+          <Section title={stepsTitle(tool)} collapsible={nativeDense}>
             <ol className="list-decimal space-y-1 pl-5 text-sm">
               {tool.steps.map((step) => <li key={step}>{step}</li>)}
             </ol>
           </Section>
         )}
         {tool.interpretation && (
-          <Section title={pt.tools.interpretation}><p className="text-sm">{tool.interpretation}</p></Section>
+          <Section title={pt.tools.interpretation} collapsible={nativeDense}><p className="text-sm">{tool.interpretation}</p></Section>
         )}
         {tool.referenceValues && tool.referenceValues.length > 0 && (
-          <Section title={pt.tools.referenceValues}><Notes notes={tool.referenceValues} tool={tool} /></Section>
+          <Section title={pt.tools.referenceValues} collapsible={nativeDense}><Notes notes={tool.referenceValues} tool={tool} /></Section>
         )}
         {tool.psychometrics && tool.psychometrics.length > 0 && (
-          <Section title={pt.tools.psychometrics}><Notes notes={tool.psychometrics} tool={tool} /></Section>
+          <Section title={pt.tools.psychometrics} collapsible={nativeDense}><Notes notes={tool.psychometrics} tool={tool} /></Section>
         )}
         {tool.parameterNote && (
-          <Section title={pt.tools.parameterTitle}><p className="text-sm">{tool.parameterNote}</p></Section>
+          <Section title={pt.tools.parameterTitle} collapsible={nativeDense}><p className="text-sm">{tool.parameterNote}</p></Section>
         )}
 
         {tool.populations.length > 0 && (
-          <Section title={pt.tools.populations}><ItemList items={tool.populations} /></Section>
+          <Section title={pt.tools.populations} collapsible={nativeDense}><ItemList items={tool.populations} /></Section>
         )}
         {tool.limitations.length > 0 && (
-          <Section title={pt.tools.limitations}><ItemList items={tool.limitations} /></Section>
+          <Section title={pt.tools.limitations} collapsible={nativeDense}><ItemList items={tool.limitations} /></Section>
         )}
 
-        <Section title={pt.tools.license}>
+        <Section title={pt.tools.license} collapsible={nativeDense}>
           <p className="text-sm">{LICENSE_STATUS_LABELS[tool.license.status]}. {tool.license.notes}</p>
         </Section>
 
         {tool.specialties.length > 0 && (
-          <Section title={pt.tools.specialty}>
+          <Section title={pt.tools.specialty} collapsible={nativeDense}>
             <p className="text-sm">
               {tool.specialties.map((id) => getSpecialty(id)?.label ?? id).join(', ')}
             </p>
           </Section>
         )}
 
-        <Section title={pt.tools.sources}>
+        <Section title={pt.tools.sources} collapsible={nativeDense}>
           <ol className="list-decimal space-y-2 pl-5 text-sm">
             {tool.sources.map((source) => (
               <li key={source.citation}>
                 {source.url ? (
-                  <a href={source.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={cn(
+                      'underline underline-offset-2',
+                      nativeDense && 'inline-flex min-h-[var(--mp-hit,2.75rem)] items-center',
+                    )}
+                  >
                     {source.citation}
                   </a>
                 ) : source.citation}
@@ -205,11 +231,17 @@ export function PhysioToolDetailPage() {
         </Section>
 
         {related.length > 0 && (
-          <Section title={pt.tools.related}>
+          <Section title={pt.tools.related} collapsible={nativeDense}>
             <ul className="space-y-2">
               {related.map((item) => (
                 <li key={item.id}>
-                  <Link to={ROUTES.physio.tool(item.slug)} className="text-sm font-medium underline-offset-2 hover:underline">
+                  <Link
+                    to={ROUTES.physio.tool(item.slug)}
+                    className={cn(
+                      'text-sm font-medium underline-offset-2 hover:underline',
+                      nativeDense && 'flex min-h-[var(--mp-hit,2.75rem)] items-center',
+                    )}
+                  >
                     {item.name}
                   </Link>
                   <p className="text-xs text-[var(--color-muted-foreground)]">{item.shortDescription}</p>

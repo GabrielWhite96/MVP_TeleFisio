@@ -142,6 +142,26 @@ export function combineDateAndTime(date: Date, time: string): Date {
   return result
 }
 
+/** Instant for a clinic civil date (`YYYY-MM-DD`) and clock time (`HH:MM`). */
+export function clinicDateTimeToIso(
+  dateKey: string,
+  time: string,
+  timeZone = DEFAULT_TZ,
+): string {
+  const [year, month, day] = dateKey.split('-').map(Number)
+  const [hour, minute] = time.split(':').map(Number)
+  let utc = Date.UTC(year, month - 1, day, hour, minute, 0)
+  for (let i = 0; i < 4; i++) {
+    const parts = getZonedDateTimeParts(new Date(utc), timeZone)
+    const asUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, 0)
+    const wanted = Date.UTC(year, month - 1, day, hour, minute, 0)
+    const delta = wanted - asUtc
+    if (delta === 0) break
+    utc += delta
+  }
+  return new Date(utc).toISOString()
+}
+
 export function isUpcoming(date: string) {
   return isAfter(parseISO(date), new Date())
 }

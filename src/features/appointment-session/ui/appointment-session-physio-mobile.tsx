@@ -1,5 +1,6 @@
 import { Mic, MicOff, Video, VideoOff, PhoneOff } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
+import { RichButton } from '@/shared/ui/spell/rich-button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Badge } from '@/shared/ui/badge'
 import { MODALITY_LABELS, APPOINTMENT_STATUS_LABELS } from '@/shared/config/routes'
@@ -183,13 +184,13 @@ export function AppointmentSessionPhysioMobile({
       {showPhysioActions ? (
         <div className="grid grid-cols-2 gap-2 pb-2">
           {showScheduledConfirm ? (
-            <Button className="min-h-[var(--mp-hit)] col-span-2" onClick={onConfirm}>
+            <RichButton color="teal" className="min-h-[var(--mp-hit)] col-span-2 w-full rounded-xl" onClick={onConfirm}>
               Confirmar
-            </Button>
+            </RichButton>
           ) : null}
-          <Button className="min-h-[var(--mp-hit)]" onClick={onComplete}>
+          <RichButton color="teal" className="min-h-[var(--mp-hit)] w-full rounded-xl" onClick={onComplete}>
             {pt.appointment.complete}
-          </Button>
+          </RichButton>
           <Button
             variant="outline"
             className="min-h-[var(--mp-hit)]"

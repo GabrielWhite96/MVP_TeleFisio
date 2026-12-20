@@ -160,6 +160,17 @@ describe('AppointmentSession telehealth and cancel', () => {
     })
   })
 
+  it('opens native reschedule as a sheet', async () => {
+    const user = userEvent.setup()
+    isNativeUi.mockReturnValue(true)
+    renderSession('physiotherapist', telehealthAppointment)
+
+    await user.click(await screen.findByRole('button', { name: 'Reagendar' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Reagendar consulta' })
+    expect(within(dialog).getByLabelText('Nova data')).toBeInTheDocument()
+    expect(within(dialog).getByLabelText('Novo horário')).toBeInTheDocument()
+  })
+
   it('keeps patient cancel on the session', async () => {
     const user = userEvent.setup()
     renderSession('patient', telehealthAppointment)

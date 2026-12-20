@@ -40,6 +40,7 @@ export interface MobileDashboardReminder {
   id: string
   title: string
   body: string
+  href?: string
 }
 
 export interface MobileDashboardOnboarding {
@@ -69,6 +70,7 @@ export function PhysioMobileDashboard({
   error,
   onRetry,
   nextAppointment,
+  restOfDay = [],
   atRisk,
   awaitingPatients,
   unreadReminders,
@@ -79,6 +81,7 @@ export function PhysioMobileDashboard({
   error?: string | null
   onRetry?: () => void
   nextAppointment: MobileDashboardAppointment | null
+  restOfDay?: MobileDashboardAppointment[]
   atRisk: AtRiskPatient[]
   awaitingPatients: MobileDashboardPatient[]
   unreadReminders: MobileDashboardReminder[]
@@ -102,7 +105,7 @@ export function PhysioMobileDashboard({
   const attentionItems = [
     ...unreadReminders.slice(0, 3).map((n) => ({
       key: `n-${n.id}`,
-      href: ROUTES.physio.notifications,
+      href: n.href ?? ROUTES.physio.notifications,
       title: n.title,
       detail: n.body,
       warn: false,
@@ -126,7 +129,6 @@ export function PhysioMobileDashboard({
   return (
     <div className="mp-dashboard mp-dashboard-stagger mx-auto flex w-full max-w-lg flex-col gap-8 px-4 pb-2 pt-1">
       <header className="space-y-1">
-        <p className="text-sm text-[var(--color-muted-foreground)]">{pt.patient.today}</p>
         <h1 className="font-display text-[1.625rem] font-semibold leading-tight tracking-tight text-[var(--color-ink)]">
           {pt.physio.whatToDoToday}
         </h1>
@@ -188,11 +190,37 @@ export function PhysioMobileDashboard({
             />
           </div>
         )}
+        {restOfDay.length > 0 ? (
+          <ul className="mp-dashboard-panel divide-y divide-[var(--color-border)]/50" aria-label="Restante do dia">
+            {restOfDay.map((appointment) => (
+              <li key={appointment.id}>
+                <Link
+                  to={ROUTES.physio.appointment(appointment.id)}
+                  className={cn(
+                    'flex min-h-[var(--mp-hit,2.75rem)] items-center gap-3 px-4 py-3.5',
+                    'transition-transform active:scale-[0.99]',
+                  )}
+                  style={pressStyle(reduce)}
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium text-[var(--color-ink)]">{patientName(appointment)}</p>
+                    <p className="truncate text-sm text-[var(--color-muted-foreground)]">
+                      {formatDateTime(appointment.scheduled_at)}
+                      {' · '}
+                      {MODALITY_LABELS[appointment.modality] ?? appointment.modality}
+                    </p>
+                  </div>
+                  <ChevronRight className="size-4 shrink-0 text-[var(--color-muted-foreground)]" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </section>
 
       {attentionItems.length > 0 ? (
-        <section aria-label={pt.physio.atRisk} className="space-y-3">
-          <h2 className="text-sm font-semibold text-[var(--color-ink)]">{pt.physio.atRisk}</h2>
+        <section aria-label="Pendências" className="space-y-3">
+          <h2 className="text-sm font-semibold text-[var(--color-ink)]">Pendências</h2>
           <ul className="mp-dashboard-panel divide-y divide-[var(--color-border)]/50">
             {attentionItems.map((item) => (
               <li key={item.key}>
