@@ -43,7 +43,7 @@ export function AssessmentSummaryPanel({ data, title, sticky }: AssessmentSummar
       </CardHeader>
       <CardContent className="space-y-3">
         <SummaryField label={pt.clinicalRecord.chiefComplaint}>
-          <p>{data.anamnese.chiefComplaint || '—'}</p>
+          <p>{data.anamnese.chiefComplaint || 'Não informado'}</p>
         </SummaryField>
 
         <SummaryField label={pt.clinicalRecord.deficits}>
@@ -54,7 +54,7 @@ export function AssessmentSummaryPanel({ data, title, sticky }: AssessmentSummar
               ))}
             </ul>
           ) : (
-            <p>—</p>
+            <p>Não informado</p>
           )}
         </SummaryField>
 
@@ -63,10 +63,10 @@ export function AssessmentSummaryPanel({ data, title, sticky }: AssessmentSummar
             {pt.clinicalRecord.therapeuticPlan}
           </p>
           <SummaryField label={pt.clinicalRecord.shortTermGoal}>
-            <p>{data.therapeuticPlan.shortTermGoal || '—'}</p>
+            <p>{data.therapeuticPlan.shortTermGoal || 'Não informado'}</p>
           </SummaryField>
           <SummaryField label={pt.clinicalRecord.longTermGoal}>
-            <p>{data.therapeuticPlan.longTermGoal || '—'}</p>
+            <p>{data.therapeuticPlan.longTermGoal || 'Não informado'}</p>
           </SummaryField>
         </div>
       </CardContent>

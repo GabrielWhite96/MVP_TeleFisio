@@ -3,6 +3,8 @@ import { cn } from '@/shared/lib/utils'
 import { pt } from '@/shared/config/i18n/pt'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { isNativeUi } from '@/shared/native'
+import { NATIVE_TOUCH } from '@/widgets/layout/mobile-physio/mobile-controls'
 
 interface OptionChecklistProps {
   options: string[]
@@ -11,6 +13,7 @@ interface OptionChecklistProps {
 }
 
 export function OptionChecklist({ options, selected, onChange }: OptionChecklistProps) {
+  const native = isNativeUi()
   const [custom, setCustom] = useState('')
   const extras = selected.filter((item) => !options.includes(item))
   const chips = [...options, ...extras]
@@ -47,7 +50,13 @@ export function OptionChecklist({ options, selected, onChange }: OptionChecklist
             }
           }}
         />
-        <Button type="button" size="sm" variant="outline" onClick={addCustom}>
+        <Button
+          type="button"
+          size={native ? 'default' : 'sm'}
+          variant="outline"
+          className={cn(native && NATIVE_TOUCH)}
+          onClick={addCustom}
+        >
           {pt.common.add}
         </Button>
       </div>
@@ -66,6 +75,7 @@ export function OptionChecklist({ options, selected, onChange }: OptionChecklist
               onClick={() => toggle(opt)}
               className={cn(
                 'rounded-md border px-2.5 py-1 text-xs',
+                native && 'min-h-[var(--mp-hit,2.75rem)] px-4 text-sm touch-manipulation',
                 active
                   ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)]'
                   : 'border-[var(--color-border)]'
@@ -88,7 +98,13 @@ export function OptionChecklist({ options, selected, onChange }: OptionChecklist
             }
           }}
         />
-        <Button type="button" size="sm" variant="outline" onClick={addCustom}>
+        <Button
+          type="button"
+          size={native ? 'default' : 'sm'}
+          variant="outline"
+          className={cn(native && NATIVE_TOUCH)}
+          onClick={addCustom}
+        >
           {pt.common.add}
         </Button>
       </div>

@@ -1,5 +1,6 @@
 import { cn } from '@/shared/lib/utils'
 import { Input, Label } from '@/shared/ui/input'
+import { isNativeUi } from '@/shared/native'
 
 interface YesNoDetailProps {
   label: string
@@ -18,6 +19,7 @@ export function YesNoDetail({
   onYesChange,
   onDetailChange,
 }: YesNoDetailProps) {
+  const native = isNativeUi()
   return (
     <div className="space-y-2">
       <Label>{label}</Label>
@@ -32,6 +34,7 @@ export function YesNoDetail({
             onClick={() => onYesChange(opt.value)}
             className={cn(
               'rounded-md border px-3 py-1.5 text-sm transition-colors',
+              native && 'min-h-[var(--mp-hit,2.75rem)] min-w-[5rem] touch-manipulation',
               yes === opt.value
                 ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)]'
                 : 'border-[var(--color-border)] hover:bg-[var(--color-accent)]'

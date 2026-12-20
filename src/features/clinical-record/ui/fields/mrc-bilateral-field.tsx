@@ -11,6 +11,8 @@ import { normalizeMrcFinding, setMrcGrade, sumMrcSide } from '@/entities/clinica
 import { cn } from '@/shared/lib/utils'
 import { pt } from '@/shared/config/i18n/pt'
 import { Input } from '@/shared/ui/input'
+import { isNativeUi } from '@/shared/native'
+import { MobileSheet } from '@/widgets/layout/mobile-physio/mobile-sheet'
 import {
   Dialog,
   DialogContent,
@@ -117,8 +119,8 @@ function SideTable({
                     e.preventDefault()
                   }
                 }}
-                className="mrc-grade-input h-9 w-14 shrink-0 px-2 text-center tabular-nums md:h-9"
-                aria-label={`${movement.label} — ${title}`}
+                className="mrc-grade-input h-11 w-14 shrink-0 px-2 text-center tabular-nums md:h-9"
+                aria-label={`${movement.label}, ${title}`}
               />
             </div>
           )
@@ -128,7 +130,70 @@ function SideTable({
   )
 }
 
+function MrcHelpBody() {
+  return (
+    <div className="mrc-help-body space-y-5">
+      <section className="mrc-help-block space-y-2">
+        <h5 className="text-sm font-semibold">{pt.clinicalRecord.mrcHelpMovements}</h5>
+        <ol className="space-y-1.5">
+          {MRC_MOVEMENTS.map((movement) => (
+            <li
+              key={movement.id}
+              className="mrc-help-item rounded-lg bg-[var(--color-muted)]/40 px-3 py-2 text-sm"
+            >
+              {movement.label}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mrc-help-block space-y-2" style={{ animationDelay: '80ms' }}>
+        <h5 className="text-sm font-semibold">{pt.clinicalRecord.mrcHelpGrades}</h5>
+        <ul className="space-y-1.5">
+          {MRC_GRADE_MEANINGS.map((item) => (
+            <li
+              key={item.grade}
+              className="mrc-help-item flex gap-3 rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm"
+              style={{ animationDelay: `${120 + item.grade * 40}ms` }}
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--color-primary)] text-xs font-bold text-[var(--color-primary-foreground)]">
+                {item.grade}
+              </span>
+              <span className="pt-0.5 text-[var(--color-muted-foreground)]">{item.meaning}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  )
+}
+
+function MrcHelpSheet() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        className="mrc-help-btn !size-11"
+        aria-label={pt.clinicalRecord.mrcHelpAria}
+        onClick={() => setOpen(true)}
+      >
+        ?
+      </button>
+      <MobileSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={pt.clinicalRecord.mrcHelpTitle}
+        subtitle={pt.clinicalRecord.mrcHelpDescription}
+      >
+        <MrcHelpBody />
+      </MobileSheet>
+    </>
+  )
+}
+
 function MrcHelpDialog() {
+  if (isNativeUi()) return <MrcHelpSheet />
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -145,40 +210,7 @@ function MrcHelpDialog() {
           <DialogTitle>{pt.clinicalRecord.mrcHelpTitle}</DialogTitle>
           <DialogDescription>{pt.clinicalRecord.mrcHelpDescription}</DialogDescription>
         </DialogHeader>
-
-        <div className="mrc-help-body space-y-5">
-          <section className="mrc-help-block space-y-2">
-            <h5 className="text-sm font-semibold">{pt.clinicalRecord.mrcHelpMovements}</h5>
-            <ol className="space-y-1.5">
-              {MRC_MOVEMENTS.map((movement) => (
-                <li
-                  key={movement.id}
-                  className="mrc-help-item rounded-lg bg-[var(--color-muted)]/40 px-3 py-2 text-sm"
-                >
-                  {movement.label}
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section className="mrc-help-block space-y-2" style={{ animationDelay: '80ms' }}>
-            <h5 className="text-sm font-semibold">{pt.clinicalRecord.mrcHelpGrades}</h5>
-            <ul className="space-y-1.5">
-              {MRC_GRADE_MEANINGS.map((item) => (
-                <li
-                  key={item.grade}
-                  className="mrc-help-item flex gap-3 rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm"
-                  style={{ animationDelay: `${120 + item.grade * 40}ms` }}
-                >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--color-primary)] text-xs font-bold text-[var(--color-primary-foreground)]">
-                    {item.grade}
-                  </span>
-                  <span className="pt-0.5 text-[var(--color-muted-foreground)]">{item.meaning}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
+        <MrcHelpBody />
       </DialogContent>
     </Dialog>
   )

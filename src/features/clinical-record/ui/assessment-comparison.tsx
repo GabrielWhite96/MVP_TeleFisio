@@ -39,7 +39,7 @@ function vitalsCompareRows(a?: VitalSigns, b?: VitalSigns) {
     { label: 'PA diastólica', key: 'bpDiastolic' },
     { label: 'Temperatura', key: 'temperature' },
   ]
-  const fmt = (v: number | null | undefined) => (v == null ? '—' : String(v))
+  const fmt = (v: number | null | undefined) => (v == null ? 'Sem registro' : String(v))
   return rows.map(({ label, key }) => (
     <tr key={key} className="border-b border-[var(--color-border)]">
       <td className="py-2 pr-2 font-medium">{label}</td>
@@ -98,7 +98,7 @@ export function AssessmentComparison({ assessments }: AssessmentComparisonProps)
             <SelectContent>
               {assessments.map((a) => (
                 <SelectItem key={a.id} value={a.id}>
-                  {formatDate(a.created_at)} —{' '}
+                  {formatDate(a.created_at)} ·{' '}
                   {a.record_type === 'reassessment'
                     ? pt.clinicalRecord.reassessment
                     : pt.clinicalRecord.initialAssessment}
@@ -116,7 +116,7 @@ export function AssessmentComparison({ assessments }: AssessmentComparisonProps)
             <SelectContent>
               {assessments.map((a) => (
                 <SelectItem key={a.id} value={a.id}>
-                  {formatDate(a.created_at)} —{' '}
+                  {formatDate(a.created_at)} ·{' '}
                   {a.record_type === 'reassessment'
                     ? pt.clinicalRecord.reassessment
                     : pt.clinicalRecord.initialAssessment}
@@ -143,18 +143,18 @@ export function AssessmentComparison({ assessments }: AssessmentComparisonProps)
             <tbody>
               <tr className="border-b border-[var(--color-border)]">
                 <td className="py-2 pr-2 font-medium">{pt.clinicalRecord.chiefComplaint}</td>
-                <td className="py-2 pr-2">{leftData?.anamnese.chiefComplaint || '—'}</td>
-                <td className="py-2">{rightData?.anamnese.chiefComplaint || '—'}</td>
+                <td className="py-2 pr-2">{leftData?.anamnese.chiefComplaint || 'Não informado'}</td>
+                <td className="py-2">{rightData?.anamnese.chiefComplaint || 'Não informado'}</td>
               </tr>
               <tr className="border-b border-[var(--color-border)]">
                 <td className="py-2 pr-2 font-medium">{pt.clinicalRecord.shortTermGoal}</td>
-                <td className="py-2 pr-2">{leftData?.therapeuticPlan.shortTermGoal || '—'}</td>
-                <td className="py-2">{rightData?.therapeuticPlan.shortTermGoal || '—'}</td>
+                <td className="py-2 pr-2">{leftData?.therapeuticPlan.shortTermGoal || 'Não informado'}</td>
+                <td className="py-2">{rightData?.therapeuticPlan.shortTermGoal || 'Não informado'}</td>
               </tr>
               <tr className="border-b border-[var(--color-border)]">
                 <td className="py-2 pr-2 font-medium">{pt.clinicalRecord.longTermGoal}</td>
-                <td className="py-2 pr-2">{leftData?.therapeuticPlan.longTermGoal || '—'}</td>
-                <td className="py-2">{rightData?.therapeuticPlan.longTermGoal || '—'}</td>
+                <td className="py-2 pr-2">{leftData?.therapeuticPlan.longTermGoal || 'Não informado'}</td>
+                <td className="py-2">{rightData?.therapeuticPlan.longTermGoal || 'Não informado'}</td>
               </tr>
               {vitalsCompareRows(leftData?.physicalExam.vitals, rightData?.physicalExam.vitals)}
             </tbody>

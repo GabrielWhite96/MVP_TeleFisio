@@ -14,6 +14,9 @@ import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Label, Textarea } from '@/shared/ui/input'
 import { pt } from '@/shared/config/i18n/pt'
+import { isNativeUi } from '@/shared/native'
+import { NATIVE_TOUCH } from '@/widgets/layout/mobile-physio/mobile-controls'
+import { cn } from '@/shared/lib/utils'
 import { VitalSignsFields } from './fields/vital-signs-fields'
 import { AssessmentSummaryPanel } from './assessment-summary-panel'
 
@@ -40,6 +43,7 @@ export function EvolutionForm({
   assessmentSummary,
   onSuccess,
 }: EvolutionFormProps) {
+  const native = isNativeUi()
   const queryClient = useQueryClient()
   const prefilledRef = useRef(false)
   const [wasPrefilled, setWasPrefilled] = useState(false)
@@ -119,8 +123,9 @@ export function EvolutionForm({
                   <Label htmlFor="evo-session-conducts">{pt.clinicalRecord.sessionConducts}</Label>
                   <Button
                     type="button"
-                    size="sm"
+                    size={native ? 'default' : 'sm'}
                     variant="outline"
+                    className={cn(native && NATIVE_TOUCH)}
                     disabled={!sessionConducts.trim()}
                     onClick={clearSessionConducts}
                   >
@@ -149,7 +154,12 @@ export function EvolutionForm({
               </section>
 
               <details className="group rounded-md border border-[var(--color-border)] p-3">
-                <summary className="cursor-pointer text-sm font-medium">
+                <summary
+                  className={cn(
+                    'cursor-pointer text-sm font-medium',
+                    native && 'flex min-h-[var(--mp-hit,2.75rem)] items-center'
+                  )}
+                >
                   {pt.clinicalRecord.generalObservationsOptional}
                 </summary>
                 <div className="mt-2">
@@ -172,7 +182,11 @@ export function EvolutionForm({
               {mutation.error && (
                 <p className="text-sm text-red-600">{(mutation.error as Error).message}</p>
               )}
-              <Button type="submit" disabled={mutation.isPending}>
+              <Button
+                type="submit"
+                disabled={mutation.isPending}
+                className={cn(native && `w-full ${NATIVE_TOUCH}`)}
+              >
                 {mutation.isPending ? pt.common.loading : pt.clinicalRecord.saveRecord}
               </Button>
             </form>
