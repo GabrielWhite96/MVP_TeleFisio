@@ -5,12 +5,14 @@ import { startSaasCheckout } from '@/entities/physiotherapist/api/saas-checkout-
 import { getPhysiotherapistByProfileId } from '@/entities/physiotherapist/api/physiotherapist-api'
 import { canManagePractice } from '@/entities/physiotherapist/model/subscription-access'
 import { queryKeys } from '@/shared/api/query-keys'
+import { isNativeApp } from '@/shared/native'
 import { ROUTES } from '@/shared/config/routes'
 import { pt } from '@/shared/config/i18n/pt'
 import { Button } from '@/shared/ui/button'
 
 export function SubscriptionBanner() {
   const { profile, user } = useAuth()
+  const nativeApp = isNativeApp()
   const physioQuery = useQuery({
     queryKey: queryKeys.physiotherapist(user?.id ?? ''),
     queryFn: () => getPhysiotherapistByProfileId(user!.id),
@@ -31,11 +33,19 @@ export function SubscriptionBanner() {
         <Button asChild size="sm" variant="outline">
           <Link to={ROUTES.physio.subscription}>{pt.saas.status}</Link>
         </Button>
-        <Button size="sm" onClick={() => checkout.mutate()} disabled={checkout.isPending}>
-          {checkout.isPending ? pt.common.loading : pt.saas.subscribe}
-        </Button>
+        {nativeApp ? (
+          <Button asChild size="sm">
+            <Link to={ROUTES.physio.subscription}>{pt.saas.subscribe}</Link>
+          </Button>
+        ) : (
+          <Button size="sm" onClick={() => checkout.mutate()} disabled={checkout.isPending}>
+            {checkout.isPending ? pt.common.loading : pt.saas.subscribe}
+          </Button>
+        )}
       </div>
-      {checkout.error && <p className="w-full text-red-700">{(checkout.error as Error).message}</p>}
+      {!nativeApp && checkout.error ? (
+        <p className="w-full text-red-700">{(checkout.error as Error).message}</p>
+      ) : null}
     </div>
   )
 }
