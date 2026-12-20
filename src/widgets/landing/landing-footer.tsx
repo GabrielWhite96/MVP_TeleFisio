@@ -22,7 +22,7 @@ export function LandingFooter() {
               <p className="mt-3 text-sm leading-relaxed">{pt.landing.footerTagline}</p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-white/70">{pt.landing.footerExplore}</p>
+              <p className="text-sm font-medium text-white/70">{pt.landing.footerExplore}</p>
               <ul className="mt-3 space-y-2 text-sm">
                 {exploreLinks.map((item) => (
                   <li key={item.to}>

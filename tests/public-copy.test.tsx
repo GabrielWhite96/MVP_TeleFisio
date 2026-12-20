@@ -83,7 +83,8 @@ describe('public copy', () => {
   it('keeps the legal review notice and current facts on legal pages', () => {
     const privacy = renderAt(<PrivacyPolicyPage />, '/privacidade')
     const privacyText = privacy.container.textContent ?? ''
-    expect(privacyText).toContain('sujeito a revisão jurídica')
+    expect(privacyText).toContain(pt.legal.reviewNotice)
+    expect(privacy.container.querySelector('.landing-root')).toBeTruthy()
     expect(privacyText).not.toMatch(/OneSignal|futuramente/)
     expect(privacyText).toContain('RevenueCat')
     expect(privacyText).not.toMatch(DASHES)

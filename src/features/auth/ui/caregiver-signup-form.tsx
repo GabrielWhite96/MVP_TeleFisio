@@ -57,10 +57,10 @@ export function CaregiverSignupForm() {
           native ? 'text-2xl' : 'text-3xl'
         )}
       >
-        Criar conta de cuidador
+        {pt.auth.caregiverSignupTitle}
       </h2>
       <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">
-        Disponível apenas se você recebeu um convite do paciente.
+        {pt.auth.caregiverSignupHint}
       </p>
       <form
         onSubmit={handleSubmit((d) => mutation.mutate(d))}

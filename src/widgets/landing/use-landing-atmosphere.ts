@@ -1,6 +1,14 @@
 import { useEffect, useRef } from 'react'
 
-const SECTION_IDS = ['funcionalidades', 'ferramentas', 'vantagens', 'assinatura', 'faq'] as const
+const SECTION_IDS = [
+  'para-quem',
+  'funcionalidades',
+  'ferramentas',
+  'vantagens',
+  'origem',
+  'assinatura',
+  'faq',
+] as const
 
 function prefersReducedMotion() {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
