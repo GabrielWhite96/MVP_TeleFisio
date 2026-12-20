@@ -137,6 +137,10 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
     role === 'physiotherapist'
     && appointment.status !== 'completed'
     && appointment.status !== 'cancelled'
+  const showPhysioCancel =
+    showPhysioActions
+    && ['scheduled', 'confirmed'].includes(appointment.status)
+  const roomFallbackMessage = pt.appointment.roomUnavailable
 
   if (isNativeUi() && role === 'physiotherapist') {
     return (
@@ -149,7 +153,6 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
           micOn={micOn}
           camOn={camOn}
           roomUrl={roomUrl}
-          provider={provider}
           onToggleMic={toggleMic}
           onToggleCam={toggleCam}
           onHangUp={() => void hangUp()}
@@ -157,7 +160,9 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
           onComplete={() => statusMutation.mutate('completed')}
           onNoShow={() => statusMutation.mutate('no_show')}
           onRescheduleOpen={() => setRescheduleOpen(true)}
+          onCancelOpen={() => setCancelOpen(true)}
           showPhysioActions={showPhysioActions}
+          showPhysioCancel={showPhysioCancel}
           showScheduledConfirm={appointment.status === 'scheduled'}
         />
         <RescheduleDialog
@@ -165,6 +170,12 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
           currentScheduledAt={appointment.scheduled_at}
           open={rescheduleOpen}
           onOpenChange={setRescheduleOpen}
+        />
+        <CancelDialog
+          appointmentId={appointment.id}
+          open={cancelOpen}
+          onOpenChange={setCancelOpen}
+          onCancelled={() => navigate(ROUTES.physio.dashboard)}
         />
       </>
     )
@@ -218,12 +229,8 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
                 />
               ) : connected ? (
                 <div className="text-center">
-                  <Video className="mx-auto h-12 w-12 opacity-50" />
-                  <p className="mt-2 text-sm opacity-75">
-                    {role === 'patient'
-                      ? pt.appointment.roomUnavailable
-                      : 'Sala de vídeo pronta. Configure DAILY_API_KEY para ativar Daily.'}
-                  </p>
+                  <Video className="mx-auto h-12 w-12 opacity-50" aria-hidden="true" />
+                  <p className="mt-2 text-sm opacity-75">{roomFallbackMessage}</p>
                   {role === 'physiotherapist' && (
                     <p className="mt-1 text-xs opacity-50">
                       Mic: {micOn ? 'ligado' : 'desligado'} · Câmera: {camOn ? 'ligada' : 'desligada'}
@@ -236,20 +243,36 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
             </div>
             {(role !== 'patient' || connected) && (
               <div className="flex justify-center gap-2">
-                <Button variant={micOn ? 'secondary' : 'destructive'} size="icon" onClick={toggleMic}>
-                  {micOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+                <Button
+                  variant={micOn ? 'secondary' : 'destructive'}
+                  size="icon"
+                  onClick={toggleMic}
+                  aria-label={micOn ? 'Desligar microfone' : 'Ligar microfone'}
+                  aria-pressed={micOn}
+                >
+                  {micOn ? <Mic className="h-4 w-4" aria-hidden="true" /> : <MicOff className="h-4 w-4" aria-hidden="true" />}
                 </Button>
-                <Button variant={camOn ? 'secondary' : 'destructive'} size="icon" onClick={toggleCam}>
-                  {camOn ? <Video className="h-4 w-4" /> : <VideoOff className="h-4 w-4" />}
+                <Button
+                  variant={camOn ? 'secondary' : 'destructive'}
+                  size="icon"
+                  onClick={toggleCam}
+                  aria-label={camOn ? 'Desligar câmera' : 'Ligar câmera'}
+                  aria-pressed={camOn}
+                >
+                  {camOn ? <Video className="h-4 w-4" aria-hidden="true" /> : <VideoOff className="h-4 w-4" aria-hidden="true" />}
                 </Button>
-                <Button variant="destructive" size="icon" onClick={() => void hangUp()}>
-                  <PhoneOff className="h-4 w-4" />
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  onClick={() => void hangUp()}
+                  aria-label="Encerrar chamada"
+                >
+                  <PhoneOff className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
             )}
             <p className="text-center text-sm text-[var(--color-muted-foreground)]">
               {role === 'patient' ? physioName : patientName}
-              {role !== 'patient' && (provider === 'daily' ? ' · Daily' : provider === 'mock' ? ' · Mock' : '')}
             </p>
           </CardContent>
         </Card>
@@ -306,6 +329,11 @@ export function AppointmentSession({ appointment, role }: AppointmentSessionProp
           <Button variant="outline" onClick={() => statusMutation.mutate('no_show')}>
             {pt.appointment.noShow}
           </Button>
+          {showPhysioCancel ? (
+            <Button variant="destructive" onClick={() => setCancelOpen(true)}>
+              {pt.appointment.cancel}
+            </Button>
+          ) : null}
         </div>
       )}
 
