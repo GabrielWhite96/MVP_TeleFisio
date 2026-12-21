@@ -35,12 +35,12 @@ export type MrcMovementId = (typeof MRC_MOVEMENTS)[number]['id']
 export const MRC_MAX_SIDE_SCORE = MRC_MOVEMENTS.length * 5
 
 export const MRC_GRADE_MEANINGS: Array<{ grade: MrcGrade; meaning: string }> = [
-  { grade: 0, meaning: 'Nenhuma contração visível' },
-  { grade: 1, meaning: 'Contração visível sem movimento do segmento' },
-  { grade: 2, meaning: 'Movimento ativo com eliminação da gravidade' },
-  { grade: 3, meaning: 'Movimento ativo contra a gravidade' },
-  { grade: 4, meaning: 'Movimento ativo contra a gravidade e resistência' },
-  { grade: 5, meaning: 'Força normal' },
+  { grade: 0, meaning: 'Nenhuma contração muscular visível ou palpável.' },
+  { grade: 1, meaning: 'Contração visível ou palpável, mas sem produzir movimento articular.' },
+  { grade: 2, meaning: 'Movimento em amplitude completa com a gravidade eliminada (por exemplo, no plano horizontal).' },
+  { grade: 3, meaning: 'Movimento em amplitude completa contra a gravidade, sem resistência adicional.' },
+  { grade: 4, meaning: 'Movimento contra a gravidade e contra alguma resistência, porém com força reduzida.' },
+  { grade: 5, meaning: 'Força normal esperada contra resistência total (considerando idade, constituição e comparação bilateral).' },
 ]
 
 export const GONIOMETRY_JOINTS = [

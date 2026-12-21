@@ -2,7 +2,9 @@ import type { AssessmentStructuredData, ExamFinding } from './assessment-schema'
 import type { EvolutionStructuredData } from './evolution-schema'
 import type { VitalSigns } from './vital-signs'
 import { formatMrcFinding, hasMrcContent, normalizeMrcFinding } from './mrc'
-import { getAssessmentSheet, sheetBlockRecord } from './assessment-sheets'
+import { getAssessmentSheet } from './assessment-sheets'
+import { formatNeurofunctionalSummary } from './format-neurofunctional'
+import { normalizeNeurofunctionalSheet } from './normalize-neurofunctional'
 import { ageFromDateOfBirth } from './normalize-assessment'
 
 function formatVitals(v: VitalSigns): string {
@@ -85,14 +87,8 @@ export function summarizeAssessment(data: AssessmentStructuredData): string {
   }
 
   const sheet = getAssessmentSheet(data.sheetType)
-  if (sheet) {
-    for (const block of sheet.blocks) {
-      const values = sheetBlockRecord(data.sheetData, sheet.id, block.id)
-      for (const field of block.fields) {
-        const value = values[field.key]?.trim()
-        if (value) lines.push(`${field.label}: ${value}`)
-      }
-    }
+  if (sheet?.id === 'neurofunctional') {
+    lines.push(...formatNeurofunctionalSummary(normalizeNeurofunctionalSheet(data.sheetData.neurofunctional)))
   }
 
   if (therapeuticPlan.shortTermGoal) lines.push(`Meta curto prazo: ${therapeuticPlan.shortTermGoal}`)

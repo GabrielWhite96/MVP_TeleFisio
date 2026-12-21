@@ -42,6 +42,7 @@ export function ClinicalRecordWorkspaceNative({
     setModeOverride,
     assessmentPrefill,
     summaryData,
+    lockedSheetType,
   } = useClinicalRecordWorkspace(patientId)
 
   if (hasInitialQuery.isLoading || patientQuery.isLoading) {
@@ -92,6 +93,7 @@ export function ClinicalRecordWorkspaceNative({
               appointmentId={appointmentId}
               recordType="initial_assessment"
               defaultValues={assessmentPrefill}
+              lockedSheetType={lockedSheetType}
               onSuccess={() => setModeOverride('evolution')}
             />
           ) : null}
@@ -102,6 +104,7 @@ export function ClinicalRecordWorkspaceNative({
               appointmentId={appointmentId}
               recordType="reassessment"
               defaultValues={assessmentPrefill}
+              lockedSheetType={lockedSheetType}
               onSuccess={() => setModeOverride('evolution')}
             />
           ) : null}

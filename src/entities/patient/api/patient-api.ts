@@ -110,6 +110,7 @@ export async function updatePatient(id: string, updates: {
   postal_code?: string | null
   clinical_status?: PatientClinicalStatus
   account_status?: PatientAccountStatus
+  assessment_sheet_type?: string | null
 }) {
   const { data, error } = await supabase
     .from('patients')

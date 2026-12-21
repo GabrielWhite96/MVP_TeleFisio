@@ -51,6 +51,7 @@ export interface Database {
           postal_code: string | null
           clinical_status: PatientClinicalStatus
           account_status: PatientAccountStatus
+          assessment_sheet_type: string | null
           created_at: string
           updated_at: string
         }
@@ -69,6 +70,7 @@ export interface Database {
           postal_code?: string | null
           clinical_status?: PatientClinicalStatus
           account_status?: PatientAccountStatus
+          assessment_sheet_type?: string | null
         }
         Update: Partial<Database['public']['Tables']['patients']['Insert']>
       }

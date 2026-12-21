@@ -1,6 +1,7 @@
 import type { ClinicalRecord, ClinicalRecordType } from '@/shared/types/database'
 import type { AssessmentStructuredData, ExamFinding, PhysicalExamFindingKey } from '@/entities/clinical-record/model/assessment-schema'
-import { getAssessmentSheet, sheetBlockRecord } from '@/entities/clinical-record/model/assessment-sheets'
+import { getAssessmentSheet } from '@/entities/clinical-record/model/assessment-sheets'
+import { NeurofunctionalSheetView } from './neurofunctional-sheet-view'
 import { ageFromDateOfBirth, normalizeAssessmentData } from '@/entities/clinical-record/model/normalize-assessment'
 import { ComplementaryExamsFields } from './fields/complementary-exams-fields'
 import { updateClinicalRecord } from '@/entities/clinical-record/api/clinical-record-api'
@@ -248,16 +249,16 @@ function AssessmentView({
         ))}
       </Section>
 
-      {sheet?.blocks.map((block) => {
-        const values = sheetBlockRecord(data.sheetData, sheet.id, block.id)
-        return (
-          <Section key={block.id} title={block.title}>
-            {block.fields.map((field) => (
-              <Field key={field.key} label={field.label} value={values[field.key]} />
-            ))}
-          </Section>
-        )
-      })}
+      {sheet?.id === 'neurofunctional'
+        ? sheet.blocks.map((block) => (
+            <Section key={block.id} title={block.title}>
+              <NeurofunctionalSheetView
+                blockId={block.id as 'neurological' | 'respiratory'}
+                data={data.sheetData.neurofunctional}
+              />
+            </Section>
+          ))
+        : null}
 
       <Section title={pt.clinicalRecord.therapeuticPlan}>
         <Field label={pt.clinicalRecord.shortTermGoal} value={data.therapeuticPlan.shortTermGoal} />
