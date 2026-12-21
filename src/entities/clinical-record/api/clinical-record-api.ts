@@ -9,6 +9,7 @@ import {
   summarizeTreatmentPlan,
 } from '../model/summaries'
 import { getPatientWithProfile, updatePatient, updateProfile } from '@/entities/patient/api/patient-api'
+import { isAssessmentSheetType } from '../model/assessment-sheets'
 
 export async function getClinicalRecords(patientId: string) {
   const { data, error } = await supabase
@@ -140,6 +141,9 @@ export async function createClinicalRecord(input: {
     assessment = summarizeAssessment(data)
     treatmentPlan = summarizeTreatmentPlan(data)
     await syncPersonalDataFromAssessment(input.patientId, data.personalData)
+    if (isAssessmentSheetType(data.sheetType)) {
+      await updatePatient(input.patientId, { assessment_sheet_type: data.sheetType }).catch(() => undefined)
+    }
   }
 
   if (

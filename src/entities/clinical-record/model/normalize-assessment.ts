@@ -10,7 +10,8 @@ import type {
   YesNoDetail,
 } from './assessment-schema'
 import { emptyAssessmentData } from './defaults'
-import { DEFAULT_ASSESSMENT_SHEET, emptyNeurofunctionalSheetData } from './assessment-sheets'
+import { isAssessmentSheetType } from './assessment-sheets'
+import { normalizeNeurofunctionalSheet } from './normalize-neurofunctional'
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
@@ -114,11 +115,8 @@ export function normalizeAssessmentData(raw: unknown): AssessmentStructuredData 
   if (!data.anamnese || !data.physicalExam) return null
 
   const empty = emptyAssessmentData()
-  const sheetType =
-    data.sheetType === 'neurofunctional' ? 'neurofunctional' : data.sheetType === '' ? '' : ''
+  const sheetType = isAssessmentSheetType(asString(data.sheetType)) ? data.sheetType : ''
   const incomingSheet = asRecord(data.sheetData)
-  const neuroRaw = asRecord(incomingSheet.neurofunctional)
-  const emptyNeuro = emptyNeurofunctionalSheetData()
 
   return {
     personalData: mergePersonalData(data.personalData, empty.personalData),
@@ -133,31 +131,12 @@ export function normalizeAssessmentData(raw: unknown): AssessmentStructuredData 
       shortTermGoal: asString(asRecord(data.therapeuticPlan).shortTermGoal),
       longTermGoal: asString(asRecord(data.therapeuticPlan).longTermGoal),
     },
-    sheetType,
+    sheetType: sheetType as AssessmentStructuredData['sheetType'],
     sheetData: {
       ...incomingSheet,
       neurofunctional:
-        sheetType === DEFAULT_ASSESSMENT_SHEET || incomingSheet.neurofunctional
-          ? {
-              neurological: {
-                ...emptyNeuro.neurological,
-                ...Object.fromEntries(
-                  Object.entries(asRecord(neuroRaw.neurological)).map(([key, value]) => [
-                    key,
-                    asString(value),
-                  ])
-                ),
-              },
-              respiratory: {
-                ...emptyNeuro.respiratory,
-                ...Object.fromEntries(
-                  Object.entries(asRecord(neuroRaw.respiratory)).map(([key, value]) => [
-                    key,
-                    asString(value),
-                  ])
-                ),
-              },
-            }
+        sheetType === 'neurofunctional' || incomingSheet.neurofunctional
+          ? normalizeNeurofunctionalSheet(incomingSheet.neurofunctional)
           : undefined,
     },
   }

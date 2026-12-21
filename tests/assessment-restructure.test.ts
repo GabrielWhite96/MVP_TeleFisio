@@ -35,7 +35,25 @@ describe('assessment restructure', () => {
       'Avaliação Neurológica',
       'Avaliação Respiratória (Se indicada)',
     ])
-    expect(emptyAssessmentData().sheetType).toBe('neurofunctional')
+    expect(emptyAssessmentData().sheetType).toBe('')
+  })
+
+  it('keeps leftover free-text notes from the previous neurofunctional sheet', () => {
+    const normalized = normalizeAssessmentData({
+      personalData: { fullName: 'Paciente QA Teste' },
+      anamnese: { chiefComplaint: 'Dor', currentIllnessHistory: '', pastMedicalHistory: '', medications: '', previousSurgeries: '' },
+      physicalExam: emptyAssessmentData().physicalExam,
+      findings: emptyAssessmentData().findings,
+      therapeuticPlan: { shortTermGoal: '', longTermGoal: '' },
+      sheetType: 'neurofunctional',
+      sheetData: {
+        neurofunctional: {
+          neurological: { motor: 'Nota neurologica QA' },
+          respiratory: { pattern: '', chestExpansion: '', cough: '', sputum: '', notes: '' },
+        },
+      },
+    })
+    expect(normalized?.sheetData.neurofunctional?.neurological.motor.legacyNotes).toBe('Nota neurologica QA')
   })
 
   it('does not put Achados específicos into the saved assessment summary', () => {

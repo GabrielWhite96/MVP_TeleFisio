@@ -1526,15 +1526,15 @@ html.is-native main {
   animation: mrc-row-in 380ms var(--ease-out) both;
 }
 
-.mrc-grade-input {
+.mrc-grade-btn {
   transition:
     transform 150ms var(--ease-out),
-    box-shadow 180ms var(--ease-out),
-    background-color 150ms ease;
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
-.mrc-grade-input:focus-visible {
-  transform: scale(1.03);
+.mrc-grade-btn:active {
+  transform: scale(0.96);
 }
 
 .mrc-side-total.is-popping {
@@ -1599,7 +1599,7 @@ html.is-native main {
     animation: none !important;
   }
 
-  .mrc-grade-input,
+  .mrc-grade-btn,
   .mrc-help-btn {
     transition: none !important;
   }

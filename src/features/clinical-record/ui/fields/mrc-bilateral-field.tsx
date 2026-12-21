@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { MrcFinding, MrcSideScores } from '@/entities/clinical-record/model/assessment-schema'
 import {
   MRC_GRADE_MEANINGS,
+  MRC_GRADES,
   MRC_MAX_SIDE_SCORE,
   MRC_MOVEMENTS,
   type MrcMovementId,
@@ -10,7 +11,6 @@ import { emptyMrcFinding } from '@/entities/clinical-record/model/defaults'
 import { normalizeMrcFinding, setMrcGrade, sumMrcSide } from '@/entities/clinical-record/model/mrc'
 import { cn } from '@/shared/lib/utils'
 import { pt } from '@/shared/config/i18n/pt'
-import { Input } from '@/shared/ui/input'
 import { isNativeUi } from '@/shared/native'
 import { MobileSheet } from '@/widgets/layout/mobile-physio/mobile-sheet'
 import {
@@ -27,11 +27,37 @@ interface MrcBilateralFieldProps {
   onChange: (next: MrcFinding) => void
 }
 
-function parseMrcGrade(raw: string): number | null {
-  const trimmed = raw.trim()
-  if (!trimmed) return null
-  if (!/^[0-5]$/.test(trimmed)) return null
-  return Number(trimmed)
+function GradePicker({
+  movementLabel,
+  sideTitle,
+  grade,
+  onChange,
+}: {
+  movementLabel: string
+  sideTitle: string
+  grade: number | null
+  onChange: (grade: number | null) => void
+}) {
+  return (
+    <div className="flex shrink-0 gap-0.5" role="group" aria-label={`${movementLabel}, ${sideTitle}`}>
+      {MRC_GRADES.map((option) => (
+        <button
+          key={option}
+          type="button"
+          className={cn(
+            'mrc-grade-btn h-8 w-7 rounded-md text-xs font-medium tabular-nums transition-colors duration-150',
+            grade === option
+              ? 'bg-[var(--color-primary)] text-[var(--color-primary-foreground)]'
+              : 'bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-accent)]'
+          )}
+          aria-pressed={grade === option}
+          onClick={() => onChange(grade === option ? null : option)}
+        >
+          {option}
+        </button>
+      ))}
+    </div>
+  )
 }
 
 function SideTable({
@@ -54,7 +80,7 @@ function SideTable({
     prevTotal.current = total
     setPop(false)
     const id = requestAnimationFrame(() => setPop(true))
-    const clear = window.setTimeout(() => setPop(false), 520)
+    const clear = window.setTimeout(() => setPop(false), 280)
     return () => {
       cancelAnimationFrame(id)
       window.clearTimeout(clear)
@@ -78,53 +104,21 @@ function SideTable({
       </div>
 
       <div className="space-y-1.5">
-        {MRC_MOVEMENTS.map((movement, index) => {
-          const grade = scores[movement.id]
-          return (
-            <div
-              key={movement.id}
-              className="mrc-row flex items-center gap-2"
-              style={{ animationDelay: `${index * 35}ms` }}
-            >
-              <label
-                htmlFor={`mrc-${sideId}-${movement.id}`}
-                className="min-w-0 flex-1 truncate text-sm"
-              >
-                {movement.label}
-              </label>
-              <Input
-                id={`mrc-${sideId}-${movement.id}`}
-                inputMode="numeric"
-                pattern="[0-5]"
-                maxLength={1}
-                placeholder="0-5"
-                value={grade == null ? '' : String(grade)}
-                onChange={(e) => {
-                  const next = e.target.value
-                  if (next === '') {
-                    onChangeGrade(movement.id, null)
-                    return
-                  }
-                  if (!/^[0-5]$/.test(next)) return
-                  onChangeGrade(movement.id, parseMrcGrade(next))
-                }}
-                onKeyDown={(e) => {
-                  if (
-                    e.key.length === 1 &&
-                    !e.ctrlKey &&
-                    !e.metaKey &&
-                    !e.altKey &&
-                    !/^[0-5]$/.test(e.key)
-                  ) {
-                    e.preventDefault()
-                  }
-                }}
-                className="mrc-grade-input h-11 w-14 shrink-0 px-2 text-center tabular-nums md:h-9"
-                aria-label={`${movement.label}, ${title}`}
-              />
-            </div>
-          )
-        })}
+        {MRC_MOVEMENTS.map((movement, index) => (
+          <div
+            key={`${sideId}-${movement.id}`}
+            className="mrc-row flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2"
+            style={{ animationDelay: `${index * 35}ms` }}
+          >
+            <p className="min-w-0 flex-1 truncate text-sm">{movement.label}</p>
+            <GradePicker
+              movementLabel={movement.label}
+              sideTitle={title}
+              grade={scores[movement.id]}
+              onChange={(grade) => onChangeGrade(movement.id, grade)}
+            />
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -197,11 +191,7 @@ function MrcHelpDialog() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button
-          type="button"
-          className="mrc-help-btn"
-          aria-label={pt.clinicalRecord.mrcHelpAria}
-        >
+        <button type="button" className="mrc-help-btn" aria-label={pt.clinicalRecord.mrcHelpAria}>
           ?
         </button>
       </DialogTrigger>

@@ -38,6 +38,7 @@ const patientFixture: Patient = {
   postal_code: null,
   clinical_status: 'in_treatment',
   account_status: 'active',
+  assessment_sheet_type: null,
   created_at: '2024-01-01T00:00:00Z',
   updated_at: '2024-01-01T00:00:00Z',
 }

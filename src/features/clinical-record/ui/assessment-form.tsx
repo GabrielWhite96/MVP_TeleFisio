@@ -37,6 +37,8 @@ import { ComplementaryExamsFields } from './fields/complementary-exams-fields'
 import { NextEvaluationPicker } from './next-evaluation-picker'
 import { useState } from 'react'
 import type { ClinicalRecordType } from '@/shared/types/database'
+import { isAssessmentSheetType } from '@/entities/clinical-record/model/assessment-sheets'
+import { NeurofunctionalSheetFields } from './fields/neurofunctional-sheet-fields'
 
 const EXAM_FINDINGS: Array<{ key: PhysicalExamFindingKey; label: string; options: string[] }> = [
   { key: 'ausculta', label: pt.clinicalRecord.ausculta, options: AUSCULTA_OPTIONS },
@@ -56,6 +58,7 @@ interface AssessmentFormProps {
   appointmentId?: string
   recordType: Extract<ClinicalRecordType, 'initial_assessment' | 'reassessment'>
   defaultValues?: AssessmentStructuredData
+  lockedSheetType?: string | null
   onSuccess?: () => void
 }
 
@@ -65,24 +68,31 @@ export function AssessmentForm({
   appointmentId,
   recordType,
   defaultValues,
+  lockedSheetType,
   onSuccess,
 }: AssessmentFormProps) {
   const native = isNativeUi()
   const queryClient = useQueryClient()
   const [nextEvaluationAt, setNextEvaluationAt] = useState<string | null>(null)
+  const lockedType = isAssessmentSheetType(lockedSheetType) ? lockedSheetType : ''
   const initialValues = useMemo(() => {
     const data = normalizeAssessmentData(defaultValues) ?? defaultValues ?? emptyAssessmentData()
-    if (!data.complementaryExams.storageKey) {
+    const sheetType = lockedType || data.sheetType
+    const next = {
+      ...data,
+      sheetType,
+    }
+    if (!next.complementaryExams.storageKey) {
       return {
-        ...data,
+        ...next,
         complementaryExams: {
-          ...data.complementaryExams,
+          ...next.complementaryExams,
           storageKey: crypto.randomUUID(),
         },
       }
     }
-    return data
-  }, [defaultValues])
+    return next
+  }, [defaultValues, lockedType])
   const { register, control, handleSubmit, watch, setValue } = useForm<AssessmentStructuredData>({
     defaultValues: initialValues,
   })
@@ -90,17 +100,23 @@ export function AssessmentForm({
   const storageKey = watch('complementaryExams.storageKey')
 
   const mutation = useMutation({
-    mutationFn: (data: AssessmentStructuredData) =>
-      createClinicalRecord({
+    mutationFn: (data: AssessmentStructuredData) => {
+      const sheetType = lockedType || data.sheetType
+      if (!isAssessmentSheetType(sheetType)) {
+        throw new Error(pt.clinicalRecord.sheetTypeRequired)
+      }
+      return createClinicalRecord({
         appointmentId,
         physiotherapistId,
         patientId,
         recordType,
-        structuredData: data,
+        structuredData: { ...data, sheetType },
         nextEvaluationAt,
-      }),
+      })
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.clinicalRecords(patientId) })
+      queryClient.invalidateQueries({ queryKey: ['patient-with-profile', patientId] })
       onSuccess?.()
     },
   })
@@ -127,27 +143,39 @@ export function AssessmentForm({
 
       <div className="space-y-1.5">
         <Label htmlFor="sheetType">{pt.clinicalRecord.sheetType}</Label>
-        <Controller
-          name="sheetType"
-          control={control}
-          render={({ field }) => (
-            <Select
-              value={field.value || undefined}
-              onValueChange={(value) => field.onChange(value)}
-            >
-              <SelectTrigger id="sheetType">
-                <SelectValue placeholder={pt.common.select} />
-              </SelectTrigger>
-              <SelectContent>
-                {ASSESSMENT_SHEET_OPTIONS.map((option) => (
-                  <SelectItem key={option.id} value={option.id}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        />
+        {lockedType ? (
+          <p id="sheetType" className="rounded-2xl bg-[var(--color-muted)] px-3.5 py-2.5 text-sm">
+            {getAssessmentSheet(lockedType)?.label}
+            <span className="mt-0.5 block text-xs text-[var(--color-muted-foreground)]">
+              {pt.clinicalRecord.sheetTypeLocked}
+            </span>
+          </p>
+        ) : (
+          <Controller
+            name="sheetType"
+            control={control}
+            render={({ field }) => (
+              <Select
+                value={field.value || undefined}
+                onValueChange={(value) => field.onChange(value)}
+              >
+                <SelectTrigger id="sheetType">
+                  <SelectValue placeholder={pt.common.select} />
+                </SelectTrigger>
+                <SelectContent>
+                  {ASSESSMENT_SHEET_OPTIONS.map((option) => (
+                    <SelectItem key={option.id} value={option.id}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+        )}
+        {!lockedType ? (
+          <p className="text-xs text-[var(--color-muted-foreground)]">{pt.clinicalRecord.sheetTypeHint}</p>
+        ) : null}
       </div>
 
       <FormSection
@@ -288,17 +316,19 @@ export function AssessmentForm({
         </div>
 
         <div className="grid gap-3 lg:grid-cols-2">
-          <div className="space-y-3 rounded-lg border border-[var(--color-border)] p-3.5 lg:col-span-2">
-            <MrcBilateralField
-              value={watch('physicalExam.mrc')}
-              onChange={(next) => setValue('physicalExam.mrc', next, { shouldDirty: true })}
-            />
-            <Textarea
-              rows={2}
-              placeholder={pt.clinicalRecord.notes}
-              {...register('physicalExam.mrc.notes')}
-            />
-          </div>
+          {sheetType === 'neurofunctional' ? null : (
+            <div className="space-y-3 rounded-lg border border-[var(--color-border)] p-3.5 lg:col-span-2">
+              <MrcBilateralField
+                value={watch('physicalExam.mrc')}
+                onChange={(next) => setValue('physicalExam.mrc', next, { shouldDirty: true })}
+              />
+              <Textarea
+                rows={2}
+                placeholder={pt.clinicalRecord.notes}
+                {...register('physicalExam.mrc.notes')}
+              />
+            </div>
+          )}
 
           {EXAM_FINDINGS.map(({ key, label, options }) => (
             <div
@@ -321,21 +351,19 @@ export function AssessmentForm({
         </div>
       </FormSection>
 
-      {sheetBlocks.map((block, index) => (
-        <FormSection key={block.id} step={5 + index} title={block.title}>
-          <div className="space-y-4">
-            {block.fields.map((field) => {
-              const name = `sheetData.${sheet!.id}.${block.id}.${field.key}` as const
-              return (
-                <div key={field.key} className="space-y-1.5">
-                  <Label htmlFor={name}>{field.label}</Label>
-                  <Textarea id={name} rows={2} {...register(name as never)} />
-                </div>
-              )
-            })}
-          </div>
-        </FormSection>
-      ))}
+      {sheet?.id === 'neurofunctional'
+        ? sheetBlocks.map((block, index) => (
+            <FormSection key={block.id} step={5 + index} title={block.title}>
+              <NeurofunctionalSheetFields
+                blockId={block.id as 'neurological' | 'respiratory'}
+                value={watch('sheetData.neurofunctional')}
+                onChange={(next) => setValue('sheetData.neurofunctional', next, { shouldDirty: true })}
+                mrc={watch('physicalExam.mrc')}
+                onMrcChange={(next) => setValue('physicalExam.mrc', next, { shouldDirty: true })}
+              />
+            </FormSection>
+          ))
+        : null}
 
       <FormSection
         step={5 + sheetBlocks.length}

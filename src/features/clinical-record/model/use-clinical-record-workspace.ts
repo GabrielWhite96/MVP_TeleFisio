@@ -10,6 +10,7 @@ import { getPatientWithProfile } from '@/entities/patient/api/patient-api'
 import type { AssessmentStructuredData } from '@/entities/clinical-record/model/assessment-schema'
 import { emptyAssessmentData } from '@/entities/clinical-record/model/defaults'
 import { normalizeAssessmentData } from '@/entities/clinical-record/model/normalize-assessment'
+import { isAssessmentSheetType } from '@/entities/clinical-record/model/assessment-sheets'
 import { queryKeys } from '@/shared/api/query-keys'
 
 export type RecordMode = 'initial' | 'evolution' | 'reassessment'
@@ -70,6 +71,11 @@ export function useClinicalRecordWorkspace(patientId: string) {
   }, [patientQuery.data])
 
   const summaryData = parseAssessment(latestAssessmentQuery.data?.structured_data)
+  const lockedSheetType = isAssessmentSheetType(patientQuery.data?.assessment_sheet_type)
+    ? patientQuery.data.assessment_sheet_type
+    : isAssessmentSheetType(summaryData?.sheetType)
+      ? summaryData.sheetType
+      : ''
 
   return {
     hasInitialQuery,
@@ -80,5 +86,6 @@ export function useClinicalRecordWorkspace(patientId: string) {
     setModeOverride,
     assessmentPrefill,
     summaryData,
+    lockedSheetType,
   }
 }

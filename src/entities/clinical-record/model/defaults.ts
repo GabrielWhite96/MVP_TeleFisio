@@ -2,7 +2,7 @@ import type { ExamFinding, MrcFinding, MrcSideScores, AssessmentStructuredData }
 import type { EvolutionStructuredData } from './evolution-schema'
 import { MRC_MOVEMENTS } from './clinical-options'
 import { EMPTY_VITAL_SIGNS } from './vital-signs'
-import { DEFAULT_ASSESSMENT_SHEET, emptyNeurofunctionalSheetData } from './assessment-sheets'
+import { emptyNeurofunctionalSheetData } from './assessment-sheets'
 
 export function emptyExamFinding(): ExamFinding {
   return {
@@ -81,7 +81,7 @@ export function emptyAssessmentData(
       shortTermGoal: '',
       longTermGoal: '',
     },
-    sheetType: DEFAULT_ASSESSMENT_SHEET,
+    sheetType: '',
     sheetData: {
       neurofunctional: emptyNeurofunctionalSheetData(),
     },
