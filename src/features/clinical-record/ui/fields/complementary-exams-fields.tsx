@@ -57,7 +57,8 @@ export function ComplementaryExamsFields({
         link.click()
         return
       }
-      window.open(url, '_blank', 'noopener,noreferrer')
+      const opened = window.open(url, '_blank', 'noopener,noreferrer')
+      if (!opened) setError(pt.clinicalRecord.attachmentOpenError)
     } catch (err) {
       setError(err instanceof Error ? err.message : pt.clinicalRecord.attachmentError)
     }

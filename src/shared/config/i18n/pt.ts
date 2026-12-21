@@ -721,6 +721,7 @@ export const pt = {
     downloadAttachment: 'Baixar',
     removeAttachment: 'Remover',
     attachmentError: 'Não foi possível anexar o arquivo.',
+    attachmentOpenError: 'O navegador bloqueou a abertura do arquivo. Use Baixar.',
     attachmentRemoveError: 'Não foi possível remover o arquivo.',
     noAttachments: 'Nenhum arquivo anexado.',
     physicalExam: 'Exame Físico',
