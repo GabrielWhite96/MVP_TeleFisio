@@ -28,6 +28,10 @@ export interface YesNoDetail {
   items?: string[]
 }
 
+export type PatientSex = '' | 'female' | 'male'
+export type CareLocation = '' | 'home' | 'clinic'
+export type AssessmentSheetType = 'neurofunctional'
+
 export interface PersonalData {
   fullName: string
   phone: string
@@ -38,6 +42,10 @@ export interface PersonalData {
   city: string
   province: string
   postalCode: string
+  sex: PatientSex
+  profession: string
+  medicalDiagnosis: string
+  careLocation: CareLocation
 }
 
 export interface Anamnese {
@@ -45,7 +53,23 @@ export interface Anamnese {
   currentIllnessHistory: string
   pastMedicalHistory: string
   medications: string
+  comorbidities: string
   previousSurgeries: string
+  otherProfessionals: YesNoDetail
+}
+
+export interface ComplementaryExamAttachment {
+  id: string
+  name: string
+  path: string
+  mimeType: string
+  size: number
+}
+
+export interface ComplementaryExams {
+  notes: string
+  attachments: ComplementaryExamAttachment[]
+  storageKey: string
 }
 
 export interface PhysicalExam {
@@ -73,12 +97,43 @@ export interface TherapeuticPlan {
   longTermGoal: string
 }
 
+export interface NeurofunctionalNeurologicalExam {
+  consciousness: string
+  motor: string
+  rom: string
+  sensory: string
+  reflexes: string
+  balanceCoordination: string
+  functional: string
+  gait: string
+}
+
+export interface NeurofunctionalRespiratoryExam {
+  pattern: string
+  chestExpansion: string
+  cough: string
+  sputum: string
+  notes: string
+}
+
+export interface NeurofunctionalSheetData {
+  neurological: NeurofunctionalNeurologicalExam
+  respiratory: NeurofunctionalRespiratoryExam
+}
+
+export interface AssessmentSheetData {
+  neurofunctional?: NeurofunctionalSheetData
+}
+
 export interface AssessmentStructuredData {
   personalData: PersonalData
   anamnese: Anamnese
+  complementaryExams: ComplementaryExams
   physicalExam: PhysicalExam
   findings: SpecificFindings
   therapeuticPlan: TherapeuticPlan
+  sheetType: AssessmentSheetType | ''
+  sheetData: AssessmentSheetData
 }
 
 export type PhysicalExamFindingKey = Exclude<keyof PhysicalExam, 'vitals' | 'mrc'>

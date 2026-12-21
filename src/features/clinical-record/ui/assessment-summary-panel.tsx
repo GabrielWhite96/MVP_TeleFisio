@@ -1,5 +1,4 @@
 import type { AssessmentStructuredData } from '@/entities/clinical-record/model/assessment-schema'
-import { extractDeficitSummary } from '@/entities/clinical-record/model/summaries'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { pt } from '@/shared/config/i18n/pt'
 
@@ -34,8 +33,6 @@ export function AssessmentSummaryPanel({ data, title, sticky }: AssessmentSummar
     )
   }
 
-  const deficits = extractDeficitSummary(data)
-
   return (
     <Card className={sticky ? 'lg:sticky lg:top-4' : undefined}>
       <CardHeader className="pb-2">
@@ -46,16 +43,8 @@ export function AssessmentSummaryPanel({ data, title, sticky }: AssessmentSummar
           <p>{data.anamnese.chiefComplaint || 'Não informado'}</p>
         </SummaryField>
 
-        <SummaryField label={pt.clinicalRecord.deficits}>
-          {deficits.length ? (
-            <ul className="list-inside list-disc">
-              {deficits.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-          ) : (
-            <p>Não informado</p>
-          )}
+        <SummaryField label={pt.clinicalRecord.medicalDiagnosis}>
+          <p>{data.personalData.medicalDiagnosis || 'Não informado'}</p>
         </SummaryField>
 
         <div className="space-y-2 border-t border-[var(--color-border)] pt-3">

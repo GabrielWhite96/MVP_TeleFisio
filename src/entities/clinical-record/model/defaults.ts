@@ -2,6 +2,7 @@ import type { ExamFinding, MrcFinding, MrcSideScores, AssessmentStructuredData }
 import type { EvolutionStructuredData } from './evolution-schema'
 import { MRC_MOVEMENTS } from './clinical-options'
 import { EMPTY_VITAL_SIGNS } from './vital-signs'
+import { DEFAULT_ASSESSMENT_SHEET, emptyNeurofunctionalSheetData } from './assessment-sheets'
 
 export function emptyExamFinding(): ExamFinding {
   return {
@@ -39,13 +40,24 @@ export function emptyAssessmentData(
       city: prefill?.city ?? '',
       province: prefill?.province ?? '',
       postalCode: prefill?.postalCode ?? '',
+      sex: prefill?.sex ?? '',
+      profession: prefill?.profession ?? '',
+      medicalDiagnosis: prefill?.medicalDiagnosis ?? '',
+      careLocation: prefill?.careLocation ?? '',
     },
     anamnese: {
       chiefComplaint: '',
       currentIllnessHistory: '',
       pastMedicalHistory: '',
       medications: '',
+      comorbidities: '',
       previousSurgeries: '',
+      otherProfessionals: { yes: null, detail: '' },
+    },
+    complementaryExams: {
+      notes: '',
+      attachments: [],
+      storageKey: '',
     },
     physicalExam: {
       vitals: { ...EMPTY_VITAL_SIGNS },
@@ -68,6 +80,10 @@ export function emptyAssessmentData(
     therapeuticPlan: {
       shortTermGoal: '',
       longTermGoal: '',
+    },
+    sheetType: DEFAULT_ASSESSMENT_SHEET,
+    sheetData: {
+      neurofunctional: emptyNeurofunctionalSheetData(),
     },
   }
 }

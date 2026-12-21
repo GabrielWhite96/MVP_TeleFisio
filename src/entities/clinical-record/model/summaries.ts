@@ -2,6 +2,8 @@ import type { AssessmentStructuredData, ExamFinding } from './assessment-schema'
 import type { EvolutionStructuredData } from './evolution-schema'
 import type { VitalSigns } from './vital-signs'
 import { formatMrcFinding, hasMrcContent, normalizeMrcFinding } from './mrc'
+import { getAssessmentSheet, sheetBlockRecord } from './assessment-sheets'
+import { ageFromDateOfBirth } from './normalize-assessment'
 
 function formatVitals(v: VitalSigns): string {
   const parts: string[] = []
@@ -33,13 +35,32 @@ function mrcLine(f: unknown): string | null {
 /** Build legacy TEXT `assessment` from structured assessment/reassessment. */
 export function summarizeAssessment(data: AssessmentStructuredData): string {
   const lines: string[] = []
-  const { anamnese, physicalExam, findings, therapeuticPlan } = data
+  const { personalData, anamnese, complementaryExams, physicalExam, therapeuticPlan } = data
+
+  if (personalData?.medicalDiagnosis) lines.push(`Diagnóstico médico: ${personalData.medicalDiagnosis}`)
+  if (personalData?.profession) lines.push(`Profissão: ${personalData.profession}`)
+  const age = personalData?.dateOfBirth ? ageFromDateOfBirth(personalData.dateOfBirth) : ''
+  if (age) lines.push(`Idade: ${age}`)
 
   if (anamnese.chiefComplaint) lines.push(`Queixa: ${anamnese.chiefComplaint}`)
   if (anamnese.currentIllnessHistory) lines.push(`HDA: ${anamnese.currentIllnessHistory}`)
   if (anamnese.pastMedicalHistory) lines.push(`HPP: ${anamnese.pastMedicalHistory}`)
   if (anamnese.medications) lines.push(`Medicações: ${anamnese.medications}`)
+  if (anamnese.comorbidities) lines.push(`Comorbidades: ${anamnese.comorbidities}`)
   if (anamnese.previousSurgeries) lines.push(`Cirurgias: ${anamnese.previousSurgeries}`)
+  if (anamnese.otherProfessionals?.yes === true) {
+    const detail = anamnese.otherProfessionals.detail?.trim()
+    lines.push(`Acompanhamento com outros profissionais: Sim${detail ? `: ${detail}` : ''}`)
+  } else if (anamnese.otherProfessionals?.yes === false) {
+    lines.push('Acompanhamento com outros profissionais: Não')
+  }
+
+  if (complementaryExams?.notes?.trim()) {
+    lines.push(`Exames complementares: ${complementaryExams.notes.trim()}`)
+  }
+  if (complementaryExams?.attachments?.length) {
+    lines.push(`Anexos: ${complementaryExams.attachments.map((file) => file.name).join(', ')}`)
+  }
 
   const vitals = formatVitals(physicalExam.vitals)
   if (vitals) lines.push(`Sinais vitais: ${vitals}`)
@@ -63,16 +84,16 @@ export function summarizeAssessment(data: AssessmentStructuredData): string {
     if (line) lines.push(line)
   }
 
-  const yesNo = (label: string, y: { yes: boolean | null; detail: string; items?: string[] }) => {
-    if (y.yes === null) return
-    const picked = (y.items ?? []).filter(Boolean).join(', ')
-    const extra = [picked, y.detail].filter(Boolean).join(' · ')
-    const ans = y.yes ? `Sim${extra ? `: ${extra}` : ''}` : 'Não'
-    lines.push(`${label}: ${ans}`)
+  const sheet = getAssessmentSheet(data.sheetType)
+  if (sheet) {
+    for (const block of sheet.blocks) {
+      const values = sheetBlockRecord(data.sheetData, sheet.id, block.id)
+      for (const field of block.fields) {
+        const value = values[field.key]?.trim()
+        if (value) lines.push(`${field.label}: ${value}`)
+      }
+    }
   }
-  yesNo('Encurtamentos/deformidades', findings.shorteningsDeformities)
-  yesNo('Perda de força', findings.muscleStrengthLoss)
-  yesNo('Perda de mobilidade', findings.mobilityLoss)
 
   if (therapeuticPlan.shortTermGoal) lines.push(`Meta curto prazo: ${therapeuticPlan.shortTermGoal}`)
   if (therapeuticPlan.longTermGoal) lines.push(`Meta longo prazo: ${therapeuticPlan.longTermGoal}`)
@@ -132,7 +153,8 @@ export function summarizeTreatmentPlan(data: AssessmentStructuredData): string {
 
 export function extractDeficitSummary(data: AssessmentStructuredData): string[] {
   const deficits: string[] = []
-  const { findings } = data
+  const findings = data.findings
+  if (!findings) return deficits
   if (findings.shorteningsDeformities.yes) {
     deficits.push(
       findings.shorteningsDeformities.detail

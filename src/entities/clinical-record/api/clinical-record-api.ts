@@ -1,6 +1,7 @@
 import { supabase } from '@/shared/api/supabase'
 import type { ClinicalRecordType } from '@/shared/types/database'
 import type { AssessmentStructuredData } from '../model/assessment-schema'
+import { normalizeAssessmentData } from '../model/normalize-assessment'
 import type { EvolutionStructuredData } from '../model/evolution-schema'
 import {
   summarizeAssessment,
@@ -126,14 +127,16 @@ export async function createClinicalRecord(input: {
   let assessment = input.assessment ?? null
   let evolution = input.evolution ?? null
   let treatmentPlan = input.treatmentPlan ?? null
-  const structuredData = input.structuredData ?? {}
+  let structuredData: AssessmentStructuredData | EvolutionStructuredData | Record<string, unknown> =
+    input.structuredData ?? {}
 
   if (
     (recordType === 'initial_assessment' || recordType === 'reassessment') &&
     input.structuredData &&
     'anamnese' in input.structuredData
   ) {
-    const data = input.structuredData as AssessmentStructuredData
+    const data = normalizeAssessmentData(input.structuredData) ?? (input.structuredData as AssessmentStructuredData)
+    structuredData = data
     assessment = summarizeAssessment(data)
     treatmentPlan = summarizeTreatmentPlan(data)
     await syncPersonalDataFromAssessment(input.patientId, data.personalData)
