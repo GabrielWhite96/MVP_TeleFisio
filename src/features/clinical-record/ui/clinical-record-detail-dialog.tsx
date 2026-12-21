@@ -1,10 +1,17 @@
 import type { ClinicalRecord, ClinicalRecordType } from '@/shared/types/database'
 import type { AssessmentStructuredData, ExamFinding, PhysicalExamFindingKey } from '@/entities/clinical-record/model/assessment-schema'
+import { getAssessmentSheet, sheetBlockRecord } from '@/entities/clinical-record/model/assessment-sheets'
+import { ageFromDateOfBirth, normalizeAssessmentData } from '@/entities/clinical-record/model/normalize-assessment'
+import { ComplementaryExamsFields } from './fields/complementary-exams-fields'
+import { updateClinicalRecord } from '@/entities/clinical-record/api/clinical-record-api'
+import { summarizeAssessment, summarizeTreatmentPlan } from '@/entities/clinical-record/model/summaries'
+import { useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { queryKeys } from '@/shared/api/query-keys'
 import type { EvolutionStructuredData } from '@/entities/clinical-record/model/evolution-schema'
 import type { VitalSigns } from '@/entities/clinical-record/model/vital-signs'
 import { hasMrcContent, normalizeMrcFinding, sumMrcSide } from '@/entities/clinical-record/model/mrc'
 import { MRC_MAX_SIDE_SCORE, MRC_MOVEMENTS } from '@/entities/clinical-record/model/clinical-options'
-import { extractDeficitSummary } from '@/entities/clinical-record/model/summaries'
 import { Badge } from '@/shared/ui/badge'
 import {
   Dialog,
@@ -56,10 +63,7 @@ interface ClinicalRecordDetailDialogProps {
 }
 
 function asAssessment(raw: unknown): AssessmentStructuredData | null {
-  if (!raw || typeof raw !== 'object') return null
-  const data = raw as AssessmentStructuredData
-  if (!data.anamnese || !data.physicalExam) return null
-  return data
+  return normalizeAssessmentData(raw)
 }
 
 function asEvolution(raw: unknown): EvolutionStructuredData | null {
@@ -150,20 +154,64 @@ function MrcBlock({ finding }: { finding: unknown }) {
   )
 }
 
-function AssessmentView({ data }: { data: AssessmentStructuredData }) {
-  const deficits = extractDeficitSummary(data)
+function AssessmentView({
+  data,
+  record,
+}: {
+  data: AssessmentStructuredData
+  record: ClinicalRecord
+}) {
+  const queryClient = useQueryClient()
+  const [complementaryExams, setComplementaryExams] = useState(data.complementaryExams)
   const p = data.personalData
   const address = [p.addressLine1, p.addressLine2, p.city, p.province, p.postalCode]
     .filter(Boolean)
     .join(', ')
+  const sheet = getAssessmentSheet(data.sheetType)
+  const sexLabel =
+    p.sex === 'female' ? pt.clinicalRecord.sexFemale : p.sex === 'male' ? pt.clinicalRecord.sexMale : ''
+  const careLabel =
+    p.careLocation === 'home'
+      ? pt.clinicalRecord.careLocationHome
+      : p.careLocation === 'clinic'
+        ? pt.clinicalRecord.careLocationClinic
+        : ''
+  const professionals =
+    data.anamnese.otherProfessionals.yes == null
+      ? null
+      : data.anamnese.otherProfessionals.yes
+        ? `Sim${data.anamnese.otherProfessionals.detail ? `: ${data.anamnese.otherProfessionals.detail}` : ''}`
+        : 'Não'
+
+  const persistAttachments = async (attachments: AssessmentStructuredData['complementaryExams']['attachments']) => {
+    const next = {
+      ...data,
+      complementaryExams: {
+        ...complementaryExams,
+        attachments,
+      },
+    }
+    setComplementaryExams(next.complementaryExams)
+    await updateClinicalRecord(record.id, {
+      structured_data: next as unknown as Record<string, unknown>,
+      assessment: summarizeAssessment(next),
+      treatment_plan: summarizeTreatmentPlan(next),
+    })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.clinicalRecords(record.patient_id) })
+  }
 
   return (
     <div className="space-y-4">
       <Section title={pt.clinicalRecord.personalData}>
         <Field label={pt.clinicalRecord.fullName} value={p.fullName} />
+        <Field label={pt.clinicalRecord.dateOfBirth} value={p.dateOfBirth} />
+        <Field label={pt.clinicalRecord.age} value={ageFromDateOfBirth(p.dateOfBirth)} />
+        <Field label={pt.clinicalRecord.sex} value={sexLabel} />
+        <Field label={pt.clinicalRecord.profession} value={p.profession} />
+        <Field label={pt.clinicalRecord.medicalDiagnosis} value={p.medicalDiagnosis} />
+        <Field label={pt.clinicalRecord.careLocation} value={careLabel} />
         <Field label={pt.clinicalRecord.phone} value={p.phone} />
         <Field label={pt.clinicalRecord.identity} value={p.identityDocument} />
-        <Field label={pt.clinicalRecord.dateOfBirth} value={p.dateOfBirth} />
         <Field label={pt.clinicalRecord.address} value={address} />
       </Section>
 
@@ -172,7 +220,24 @@ function AssessmentView({ data }: { data: AssessmentStructuredData }) {
         <Field label={pt.clinicalRecord.hda} value={data.anamnese.currentIllnessHistory} />
         <Field label={pt.clinicalRecord.hpp} value={data.anamnese.pastMedicalHistory} />
         <Field label={pt.clinicalRecord.medications} value={data.anamnese.medications} />
+        <Field label={pt.clinicalRecord.comorbidities} value={data.anamnese.comorbidities} />
         <Field label={pt.clinicalRecord.previousSurgeries} value={data.anamnese.previousSurgeries} />
+        <Field label={pt.clinicalRecord.otherProfessionals} value={professionals} />
+      </Section>
+
+      <Section title={pt.clinicalRecord.complementaryExams}>
+        <ComplementaryExamsFields
+          physiotherapistId={record.physiotherapist_id}
+          patientId={record.patient_id}
+          storageKey={complementaryExams.storageKey || record.id}
+          notes={complementaryExams.notes}
+          attachments={complementaryExams.attachments}
+          notesReadOnly
+          onNotesChange={() => undefined}
+          onAttachmentsChange={(attachments) => {
+            void persistAttachments(attachments)
+          }}
+        />
       </Section>
 
       <Section title={pt.clinicalRecord.physicalExam}>
@@ -183,47 +248,16 @@ function AssessmentView({ data }: { data: AssessmentStructuredData }) {
         ))}
       </Section>
 
-      <Section title={pt.clinicalRecord.specificFindings}>
-        {deficits.length ? (
-          <ul className="list-inside list-disc text-sm">
-            {deficits.map((d) => (
-              <li key={d}>{d}</li>
+      {sheet?.blocks.map((block) => {
+        const values = sheetBlockRecord(data.sheetData, sheet.id, block.id)
+        return (
+          <Section key={block.id} title={block.title}>
+            {block.fields.map((field) => (
+              <Field key={field.key} label={field.label} value={values[field.key]} />
             ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-[var(--color-muted-foreground)]">Não informado</p>
-        )}
-        <Field
-          label={pt.clinicalRecord.shortenings}
-          value={
-            data.findings.shorteningsDeformities.yes == null
-              ? null
-              : data.findings.shorteningsDeformities.yes
-                ? `Sim${data.findings.shorteningsDeformities.detail ? `: ${data.findings.shorteningsDeformities.detail}` : ''}`
-                : 'Não'
-          }
-        />
-        <Field
-          label={pt.clinicalRecord.strengthLoss}
-          value={
-            data.findings.muscleStrengthLoss.yes == null
-              ? null
-              : data.findings.muscleStrengthLoss.yes
-                ? `Sim${data.findings.muscleStrengthLoss.detail ? `: ${data.findings.muscleStrengthLoss.detail}` : ''}`
-                : 'Não'
-          }
-        />
-        <Field
-          label={pt.clinicalRecord.mobilityLoss}
-          value={
-            data.findings.mobilityLoss.yes == null
-              ? null
-              : data.findings.mobilityLoss.yes
-                ? `Sim${data.findings.mobilityLoss.detail ? `: ${data.findings.mobilityLoss.detail}` : ''}`
-                : 'Não'
-          }
-        />
-      </Section>
+          </Section>
+        )
+      })}
 
       <Section title={pt.clinicalRecord.therapeuticPlan}>
         <Field label={pt.clinicalRecord.shortTermGoal} value={data.therapeuticPlan.shortTermGoal} />
@@ -300,7 +334,7 @@ export function ClinicalRecordDetailBody({ record }: { record: ClinicalRecord })
   const evolution = asEvolution(record.structured_data)
 
   if (assessment && (type === 'initial_assessment' || type === 'reassessment')) {
-    return <AssessmentView data={assessment} />
+    return <AssessmentView key={record.id} data={assessment} record={record} />
   }
   if (evolution && type === 'evolution') {
     return <EvolutionView data={evolution} />

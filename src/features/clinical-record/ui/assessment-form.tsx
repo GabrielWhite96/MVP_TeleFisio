@@ -1,11 +1,18 @@
+import { useMemo } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClinicalRecord } from '@/entities/clinical-record/api/clinical-record-api'
-import type { AssessmentStructuredData, PhysicalExamFindingKey } from '@/entities/clinical-record/model/assessment-schema'
+import type { AssessmentStructuredData, CareLocation, PatientSex, PhysicalExamFindingKey } from '@/entities/clinical-record/model/assessment-schema'
 import { emptyAssessmentData } from '@/entities/clinical-record/model/defaults'
+import { normalizeAssessmentData, ageFromDateOfBirth } from '@/entities/clinical-record/model/normalize-assessment'
+import {
+  ASSESSMENT_SHEET_OPTIONS,
+  getAssessmentSheet,
+} from '@/entities/clinical-record/model/assessment-sheets'
 import { queryKeys } from '@/shared/api/query-keys'
 import { Button } from '@/shared/ui/button'
 import { Input, Label, Textarea } from '@/shared/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { pt } from '@/shared/config/i18n/pt'
 import { cn } from '@/shared/lib/utils'
 import { isNativeUi } from '@/shared/native'
@@ -20,15 +27,13 @@ import {
   STATIC_BALANCE_OPTIONS,
   DYNAMIC_BALANCE_OPTIONS,
   SPECIAL_TEST_OPTIONS,
-  SHORTENING_DEFORMITY_OPTIONS,
-  STRENGTH_LOSS_MUSCLE_GROUPS,
-  MOBILITY_LOSS_SEGMENTS,
 } from '@/entities/clinical-record/model/clinical-options'
 import { YesNoDetail } from './fields/yes-no-detail'
 import { VitalSignsFields } from './fields/vital-signs-fields'
 import { OptionChecklist } from './fields/option-checklist'
 import { MrcBilateralField } from './fields/mrc-bilateral-field'
 import { FormSection } from './fields/form-section'
+import { ComplementaryExamsFields } from './fields/complementary-exams-fields'
 import { NextEvaluationPicker } from './next-evaluation-picker'
 import { useState } from 'react'
 import type { ClinicalRecordType } from '@/shared/types/database'
@@ -65,9 +70,24 @@ export function AssessmentForm({
   const native = isNativeUi()
   const queryClient = useQueryClient()
   const [nextEvaluationAt, setNextEvaluationAt] = useState<string | null>(null)
+  const initialValues = useMemo(() => {
+    const data = normalizeAssessmentData(defaultValues) ?? defaultValues ?? emptyAssessmentData()
+    if (!data.complementaryExams.storageKey) {
+      return {
+        ...data,
+        complementaryExams: {
+          ...data.complementaryExams,
+          storageKey: crypto.randomUUID(),
+        },
+      }
+    }
+    return data
+  }, [defaultValues])
   const { register, control, handleSubmit, watch, setValue } = useForm<AssessmentStructuredData>({
-    defaultValues: defaultValues ?? emptyAssessmentData(),
+    defaultValues: initialValues,
   })
+
+  const storageKey = watch('complementaryExams.storageKey')
 
   const mutation = useMutation({
     mutationFn: (data: AssessmentStructuredData) =>
@@ -90,6 +110,12 @@ export function AssessmentForm({
       ? pt.clinicalRecord.initialAssessment
       : pt.clinicalRecord.reassessment
 
+  const dateOfBirth = watch('personalData.dateOfBirth')
+  const age = ageFromDateOfBirth(dateOfBirth)
+  const sheetType = watch('sheetType')
+  const sheet = getAssessmentSheet(sheetType)
+  const sheetBlocks = sheet?.blocks ?? []
+
   return (
     <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-5">
       <div className="space-y-1">
@@ -97,6 +123,31 @@ export function AssessmentForm({
         <p className="text-sm text-[var(--color-muted-foreground)]">
           {pt.clinicalRecord.assessmentFormHint}
         </p>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="sheetType">{pt.clinicalRecord.sheetType}</Label>
+        <Controller
+          name="sheetType"
+          control={control}
+          render={({ field }) => (
+            <Select
+              value={field.value || undefined}
+              onValueChange={(value) => field.onChange(value)}
+            >
+              <SelectTrigger id="sheetType">
+                <SelectValue placeholder={pt.common.select} />
+              </SelectTrigger>
+              <SelectContent>
+                {ASSESSMENT_SHEET_OPTIONS.map((option) => (
+                  <SelectItem key={option.id} value={option.id}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        />
       </div>
 
       <FormSection
@@ -110,36 +161,62 @@ export function AssessmentForm({
             <Input id="fullName" {...register('personalData.fullName')} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="phone">{pt.clinicalRecord.phone}</Label>
-            <Input id="phone" {...register('personalData.phone')} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="identity">{pt.clinicalRecord.identity}</Label>
-            <Input id="identity" placeholder="000.000.000-00" {...register('personalData.identityDocument')} />
-          </div>
-          <div className="space-y-1.5">
             <Label htmlFor="dob">{pt.clinicalRecord.dateOfBirth}</Label>
             <Input id="dob" type="date" {...register('personalData.dateOfBirth')} />
           </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="age">{pt.clinicalRecord.age}</Label>
+            <Input id="age" value={age} readOnly tabIndex={-1} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="sex">{pt.clinicalRecord.sex}</Label>
+            <Controller
+              name="personalData.sex"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  value={field.value || undefined}
+                  onValueChange={(value) => field.onChange(value as PatientSex)}
+                >
+                  <SelectTrigger id="sex">
+                    <SelectValue placeholder={pt.common.select} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="female">{pt.clinicalRecord.sexFemale}</SelectItem>
+                    <SelectItem value="male">{pt.clinicalRecord.sexMale}</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="profession">{pt.clinicalRecord.profession}</Label>
+            <Input id="profession" {...register('personalData.profession')} />
+          </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="addr1">{pt.clinicalRecord.address}</Label>
-            <Input id="addr1" {...register('personalData.addressLine1')} />
+            <Label htmlFor="medicalDiagnosis">{pt.clinicalRecord.medicalDiagnosis}</Label>
+            <Input id="medicalDiagnosis" {...register('personalData.medicalDiagnosis')} />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="addr2">{pt.clinicalRecord.addressLine2}</Label>
-            <Input id="addr2" {...register('personalData.addressLine2')} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="city">{pt.clinicalRecord.city}</Label>
-            <Input id="city" {...register('personalData.city')} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="province">{pt.clinicalRecord.province}</Label>
-            <Input id="province" {...register('personalData.province')} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="postal">{pt.clinicalRecord.postalCode}</Label>
-            <Input id="postal" {...register('personalData.postalCode')} />
+            <Label htmlFor="careLocation">{pt.clinicalRecord.careLocation}</Label>
+            <Controller
+              name="personalData.careLocation"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  value={field.value || undefined}
+                  onValueChange={(value) => field.onChange(value as CareLocation)}
+                >
+                  <SelectTrigger id="careLocation">
+                    <SelectValue placeholder={pt.common.select} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="home">{pt.clinicalRecord.careLocationHome}</SelectItem>
+                    <SelectItem value="clinic">{pt.clinicalRecord.careLocationClinic}</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </div>
         </div>
       </FormSection>
@@ -156,6 +233,7 @@ export function AssessmentForm({
               ['anamnese.currentIllnessHistory', pt.clinicalRecord.hda],
               ['anamnese.pastMedicalHistory', pt.clinicalRecord.hpp],
               ['anamnese.medications', pt.clinicalRecord.medications],
+              ['anamnese.comorbidities', pt.clinicalRecord.comorbidities],
               ['anamnese.previousSurgeries', pt.clinicalRecord.previousSurgeries],
             ] as const
           ).map(([name, label]) => (
@@ -164,11 +242,37 @@ export function AssessmentForm({
               <Textarea id={name} rows={2} {...register(name)} />
             </div>
           ))}
+          <YesNoDetail
+            label={pt.clinicalRecord.otherProfessionals}
+            yes={watch('anamnese.otherProfessionals.yes')}
+            detail={watch('anamnese.otherProfessionals.detail')}
+            detailPlaceholder={pt.clinicalRecord.otherProfessionalsDetail}
+            onYesChange={(v) => setValue('anamnese.otherProfessionals.yes', v)}
+            onDetailChange={(v) => setValue('anamnese.otherProfessionals.detail', v)}
+          />
         </div>
       </FormSection>
 
       <FormSection
         step={3}
+        title={pt.clinicalRecord.complementaryExams}
+        description={pt.clinicalRecord.complementaryExamsHint}
+      >
+        <ComplementaryExamsFields
+          physiotherapistId={physiotherapistId}
+          patientId={patientId}
+          storageKey={storageKey || 'pending'}
+          notes={watch('complementaryExams.notes') ?? ''}
+          attachments={watch('complementaryExams.attachments') ?? []}
+          onNotesChange={(notes) => setValue('complementaryExams.notes', notes, { shouldDirty: true })}
+          onAttachmentsChange={(attachments) =>
+            setValue('complementaryExams.attachments', attachments, { shouldDirty: true })
+          }
+        />
+      </FormSection>
+
+      <FormSection
+        step={4}
         title={pt.clinicalRecord.physicalExam}
         description={pt.clinicalRecord.physicalExamHint}
       >
@@ -217,60 +321,24 @@ export function AssessmentForm({
         </div>
       </FormSection>
 
-      <FormSection
-        step={4}
-        title={pt.clinicalRecord.specificFindings}
-        description={pt.clinicalRecord.specificFindingsHint}
-      >
-        <div className="space-y-4">
-          <YesNoDetail
-            label={pt.clinicalRecord.shortenings}
-            yes={watch('findings.shorteningsDeformities.yes')}
-            detail={watch('findings.shorteningsDeformities.detail')}
-            onYesChange={(v) => setValue('findings.shorteningsDeformities.yes', v)}
-            onDetailChange={(v) => setValue('findings.shorteningsDeformities.detail', v)}
-          />
-          {watch('findings.shorteningsDeformities.yes') && (
-            <OptionChecklist
-              options={SHORTENING_DEFORMITY_OPTIONS}
-              selected={watch('findings.shorteningsDeformities.items') ?? []}
-              onChange={(next) => setValue('findings.shorteningsDeformities.items', next)}
-            />
-          )}
-          <YesNoDetail
-            label={pt.clinicalRecord.strengthLoss}
-            yes={watch('findings.muscleStrengthLoss.yes')}
-            detail={watch('findings.muscleStrengthLoss.detail')}
-            detailPlaceholder={pt.clinicalRecord.whichMuscleGroup}
-            onYesChange={(v) => setValue('findings.muscleStrengthLoss.yes', v)}
-            onDetailChange={(v) => setValue('findings.muscleStrengthLoss.detail', v)}
-          />
-          {watch('findings.muscleStrengthLoss.yes') && (
-            <OptionChecklist
-              options={STRENGTH_LOSS_MUSCLE_GROUPS}
-              selected={watch('findings.muscleStrengthLoss.items') ?? []}
-              onChange={(next) => setValue('findings.muscleStrengthLoss.items', next)}
-            />
-          )}
-          <YesNoDetail
-            label={pt.clinicalRecord.mobilityLoss}
-            yes={watch('findings.mobilityLoss.yes')}
-            detail={watch('findings.mobilityLoss.detail')}
-            onYesChange={(v) => setValue('findings.mobilityLoss.yes', v)}
-            onDetailChange={(v) => setValue('findings.mobilityLoss.detail', v)}
-          />
-          {watch('findings.mobilityLoss.yes') && (
-            <OptionChecklist
-              options={MOBILITY_LOSS_SEGMENTS}
-              selected={watch('findings.mobilityLoss.items') ?? []}
-              onChange={(next) => setValue('findings.mobilityLoss.items', next)}
-            />
-          )}
-        </div>
-      </FormSection>
+      {sheetBlocks.map((block, index) => (
+        <FormSection key={block.id} step={5 + index} title={block.title}>
+          <div className="space-y-4">
+            {block.fields.map((field) => {
+              const name = `sheetData.${sheet!.id}.${block.id}.${field.key}` as const
+              return (
+                <div key={field.key} className="space-y-1.5">
+                  <Label htmlFor={name}>{field.label}</Label>
+                  <Textarea id={name} rows={2} {...register(name as never)} />
+                </div>
+              )
+            })}
+          </div>
+        </FormSection>
+      ))}
 
       <FormSection
-        step={5}
+        step={5 + sheetBlocks.length}
         title={pt.clinicalRecord.therapeuticPlan}
         description={pt.clinicalRecord.therapeuticPlanHint}
       >

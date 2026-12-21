@@ -9,15 +9,13 @@ import {
 import { getPatientWithProfile } from '@/entities/patient/api/patient-api'
 import type { AssessmentStructuredData } from '@/entities/clinical-record/model/assessment-schema'
 import { emptyAssessmentData } from '@/entities/clinical-record/model/defaults'
+import { normalizeAssessmentData } from '@/entities/clinical-record/model/normalize-assessment'
 import { queryKeys } from '@/shared/api/query-keys'
 
 export type RecordMode = 'initial' | 'evolution' | 'reassessment'
 
 function parseAssessment(raw: unknown): AssessmentStructuredData | null {
-  if (!raw || typeof raw !== 'object') return null
-  const data = raw as AssessmentStructuredData
-  if (!data.anamnese || !data.physicalExam) return null
-  return data
+  return normalizeAssessmentData(raw)
 }
 
 export function useClinicalRecordWorkspace(patientId: string) {
