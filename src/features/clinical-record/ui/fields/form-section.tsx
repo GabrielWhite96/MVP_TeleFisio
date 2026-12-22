@@ -52,7 +52,7 @@ export function FormSection({
           strokeWidth={1.5}
         />
       </summary>
-      <div className="space-y-4 border-t border-[var(--color-border)] px-4 py-4 sm:px-5 sm:py-5">{children}</div>
+      <div className="assessment-section-body space-y-4 border-t border-[var(--color-border)] px-4 py-3 sm:px-5 sm:py-4">{children}</div>
     </details>
   )
 }

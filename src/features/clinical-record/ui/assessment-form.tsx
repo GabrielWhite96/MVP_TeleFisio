@@ -1,5 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useMemo, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClinicalRecord } from '@/entities/clinical-record/api/clinical-record-api'
@@ -88,29 +87,12 @@ function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-const ASSESSMENT_FORM_ID = 'assessment-record-form'
-
-function findAssessmentScroller(section: HTMLElement) {
-  const host = section.closest('.assessment-scroll-host')
-  if (host instanceof HTMLElement) {
-    const pane = [...host.children].find(
-      (child) =>
-        child instanceof HTMLElement &&
-        !child.classList.contains('assessment-save-bar') &&
-        child.contains(section)
-    )
-    if (pane instanceof HTMLElement) return pane
-  }
-  const fallback = section.closest('.app-main, .mp-shell-main')
-  return fallback instanceof HTMLElement ? fallback : null
-}
-
 function scrollSectionIntoView(id: string) {
   const section = document.getElementById(id)
   if (!section) return
-  const scroller = findAssessmentScroller(section)
+  const scroller = section.closest('.app-main, .mp-shell-main')
   const behavior = prefersReducedMotion() ? 'auto' : 'smooth'
-  if (!scroller) {
+  if (!(scroller instanceof HTMLElement)) {
     section.scrollIntoView({ behavior, block: 'start' })
     return
   }
@@ -130,19 +112,7 @@ export function AssessmentForm({
   onSuccess,
 }: AssessmentFormProps) {
   const native = isNativeUi()
-  const formRef = useRef<HTMLFormElement>(null)
-  const [saveHost, setSaveHost] = useState<HTMLElement | null>(null)
   const queryClient = useQueryClient()
-
-  useLayoutEffect(() => {
-    const host = formRef.current?.closest('.app-main, .mp-shell-main')
-    if (!(host instanceof HTMLElement)) return
-    host.classList.add('assessment-scroll-host')
-    setSaveHost(host)
-    return () => {
-      host.classList.remove('assessment-scroll-host')
-    }
-  }, [])
   const [nextEvaluationAt, setNextEvaluationAt] = useState<string | null>(null)
   const [openSections, setOpenSections] = useState(INITIAL_OPEN)
   const lockedType = isAssessmentSheetType(lockedSheetType) ? lockedSheetType : ''
@@ -235,7 +205,6 @@ export function AssessmentForm({
       )}
       <FormSubmitButton
         type="submit"
-        form={ASSESSMENT_FORM_ID}
         disabled={mutation.isPending}
         className={cn('sm:min-w-44', native && 'w-full')}
       >
@@ -256,10 +225,8 @@ export function AssessmentForm({
 
   return (
     <form
-      ref={formRef}
-      id={ASSESSMENT_FORM_ID}
       onSubmit={handleSubmit((d) => mutation.mutate(d))}
-      className={cn('assessment-sheet flex flex-col gap-4', native && 'assessment-sheet-native')}
+      className={cn('assessment-sheet flex flex-col gap-3', native && 'assessment-sheet-native')}
     >
       <div className="space-y-1">
         <h2 className="font-display text-xl font-medium tracking-tight">{title}</h2>
@@ -314,7 +281,7 @@ export function AssessmentForm({
         open={openSections.personal}
         onOpenChange={(open) => setSectionOpen('personal', open)}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="fullName">{pt.clinicalRecord.fullName}</Label>
             <Input id="fullName" {...register('personalData.fullName')} />
@@ -535,7 +502,7 @@ export function AssessmentForm({
         </div>
       </FormSection>
 
-      {saveHost ? createPortal(saveBar, saveHost) : saveBar}
+      {saveBar}
     </form>
   )
 }

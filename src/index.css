@@ -1484,43 +1484,47 @@ html.is-native main {
   padding-bottom: 0.5rem;
 }
 
-/* Keep the save bar outside the scrolling pane so fields never pass under it. */
-.app-main.assessment-scroll-host,
-.mobile-physio-shell .mp-shell-main.assessment-scroll-host {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.assessment-scroll-host > :not(.assessment-save-bar):nth-last-child(2) {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+.app-main:has(.assessment-sheet) {
   scroll-padding-top: 4.5rem;
+  scroll-padding-bottom: 1.25rem;
 }
 
-.assessment-scroll-host > .assessment-save-bar {
-  flex: none;
-  position: static;
+@media (min-width: 768px) {
+  .app-main:has(.assessment-sheet) {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+}
+
+.mobile-physio-shell .mp-shell-main:has(.assessment-sheet) {
+  scroll-padding-top: 4.5rem;
+  scroll-padding-bottom: 1rem;
+}
+
+/* The records scroller ends above the floating tabs, so a field is not sliced by that band. */
+.mobile-physio-shell .mp-shell-main:has(.assessment-sheet):has(+ .mp-floating-tab-bar) {
+  /* Main already stops short of the shell edge. Reserve only the tab band that still overlaps it. */
+  margin-bottom: calc(var(--mp-tab-bottom) + 0.5rem);
+  padding-bottom: 0.75rem;
 }
 
 .mobile-physio-shell .assessment-section-map {
   background: color-mix(in oklab, white 94%, var(--color-secondary) 6%);
 }
 
+.assessment-sheet .assessment-section-body {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+/* The save bar stays in the document flow, after the last field. */
+.assessment-save-bar {
+  position: static;
+}
+
 .assessment-save-bar-native {
   margin-inline: -0.25rem;
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-}
-
-/* Floating tabs overlay the shell. Keep the save bar above that band. */
-.mobile-physio-shell .mp-shell-main.assessment-scroll-host:has(+ .mp-floating-tab-bar) {
-  padding-bottom: 0;
-}
-
-.mobile-physio-shell .mp-shell-main.assessment-scroll-host:has(+ .mp-floating-tab-bar) > .assessment-save-bar-native {
-  padding-bottom: var(--mp-content-pad-bottom);
 }
 
 /* MRC bilateral field */
