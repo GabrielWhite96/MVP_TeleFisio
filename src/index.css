@@ -1480,18 +1480,29 @@ html.is-native main {
   color: var(--color-muted-foreground);
 }
 
-.app-main:has(.assessment-sheet) {
-  scroll-padding-top: 4.5rem;
-  scroll-padding-bottom: 6.5rem;
-}
-
 .assessment-sheet-native {
   padding-bottom: 0.5rem;
 }
 
-.mobile-physio-shell .mp-shell-main:has(.assessment-sheet) {
+/* Keep the save bar outside the scrolling pane so fields never pass under it. */
+.app-main.assessment-scroll-host,
+.mobile-physio-shell .mp-shell-main.assessment-scroll-host {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.assessment-scroll-host > :not(.assessment-save-bar):nth-last-child(2) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   scroll-padding-top: 4.5rem;
-  scroll-padding-bottom: 8.5rem;
+}
+
+.assessment-scroll-host > .assessment-save-bar {
+  flex: none;
+  position: static;
 }
 
 .mobile-physio-shell .assessment-section-map {
@@ -1503,14 +1514,13 @@ html.is-native main {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
-.mobile-physio-shell .assessment-save-bar-native {
-  bottom: 0;
+/* Floating tabs overlay the shell. Keep the save bar above that band. */
+.mobile-physio-shell .mp-shell-main.assessment-scroll-host:has(+ .mp-floating-tab-bar) {
+  padding-bottom: 0;
 }
 
-/* The shell keeps tab clearance as main padding. Pull the save bar into that
-   band so fields do not show between the bar and the floating tabs. */
-.mobile-physio-shell .mp-shell-main:has(+ .mp-floating-tab-bar) .assessment-save-bar-native {
-  bottom: -3.5rem;
+.mobile-physio-shell .mp-shell-main.assessment-scroll-host:has(+ .mp-floating-tab-bar) > .assessment-save-bar-native {
+  padding-bottom: var(--mp-content-pad-bottom);
 }
 
 /* MRC bilateral field */

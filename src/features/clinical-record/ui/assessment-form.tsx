@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useForm, Controller } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClinicalRecord } from '@/entities/clinical-record/api/clinical-record-api'
@@ -87,12 +88,29 @@ function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
+const ASSESSMENT_FORM_ID = 'assessment-record-form'
+
+function findAssessmentScroller(section: HTMLElement) {
+  const host = section.closest('.assessment-scroll-host')
+  if (host instanceof HTMLElement) {
+    const pane = [...host.children].find(
+      (child) =>
+        child instanceof HTMLElement &&
+        !child.classList.contains('assessment-save-bar') &&
+        child.contains(section)
+    )
+    if (pane instanceof HTMLElement) return pane
+  }
+  const fallback = section.closest('.app-main, .mp-shell-main')
+  return fallback instanceof HTMLElement ? fallback : null
+}
+
 function scrollSectionIntoView(id: string) {
   const section = document.getElementById(id)
   if (!section) return
-  const scroller = section.closest('.app-main, .mp-shell-main')
+  const scroller = findAssessmentScroller(section)
   const behavior = prefersReducedMotion() ? 'auto' : 'smooth'
-  if (!(scroller instanceof HTMLElement)) {
+  if (!scroller) {
     section.scrollIntoView({ behavior, block: 'start' })
     return
   }
@@ -112,7 +130,19 @@ export function AssessmentForm({
   onSuccess,
 }: AssessmentFormProps) {
   const native = isNativeUi()
+  const formRef = useRef<HTMLFormElement>(null)
+  const [saveHost, setSaveHost] = useState<HTMLElement | null>(null)
   const queryClient = useQueryClient()
+
+  useLayoutEffect(() => {
+    const host = formRef.current?.closest('.app-main, .mp-shell-main')
+    if (!(host instanceof HTMLElement)) return
+    host.classList.add('assessment-scroll-host')
+    setSaveHost(host)
+    return () => {
+      host.classList.remove('assessment-scroll-host')
+    }
+  }, [])
   const [nextEvaluationAt, setNextEvaluationAt] = useState<string | null>(null)
   const [openSections, setOpenSections] = useState(INITIAL_OPEN)
   const lockedType = isAssessmentSheetType(lockedSheetType) ? lockedSheetType : ''
@@ -189,6 +219,31 @@ export function AssessmentForm({
     setOpenSections((current) => (current[key] === open ? current : { ...current, [key]: open }))
   }
 
+  const saveBar = (
+    <div
+      className={cn(
+        'assessment-save-bar z-10 flex flex-col gap-2 border-t border-[var(--color-border)] bg-[var(--color-card)] px-1 py-3 sm:flex-row sm:items-center sm:justify-between',
+        native && 'assessment-save-bar-native'
+      )}
+    >
+      {mutation.error ? (
+        <p className="text-sm text-[var(--color-destructive)]">{(mutation.error as Error).message}</p>
+      ) : (
+        <p className="text-sm text-[var(--color-muted-foreground)]">
+          {pt.clinicalRecord.saveHint}
+        </p>
+      )}
+      <FormSubmitButton
+        type="submit"
+        form={ASSESSMENT_FORM_ID}
+        disabled={mutation.isPending}
+        className={cn('sm:min-w-44', native && 'w-full')}
+      >
+        {mutation.isPending ? pt.common.loading : pt.clinicalRecord.saveRecord}
+      </FormSubmitButton>
+    </div>
+  )
+
   const openSectionFromMap = (id: string) => {
     const entry = (Object.entries(SECTION_IDS) as Array<[SectionKey, string]>).find(([, value]) => value === id)
     if (entry) setSectionOpen(entry[0], true)
@@ -201,6 +256,8 @@ export function AssessmentForm({
 
   return (
     <form
+      ref={formRef}
+      id={ASSESSMENT_FORM_ID}
       onSubmit={handleSubmit((d) => mutation.mutate(d))}
       className={cn('assessment-sheet flex flex-col gap-4', native && 'assessment-sheet-native')}
     >
@@ -478,27 +535,7 @@ export function AssessmentForm({
         </div>
       </FormSection>
 
-      <div
-        className={cn(
-          'assessment-save-bar sticky z-10 flex flex-col gap-2 border-t border-[var(--color-border)] bg-[var(--color-card)] px-1 py-3 sm:flex-row sm:items-center sm:justify-between',
-          native ? 'assessment-save-bar-native bottom-0' : 'bottom-0'
-        )}
-      >
-        {mutation.error ? (
-          <p className="text-sm text-[var(--color-destructive)]">{(mutation.error as Error).message}</p>
-        ) : (
-          <p className="text-sm text-[var(--color-muted-foreground)]">
-            {pt.clinicalRecord.saveHint}
-          </p>
-        )}
-        <FormSubmitButton
-          type="submit"
-          disabled={mutation.isPending}
-          className={cn('sm:min-w-44', native && 'w-full')}
-        >
-          {mutation.isPending ? pt.common.loading : pt.clinicalRecord.saveRecord}
-        </FormSubmitButton>
-      </div>
+      {saveHost ? createPortal(saveBar, saveHost) : saveBar}
     </form>
   )
 }
