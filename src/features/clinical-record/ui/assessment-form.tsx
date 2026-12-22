@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClinicalRecord } from '@/entities/clinical-record/api/clinical-record-api'
@@ -102,6 +102,32 @@ function scrollSectionIntoView(id: string) {
   scroller.scrollTo({ top: Math.max(0, top), behavior })
 }
 
+function visibleScrollerBottom(scroller: HTMLElement) {
+  const scrollerBottom = scroller.getBoundingClientRect().bottom
+  const tabs = document.querySelector('.mp-floating-tab-bar')
+  if (!(tabs instanceof HTMLElement)) return scrollerBottom
+  return Math.min(scrollerBottom, tabs.getBoundingClientRect().top)
+}
+
+function keepFocusedFieldVisible(target: HTMLElement) {
+  const scroller = target.closest('.app-main, .mp-shell-main')
+  if (!(scroller instanceof HTMLElement)) return
+  const field = target.closest('.space-y-1\\.5, .space-y-1') ?? target
+  const box = field.getBoundingClientRect()
+  const scrollerTop = scroller.getBoundingClientRect().top
+  const limit = visibleScrollerBottom(scroller)
+  const topGap = 72
+  const bottomGap = 16
+  const behavior = prefersReducedMotion() ? 'auto' : 'smooth'
+  if (box.bottom > limit - bottomGap) {
+    scroller.scrollBy({ top: box.bottom - (limit - bottomGap), behavior })
+    return
+  }
+  if (box.top < scrollerTop + topGap) {
+    scroller.scrollBy({ top: box.top - (scrollerTop + topGap), behavior })
+  }
+}
+
 export function AssessmentForm({
   physiotherapistId,
   patientId,
@@ -112,7 +138,21 @@ export function AssessmentForm({
   onSuccess,
 }: AssessmentFormProps) {
   const native = isNativeUi()
+  const formRef = useRef<HTMLFormElement>(null)
   const queryClient = useQueryClient()
+
+  useEffect(() => {
+    const form = formRef.current
+    if (!form) return
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target
+      if (!(target instanceof HTMLElement)) return
+      if (!target.matches('input, textarea, select, button, [role="combobox"]')) return
+      window.requestAnimationFrame(() => keepFocusedFieldVisible(target))
+    }
+    form.addEventListener('focusin', onFocusIn)
+    return () => form.removeEventListener('focusin', onFocusIn)
+  }, [])
   const [nextEvaluationAt, setNextEvaluationAt] = useState<string | null>(null)
   const [openSections, setOpenSections] = useState(INITIAL_OPEN)
   const lockedType = isAssessmentSheetType(lockedSheetType) ? lockedSheetType : ''
@@ -225,24 +265,29 @@ export function AssessmentForm({
 
   return (
     <form
+      ref={formRef}
       onSubmit={handleSubmit((d) => mutation.mutate(d))}
-      className={cn('assessment-sheet flex flex-col gap-3', native && 'assessment-sheet-native')}
+      className={cn('assessment-sheet flex flex-col gap-3', native && 'assessment-sheet-native gap-2')}
     >
       <div className="space-y-1">
         <h2 className="font-display text-xl font-medium tracking-tight">{title}</h2>
-        <p className="text-sm text-[var(--color-muted-foreground)]">
-          {pt.clinicalRecord.assessmentFormHint}
-        </p>
+        {native ? null : (
+          <p className="text-sm text-[var(--color-muted-foreground)]">
+            {pt.clinicalRecord.assessmentFormHint}
+          </p>
+        )}
       </div>
 
-      <div className="space-y-1.5 rounded-[0.875rem] border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3">
+      <div className="assessment-sheet-type space-y-1.5 rounded-[0.875rem] border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3">
         <Label htmlFor="sheetType">{pt.clinicalRecord.sheetType}</Label>
         {lockedType ? (
           <p id="sheetType" className="text-sm text-[var(--color-foreground)]">
             {getAssessmentSheet(lockedType)?.label}
-            <span className="mt-0.5 block text-xs text-[var(--color-muted-foreground)]">
-              {pt.clinicalRecord.sheetTypeLocked}
-            </span>
+            {native ? null : (
+              <span className="mt-0.5 block text-xs text-[var(--color-muted-foreground)]">
+                {pt.clinicalRecord.sheetTypeLocked}
+              </span>
+            )}
           </p>
         ) : (
           <Controller
@@ -281,7 +326,7 @@ export function AssessmentForm({
         open={openSections.personal}
         onOpenChange={(open) => setSectionOpen('personal', open)}
       >
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className={cn('grid gap-3 sm:grid-cols-2', native && 'gap-2')}>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="fullName">{pt.clinicalRecord.fullName}</Label>
             <Input id="fullName" {...register('personalData.fullName')} />

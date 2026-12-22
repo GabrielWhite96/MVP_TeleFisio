@@ -272,7 +272,7 @@ function PatientHubSectionScreen({
     <div
       className={cn(
         'mx-auto flex w-full max-w-lg flex-col px-4 pt-1',
-        sectionId === 'records' ? 'gap-2 pb-4' : 'gap-4 pb-24'
+        sectionId === 'records' ? 'gap-1.5 pb-3' : 'gap-4 pb-24'
       )}
     >
       <header className="space-y-1">

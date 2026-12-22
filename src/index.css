@@ -1484,6 +1484,20 @@ html.is-native main {
   padding-bottom: 0.5rem;
 }
 
+.assessment-sheet-native .assessment-sheet-type {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.assessment-sheet-native .assessment-section-map {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.assessment-sheet-native details > summary p {
+  display: none;
+}
+
 .app-main:has(.assessment-sheet) {
   scroll-padding-top: 4.5rem;
   scroll-padding-bottom: 1.25rem;
@@ -1498,14 +1512,14 @@ html.is-native main {
 
 .mobile-physio-shell .mp-shell-main:has(.assessment-sheet) {
   scroll-padding-top: 4.5rem;
-  scroll-padding-bottom: 1rem;
+  scroll-padding-bottom: 1.25rem;
 }
 
-/* The records scroller ends above the floating tabs, so a field is not sliced by that band. */
+/* End the records scroller above the floating tabs, including the glass edge. */
 .mobile-physio-shell .mp-shell-main:has(.assessment-sheet):has(+ .mp-floating-tab-bar) {
-  /* Main already stops short of the shell edge. Reserve only the tab band that still overlaps it. */
-  margin-bottom: calc(var(--mp-tab-bottom) + 0.5rem);
+  margin-bottom: var(--mp-content-pad-bottom);
   padding-bottom: 0.75rem;
+  scroll-padding-bottom: 1.25rem;
 }
 
 .mobile-physio-shell .assessment-section-map {
@@ -1515,6 +1529,16 @@ html.is-native main {
 .assessment-sheet .assessment-section-body {
   padding-top: 0.75rem;
   padding-bottom: 0.75rem;
+}
+
+.assessment-sheet-native .assessment-section-body {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.assessment-sheet-native details > summary {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
 }
 
 /* The save bar stays in the document flow, after the last field. */

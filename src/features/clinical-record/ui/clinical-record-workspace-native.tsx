@@ -74,9 +74,6 @@ export function ClinicalRecordWorkspaceNative({
         <div className="space-y-2">
           {hasInitialQuery.data ? (
             <div className="space-y-1.5">
-              <p className="text-sm text-[var(--color-muted-foreground)]">
-                {pt.clinicalRecord.registerTypeHint}
-              </p>
               <MobileSegmented
                 label={pt.clinicalRecord.registerTypeHint}
                 value={mode === 'reassessment' ? 'reassessment' : 'evolution'}
