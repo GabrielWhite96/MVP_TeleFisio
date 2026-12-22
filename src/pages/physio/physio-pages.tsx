@@ -21,6 +21,7 @@ import { PhysioNotificationsMobile } from '@/features/notifications/ui/physio-no
 import { hasInitialAssessment } from '@/entities/clinical-record/api/clinical-record-api'
 import { AppointmentSession } from '@/features/appointment-session/ui/appointment-session'
 import { ClinicalRecordWorkspace } from '@/features/clinical-record/ui/clinical-record-workspace'
+import { ClinicalRecordWorkspaceNative } from '@/features/clinical-record/ui/clinical-record-workspace-native'
 import { AssignExerciseForm, PatientExerciseList } from '@/features/exercises/ui/exercise-components'
 import { ExerciseLibraryEditor } from '@/features/exercises/ui/exercise-library-editor'
 import { TreatmentPlanForm } from '@/features/treatment-plan/ui/treatment-plan-form'
@@ -1084,11 +1085,19 @@ export function PhysioAppointmentDetailPage() {
 
   const recordAfterSession =
     physioQuery.data && query.data.status === 'completed' ? (
-      <ClinicalRecordWorkspace
-        appointmentId={query.data.id}
-        physiotherapistId={physioQuery.data.id}
-        patientId={query.data.patient_id}
-      />
+      isNativeUi() ? (
+        <ClinicalRecordWorkspaceNative
+          appointmentId={query.data.id}
+          physiotherapistId={physioQuery.data.id}
+          patientId={query.data.patient_id}
+        />
+      ) : (
+        <ClinicalRecordWorkspace
+          appointmentId={query.data.id}
+          physiotherapistId={physioQuery.data.id}
+          patientId={query.data.patient_id}
+        />
+      )
     ) : null
 
   if (isNativeUi()) {

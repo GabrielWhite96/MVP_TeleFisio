@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type {
   MrcFinding,
   NeurofunctionalSheetData,
@@ -48,9 +49,29 @@ function sheetOf(value: NeurofunctionalSheetData | undefined): NeurofunctionalSh
 function LegacyNote({ text }: { text: string }) {
   if (!text.trim()) return null
   return (
-    <p className="rounded-md bg-[var(--color-muted)]/40 px-3 py-2 text-sm text-[var(--color-muted-foreground)]">
+    <p className="rounded-[0.625rem] bg-[var(--color-muted)]/40 px-3 py-2 text-sm text-[var(--color-muted-foreground)]">
       {pt.clinicalRecord.previousSheetNotes}: {text}
     </p>
+  )
+}
+
+function SheetGroup({
+  title,
+  action,
+  children,
+}: {
+  title: string
+  action?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <section className="assessment-subgroup space-y-3 border-t border-[var(--color-border)] pt-5 first:border-t-0 first:pt-0">
+      <div className="flex items-center gap-2">
+        <h4 className="text-sm font-medium text-[var(--color-foreground)]">{title}</h4>
+        {action}
+      </div>
+      {children}
+    </section>
   )
 }
 
@@ -165,9 +186,8 @@ export function NeurofunctionalSheetFields({
   }
 
   return (
-    <div className="space-y-6">
-      <section className="space-y-3">
-        <h4 className="text-sm font-semibold">{pt.clinicalRecord.glasgowTitle}</h4>
+    <div className="space-y-5">
+      <SheetGroup title={pt.clinicalRecord.glasgowTitle}>
         <LegacyNote text={n.consciousness.legacyNotes} />
         <ChoicePills
           label={pt.clinicalRecord.glasgowEye}
@@ -202,14 +222,22 @@ export function NeurofunctionalSheetFields({
             })
           }
         />
-        <p className="rounded-lg bg-[var(--color-muted)]/40 px-3 py-2 text-sm" aria-live="polite">
-          <span className="font-medium">{pt.clinicalRecord.glasgowTotal}: </span>
-          <span className="tabular-nums">{total ?? pt.clinicalRecord.glasgowTotalPending}</span>
-        </p>
-      </section>
+        <div
+          className="flex items-end justify-between gap-3 rounded-[0.625rem] border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-3"
+          aria-live="polite"
+        >
+          <span className="text-sm text-[var(--color-muted-foreground)]">{pt.clinicalRecord.glasgowTotal}</span>
+          {total == null ? (
+            <span className="text-sm text-[var(--color-muted-foreground)]">{pt.clinicalRecord.glasgowTotalPending}</span>
+          ) : (
+            <span className="font-display text-2xl font-medium tabular-nums tracking-tight text-[var(--color-foreground)]">
+              {total}
+            </span>
+          )}
+        </div>
+      </SheetGroup>
 
-      <section className="space-y-3">
-        <h4 className="text-sm font-semibold">Avaliação Motora</h4>
+      <SheetGroup title="Avaliação Motora">
         <LegacyNote text={n.motor.legacyNotes} />
         <ChoicePills
           label={pt.clinicalRecord.motorTone}
@@ -247,10 +275,9 @@ export function NeurofunctionalSheetFields({
             patch({ ...sheet, neurological: { ...n, motor: { ...n.motor, otherCompartments } } })
           }
         />
-      </section>
+      </SheetGroup>
 
-      <section className="space-y-3">
-        <h4 className="text-sm font-semibold">ADM</h4>
+      <SheetGroup title="ADM">
         <LegacyNote text={n.rom.legacyNotes} />
         <NotesField
           label={pt.clinicalRecord.romFindings}
@@ -285,10 +312,9 @@ export function NeurofunctionalSheetFields({
             }
           />
         ) : null}
-      </section>
+      </SheetGroup>
 
-      <section className="space-y-3">
-        <h4 className="text-sm font-semibold">Avaliação Sensitiva</h4>
+      <SheetGroup title="Avaliação Sensitiva">
         <LegacyNote text={n.sensory.legacyNotes} />
         <ChoicePills
           label={pt.clinicalRecord.sensorySuperficial}
@@ -364,11 +390,11 @@ export function NeurofunctionalSheetFields({
             }
           />
         ) : null}
-      </section>
+      </SheetGroup>
 
-      <section className="space-y-3">
-        <div className="flex items-center gap-2">
-          <h4 className="text-sm font-semibold">{pt.clinicalRecord.deepReflexes}</h4>
+      <SheetGroup
+        title={pt.clinicalRecord.deepReflexes}
+        action={
           <FieldHelp label={pt.clinicalRecord.deepReflexesHelpAria}>
             <ul className="space-y-1">
               {DEEP_REFLEXES.map((reflex) => (
@@ -378,7 +404,8 @@ export function NeurofunctionalSheetFields({
               ))}
             </ul>
           </FieldHelp>
-        </div>
+        }
+      >
         <LegacyNote text={n.reflexes.legacyNotes} />
         {DEEP_REFLEXES.map((reflex) => (
           <BilateralReflexRow
@@ -457,10 +484,9 @@ export function NeurofunctionalSheetFields({
             }
           />
         ) : null}
-      </section>
+      </SheetGroup>
 
-      <section className="space-y-3">
-        <h4 className="text-sm font-semibold">Equilíbrio e Coordenação</h4>
+      <SheetGroup title="Equilíbrio e Coordenação">
         <LegacyNote text={n.balanceCoordination.legacyNotes} />
         {(
           [
@@ -580,10 +606,9 @@ export function NeurofunctionalSheetFields({
             })
           }
         />
-      </section>
+      </SheetGroup>
 
-      <section className="space-y-3">
-        <h4 className="text-sm font-semibold">Avaliação Funcional</h4>
+      <SheetGroup title="Avaliação Funcional">
         <LegacyNote text={n.functional.legacyNotes} />
         {(
           [
@@ -708,10 +733,9 @@ export function NeurofunctionalSheetFields({
             })
           }
         />
-      </section>
+      </SheetGroup>
 
-      <section className="space-y-3">
-        <h4 className="text-sm font-semibold">Avaliação da Marcha</h4>
+      <SheetGroup title="Avaliação da Marcha">
         <LegacyNote text={n.gait.legacyNotes} />
         {(
           [
@@ -756,7 +780,7 @@ export function NeurofunctionalSheetFields({
             patch({ ...sheet, neurological: { ...n, gait: { ...n.gait, tugNotes } } })
           }
         />
-      </section>
+      </SheetGroup>
     </div>
   )
 }

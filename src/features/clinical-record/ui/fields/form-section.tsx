@@ -1,50 +1,58 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 
 interface FormSectionProps {
-  step: number
+  sectionId: string
   title: string
   description?: string
   children: ReactNode
   className?: string
-  defaultOpen?: boolean
+  open: boolean
+  onOpenChange: (open: boolean) => void
 }
 
-/** Visually separated clinical form block with step marker and collapsible body. */
+/** Clinical form block. The name of the block is the main mark, and the body can collapse. */
 export function FormSection({
-  step,
+  sectionId,
   title,
   description,
   children,
   className,
-  defaultOpen = true,
+  open,
+  onOpenChange,
 }: FormSectionProps) {
+  const headingId = useId()
+
   return (
     <details
-      open={defaultOpen}
+      id={sectionId}
+      open={open}
+      onToggle={(event) => onOpenChange(event.currentTarget.open)}
       className={cn(
-        'group overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-sm',
+        'group scroll-mt-20 overflow-hidden rounded-[0.875rem] border border-[var(--color-border)] bg-[var(--color-card)]',
         className
       )}
     >
-      <summary className="flex cursor-pointer list-none items-start gap-3 border-b border-[var(--color-border)] bg-[var(--color-muted)]/40 px-4 py-3.5 sm:px-5 [&::-webkit-details-marker]:hidden">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-sm font-semibold text-[var(--color-primary-foreground)]">
-          {step}
-        </span>
-        <div className="min-w-0 flex-1 pt-0.5">
-          <h3 className="text-base font-semibold tracking-tight">{title}</h3>
-          {description && (
-            <p className="mt-0.5 text-sm text-[var(--color-muted-foreground)]">{description}</p>
-          )}
+      <summary
+        className="flex min-h-11 cursor-pointer list-none items-start gap-3 px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden"
+        aria-labelledby={headingId}
+      >
+        <div className="min-w-0 flex-1">
+          <h3 id={headingId} className="text-base font-medium tracking-tight text-[var(--color-foreground)]">
+            {title}
+          </h3>
+          {description ? (
+            <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">{description}</p>
+          ) : null}
         </div>
-        <span
+        <ChevronDown
           aria-hidden
-          className="mt-1 text-[var(--color-muted-foreground)] transition-transform group-open:rotate-180"
-        >
-          ▾
-        </span>
+          className="mt-0.5 size-4 shrink-0 text-[var(--color-muted-foreground)] transition-transform duration-150 ease-[var(--ease-out,cubic-bezier(0.23,1,0.32,1))] group-open:rotate-180 motion-reduce:transition-none"
+          strokeWidth={1.5}
+        />
       </summary>
-      <div className="space-y-4 px-4 py-5 sm:px-5">{children}</div>
+      <div className="space-y-4 border-t border-[var(--color-border)] px-4 py-4 sm:px-5 sm:py-5">{children}</div>
     </details>
   )
 }

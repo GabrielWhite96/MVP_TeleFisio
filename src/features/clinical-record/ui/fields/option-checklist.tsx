@@ -74,8 +74,9 @@ export function OptionChecklist({ options, selected, onChange }: OptionChecklist
               type="button"
               onClick={() => toggle(opt)}
               className={cn(
-                'rounded-md border px-2.5 py-1 text-xs',
-                native && 'min-h-[var(--mp-hit,2.75rem)] px-4 text-sm touch-manipulation',
+                'rounded-[0.625rem] border px-2.5 py-1.5 text-sm',
+                'min-h-10',
+                native && 'min-h-[var(--mp-hit,2.75rem)] px-4 touch-manipulation',
                 active
                   ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)]'
                   : 'border-[var(--color-border)]'

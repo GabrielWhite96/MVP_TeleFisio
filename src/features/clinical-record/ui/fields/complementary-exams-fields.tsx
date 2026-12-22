@@ -134,12 +134,21 @@ export function ComplementaryExamsFields({
             type="file"
             multiple
             accept="image/*,.pdf,.doc,.docx,.txt,application/pdf"
-            className="block w-full text-sm file:mr-3 file:rounded-xl file:border-0 file:bg-[var(--color-muted)] file:px-3 file:py-2"
+            className="sr-only"
             disabled={busy}
             onChange={(event) => {
               void addFiles(event.target.files)
             }}
           />
+          <Button
+            type="button"
+            variant="outline"
+            className={cn('w-full sm:w-auto', native && NATIVE_TOUCH)}
+            disabled={busy}
+            onClick={() => inputRef.current?.click()}
+          >
+            {busy ? pt.common.loading : pt.clinicalRecord.chooseAttachments}
+          </Button>
         </div>
       )}
 
