@@ -62,7 +62,7 @@ export function ClinicalRecordWorkspaceNative({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="assessment-workspace-native space-y-2">
       <MobileSegmented
         label="Seção do prontuário"
         value={tab}
@@ -71,12 +71,9 @@ export function ClinicalRecordWorkspaceNative({
       />
 
       {tab === 'form' ? (
-        <div className="space-y-4">
+        <div className="space-y-2">
           {hasInitialQuery.data ? (
             <div className="space-y-1.5">
-              <p className="text-sm text-[var(--color-muted-foreground)]">
-                {pt.clinicalRecord.registerTypeHint}
-              </p>
               <MobileSegmented
                 label={pt.clinicalRecord.registerTypeHint}
                 value={mode === 'reassessment' ? 'reassessment' : 'evolution'}

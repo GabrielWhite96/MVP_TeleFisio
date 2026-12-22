@@ -26,7 +26,8 @@ export function ChoicePills({ label, value, options, onChange, help }: ChoicePil
             type="button"
             onClick={() => onChange(value === option.value ? '' : option.value)}
             className={cn(
-              'rounded-md border px-2.5 py-1.5 text-sm transition-colors duration-150',
+              'rounded-[0.625rem] border px-2.5 py-1.5 text-sm transition-colors duration-150',
+              'min-h-10',
               native && 'min-h-[var(--mp-hit,2.75rem)] touch-manipulation',
               value === option.value
                 ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)]'
@@ -62,7 +63,8 @@ export function YesNoPills({ label, value, onChange }: YesNoPillsProps) {
             type="button"
             onClick={() => onChange(value === option.value ? null : option.value)}
             className={cn(
-              'rounded-md border px-3 py-1.5 text-sm transition-colors duration-150',
+              'rounded-[0.625rem] border px-3 py-1.5 text-sm transition-colors duration-150',
+              'min-h-10',
               native && 'min-h-[var(--mp-hit,2.75rem)] min-w-[4.5rem] touch-manipulation',
               value === option.value
                 ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)]'

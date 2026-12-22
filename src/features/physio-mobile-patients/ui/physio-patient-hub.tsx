@@ -269,7 +269,12 @@ function PatientHubSectionScreen({
   const reduce = prefersReducedMotion()
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pb-24 pt-1">
+    <div
+      className={cn(
+        'mx-auto flex w-full max-w-lg flex-col px-4 pt-1',
+        sectionId === 'records' ? 'gap-1.5 pb-3' : 'gap-4 pb-24'
+      )}
+    >
       <header className="space-y-1">
         <PatientHubBackControl
           patientId={props.patient.id}

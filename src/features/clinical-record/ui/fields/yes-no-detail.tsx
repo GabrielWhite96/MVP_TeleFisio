@@ -33,7 +33,8 @@ export function YesNoDetail({
             type="button"
             onClick={() => onYesChange(opt.value)}
             className={cn(
-              'rounded-md border px-3 py-1.5 text-sm transition-colors',
+              'rounded-[0.625rem] border px-3 py-1.5 text-sm transition-colors',
+              'min-h-10',
               native && 'min-h-[var(--mp-hit,2.75rem)] min-w-[5rem] touch-manipulation',
               yes === opt.value
                 ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)]'

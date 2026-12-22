@@ -35,9 +35,49 @@ describe('AssessmentForm', () => {
     ])
     expect(screen.queryByText('Achados específicos')).not.toBeInTheDocument()
     expect(screen.getByLabelText('Idade')).toHaveAttribute('readOnly')
+    expect(screen.getByText('Calculada a partir da data de nascimento')).toBeInTheDocument()
     expect(screen.getByText('Faz acompanhamento com outros profissionais?')).toBeInTheDocument()
     expect(screen.queryByText('Avaliação Neurológica')).not.toBeInTheDocument()
     expect(screen.queryByText('Fisioterapia Cardiorrespiratória')).not.toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Seções da ficha' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Escolher arquivos' })).toBeInTheDocument()
+    expect(screen.queryByText('Choose File')).not.toBeInTheDocument()
+  })
+
+  it('keeps long later blocks collapsed and still lists the nine physical exam findings', () => {
+    renderForm('neurofunctional')
+
+    const physical = screen.getByRole('heading', { name: 'Exame Físico' }).closest('details')
+    const neurological = screen.getByRole('heading', { name: 'Avaliação Neurológica' }).closest('details')
+    const respiratory = screen.getByRole('heading', { name: 'Avaliação Respiratória (Se indicada)' }).closest('details')
+    const plan = screen.getByRole('heading', { name: 'Plano Terapêutico' }).closest('details')
+    const personal = screen.getByRole('heading', { name: 'Identificação do paciente' }).closest('details')
+    const anamnese = screen.getByRole('heading', { name: 'Anamnese' }).closest('details')
+    const exams = screen.getByRole('heading', { name: 'Exames Complementares' }).closest('details')
+
+    expect(personal).toHaveAttribute('open')
+    expect(anamnese).toHaveAttribute('open')
+    expect(exams).toHaveAttribute('open')
+    expect(physical).not.toHaveAttribute('open')
+    expect(neurological).not.toHaveAttribute('open')
+    expect(respiratory).not.toHaveAttribute('open')
+    expect(plan).not.toHaveAttribute('open')
+
+    physical?.setAttribute('open', '')
+
+    for (const finding of [
+      'Ausculta',
+      'Goniometria',
+      'Alterações posturais',
+      'Alterações da marcha',
+      'Reflexos superficiais',
+      'Reflexos profundos',
+      'Equilíbrio estático',
+      'Equilíbrio dinâmico',
+      'Testes especiais',
+    ]) {
+      expect(screen.getAllByText(finding).length).toBeGreaterThan(0)
+    }
   })
 
   it('shows Glasgow, independent reflex sides and conditional observations after choosing the neurofunctional sheet', async () => {
@@ -46,6 +86,9 @@ describe('AssessmentForm', () => {
 
     expect(screen.getByText('Tipo definido na primeira avaliação deste paciente.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Avaliação Neurológica' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('heading', { name: 'Avaliação Neurológica' }))
+
     expect(screen.getByText(/Total de Glasgow/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: '4 Espontânea' }))

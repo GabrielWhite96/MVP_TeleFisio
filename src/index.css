@@ -1466,69 +1466,95 @@ html.is-native main {
   animation: t-dialog-content-out var(--modal-close-dur) var(--modal-ease) both;
 }
 
+/* Assessment sheet */
+.assessment-sheet input:not([type='file']):not([type='hidden']):not([type='checkbox']):not([type='radio']),
+.assessment-sheet textarea,
+.assessment-sheet button[role='combobox'] {
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  border-radius: 0.625rem;
+}
+
+.assessment-sheet .assessment-age-input {
+  background: color-mix(in oklab, var(--color-card) 72%, white);
+  color: var(--color-muted-foreground);
+}
+
+.assessment-sheet-native {
+  padding-bottom: 0.5rem;
+}
+
+.assessment-sheet-native .assessment-sheet-type {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.assessment-sheet-native .assessment-section-map {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.assessment-sheet-native details > summary p {
+  display: none;
+}
+
+.app-main:has(.assessment-sheet) {
+  scroll-padding-top: 4.5rem;
+  scroll-padding-bottom: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .app-main:has(.assessment-sheet) {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+}
+
+.mobile-physio-shell .mp-shell-main:has(.assessment-sheet) {
+  scroll-padding-top: 4.5rem;
+  scroll-padding-bottom: 1.25rem;
+}
+
+/* End the records scroller above the floating tabs, including the glass edge. */
+.mobile-physio-shell .mp-shell-main:has(.assessment-sheet):has(+ .mp-floating-tab-bar) {
+  margin-bottom: var(--mp-content-pad-bottom);
+  padding-bottom: 0.75rem;
+  scroll-padding-bottom: 1.25rem;
+}
+
+.mobile-physio-shell .assessment-section-map {
+  background: color-mix(in oklab, white 94%, var(--color-secondary) 6%);
+}
+
+.assessment-sheet .assessment-section-body {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.assessment-sheet-native .assessment-section-body {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.assessment-sheet-native details > summary {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+/* The save bar stays in the document flow, after the last field. */
+.assessment-save-bar {
+  position: static;
+}
+
+.assessment-save-bar-native {
+  margin-inline: -0.25rem;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
 /* MRC bilateral field */
-@keyframes mrc-side-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes mrc-row-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes mrc-total-pop {
-  0% {
-    transform: scale(1);
-  }
-  35% {
-    transform: scale(1.12);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-@keyframes mrc-help-item-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
-}
-
-.mrc-side-panel {
-  animation: mrc-side-in 420ms var(--ease-out) both;
-}
-
-.mrc-side-panel:nth-child(2) {
-  animation-delay: 70ms;
-}
-
-.mrc-row {
-  animation: mrc-row-in 380ms var(--ease-out) both;
-}
-
 .mrc-grade-btn {
   transition:
-    transform 150ms var(--ease-out),
+    transform 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
     background-color 150ms ease,
     color 150ms ease;
 }
@@ -1537,28 +1563,20 @@ html.is-native main {
   transform: scale(0.96);
 }
 
-.mrc-side-total.is-popping {
-  display: inline-block;
-  animation: mrc-total-pop 480ms var(--ease-out) both;
-}
-
 .mrc-help-btn {
   display: inline-flex;
-  width: 1.5rem;
-  height: 1.5rem;
-  min-width: 1.5rem;
-  min-height: 1.5rem;
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  min-height: 2rem;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 1.5px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--color-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-card);
   color: var(--color-muted-foreground);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  line-height: 1;
   cursor: pointer;
   transition:
     transform 150ms var(--ease-out),
@@ -1567,35 +1585,33 @@ html.is-native main {
     border-color 150ms ease;
 }
 
+.mrc-help-btn-touch {
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
 .mrc-help-btn:hover {
   color: var(--color-foreground);
   border-color: color-mix(in oklab, var(--color-primary) 40%, var(--color-border));
-  background: color-mix(in oklab, var(--color-primary) 10%, var(--color-muted));
-  transform: translateY(-1px);
+  background: color-mix(in oklab, var(--color-primary) 10%, var(--color-card));
 }
 
 .mrc-help-btn:active {
-  transform: scale(0.94);
+  transform: scale(0.96);
 }
 
-.mrc-help-block {
-  animation: mrc-help-item-in 420ms var(--ease-out) both;
-}
-
-.mrc-help-item {
-  animation: mrc-help-item-in 420ms var(--ease-out) both;
+.mrc-help-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-ring);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .t-dialog-overlay[data-state='open'],
   .t-dialog-overlay[data-state='closed'],
   .t-dialog-content[data-state='open'],
-  .t-dialog-content[data-state='closed'],
-  .mrc-side-panel,
-  .mrc-row,
-  .mrc-side-total.is-popping,
-  .mrc-help-block,
-  .mrc-help-item {
+  .t-dialog-content[data-state='closed'] {
     animation: none !important;
   }
 

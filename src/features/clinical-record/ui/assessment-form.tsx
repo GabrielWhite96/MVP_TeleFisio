@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClinicalRecord } from '@/entities/clinical-record/api/clinical-record-api'
@@ -10,13 +10,12 @@ import {
   getAssessmentSheet,
 } from '@/entities/clinical-record/model/assessment-sheets'
 import { queryKeys } from '@/shared/api/query-keys'
-import { Button } from '@/shared/ui/button'
 import { Input, Label, Textarea } from '@/shared/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
+import { FormSubmitButton } from '@/shared/ui/form-surface'
 import { pt } from '@/shared/config/i18n/pt'
 import { cn } from '@/shared/lib/utils'
 import { isNativeUi } from '@/shared/native'
-import { NATIVE_TOUCH } from '@/widgets/layout/mobile-physio/mobile-controls'
 import {
   AUSCULTA_OPTIONS,
   GONIOMETRY_JOINTS,
@@ -35,10 +34,10 @@ import { MrcBilateralField } from './fields/mrc-bilateral-field'
 import { FormSection } from './fields/form-section'
 import { ComplementaryExamsFields } from './fields/complementary-exams-fields'
 import { NextEvaluationPicker } from './next-evaluation-picker'
-import { useState } from 'react'
 import type { ClinicalRecordType } from '@/shared/types/database'
 import { isAssessmentSheetType } from '@/entities/clinical-record/model/assessment-sheets'
 import { NeurofunctionalSheetFields } from './fields/neurofunctional-sheet-fields'
+import { AssessmentSectionMap } from './fields/assessment-section-map'
 
 const EXAM_FINDINGS: Array<{ key: PhysicalExamFindingKey; label: string; options: string[] }> = [
   { key: 'ausculta', label: pt.clinicalRecord.ausculta, options: AUSCULTA_OPTIONS },
@@ -52,6 +51,28 @@ const EXAM_FINDINGS: Array<{ key: PhysicalExamFindingKey; label: string; options
   { key: 'specialTests', label: pt.clinicalRecord.specialTests, options: SPECIAL_TEST_OPTIONS },
 ]
 
+const SECTION_IDS = {
+  personal: 'assessment-section-personal',
+  anamnese: 'assessment-section-anamnese',
+  exams: 'assessment-section-exams',
+  physical: 'assessment-section-physical',
+  neurological: 'assessment-section-neurological',
+  respiratory: 'assessment-section-respiratory',
+  plan: 'assessment-section-plan',
+} as const
+
+type SectionKey = keyof typeof SECTION_IDS
+
+const INITIAL_OPEN: Record<SectionKey, boolean> = {
+  personal: true,
+  anamnese: true,
+  exams: true,
+  physical: false,
+  neurological: false,
+  respiratory: false,
+  plan: false,
+}
+
 interface AssessmentFormProps {
   physiotherapistId: string
   patientId: string
@@ -60,6 +81,51 @@ interface AssessmentFormProps {
   defaultValues?: AssessmentStructuredData
   lockedSheetType?: string | null
   onSuccess?: () => void
+}
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function scrollSectionIntoView(id: string) {
+  const section = document.getElementById(id)
+  if (!section) return
+  const scroller = section.closest('.app-main, .mp-shell-main')
+  const behavior = prefersReducedMotion() ? 'auto' : 'smooth'
+  if (!(scroller instanceof HTMLElement)) {
+    section.scrollIntoView({ behavior, block: 'start' })
+    return
+  }
+  const margin = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0
+  const top =
+    section.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - margin
+  scroller.scrollTo({ top: Math.max(0, top), behavior })
+}
+
+function visibleScrollerBottom(scroller: HTMLElement) {
+  const scrollerBottom = scroller.getBoundingClientRect().bottom
+  const tabs = document.querySelector('.mp-floating-tab-bar')
+  if (!(tabs instanceof HTMLElement)) return scrollerBottom
+  return Math.min(scrollerBottom, tabs.getBoundingClientRect().top)
+}
+
+function keepFocusedFieldVisible(target: HTMLElement) {
+  const scroller = target.closest('.app-main, .mp-shell-main')
+  if (!(scroller instanceof HTMLElement)) return
+  const field = target.closest('.space-y-1\\.5, .space-y-1') ?? target
+  const box = field.getBoundingClientRect()
+  const scrollerTop = scroller.getBoundingClientRect().top
+  const limit = visibleScrollerBottom(scroller)
+  const topGap = 72
+  const bottomGap = 16
+  const behavior = prefersReducedMotion() ? 'auto' : 'smooth'
+  if (box.bottom > limit - bottomGap) {
+    scroller.scrollBy({ top: box.bottom - (limit - bottomGap), behavior })
+    return
+  }
+  if (box.top < scrollerTop + topGap) {
+    scroller.scrollBy({ top: box.top - (scrollerTop + topGap), behavior })
+  }
 }
 
 export function AssessmentForm({
@@ -72,8 +138,23 @@ export function AssessmentForm({
   onSuccess,
 }: AssessmentFormProps) {
   const native = isNativeUi()
+  const formRef = useRef<HTMLFormElement>(null)
   const queryClient = useQueryClient()
+
+  useEffect(() => {
+    const form = formRef.current
+    if (!form) return
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target
+      if (!(target instanceof HTMLElement)) return
+      if (!target.matches('input, textarea, select, button, [role="combobox"]')) return
+      window.requestAnimationFrame(() => keepFocusedFieldVisible(target))
+    }
+    form.addEventListener('focusin', onFocusIn)
+    return () => form.removeEventListener('focusin', onFocusIn)
+  }, [])
   const [nextEvaluationAt, setNextEvaluationAt] = useState<string | null>(null)
+  const [openSections, setOpenSections] = useState(INITIAL_OPEN)
   const lockedType = isAssessmentSheetType(lockedSheetType) ? lockedSheetType : ''
   const initialValues = useMemo(() => {
     const data = normalizeAssessmentData(defaultValues) ?? defaultValues ?? emptyAssessmentData()
@@ -132,23 +213,81 @@ export function AssessmentForm({
   const sheet = getAssessmentSheet(sheetType)
   const sheetBlocks = sheet?.blocks ?? []
 
-  return (
-    <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-5">
-      <div className="space-y-1">
-        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+  const mapItems = [
+    { id: SECTION_IDS.personal, title: pt.clinicalRecord.personalData },
+    { id: SECTION_IDS.anamnese, title: pt.clinicalRecord.anamnese },
+    { id: SECTION_IDS.exams, title: pt.clinicalRecord.complementaryExams },
+    { id: SECTION_IDS.physical, title: pt.clinicalRecord.physicalExam },
+    ...sheetBlocks.map((block) => ({
+      id: block.id === 'neurological' ? SECTION_IDS.neurological : SECTION_IDS.respiratory,
+      title: block.title,
+    })),
+    { id: SECTION_IDS.plan, title: pt.clinicalRecord.therapeuticPlan },
+  ]
+
+  const setSectionOpen = (key: SectionKey, open: boolean) => {
+    setOpenSections((current) => (current[key] === open ? current : { ...current, [key]: open }))
+  }
+
+  const saveBar = (
+    <div
+      className={cn(
+        'assessment-save-bar z-10 flex flex-col gap-2 border-t border-[var(--color-border)] bg-[var(--color-card)] px-1 py-3 sm:flex-row sm:items-center sm:justify-between',
+        native && 'assessment-save-bar-native'
+      )}
+    >
+      {mutation.error ? (
+        <p className="text-sm text-[var(--color-destructive)]">{(mutation.error as Error).message}</p>
+      ) : (
         <p className="text-sm text-[var(--color-muted-foreground)]">
-          {pt.clinicalRecord.assessmentFormHint}
+          {pt.clinicalRecord.saveHint}
         </p>
+      )}
+      <FormSubmitButton
+        type="submit"
+        disabled={mutation.isPending}
+        className={cn('sm:min-w-44', native && 'w-full')}
+      >
+        {mutation.isPending ? pt.common.loading : pt.clinicalRecord.saveRecord}
+      </FormSubmitButton>
+    </div>
+  )
+
+  const openSectionFromMap = (id: string) => {
+    const entry = (Object.entries(SECTION_IDS) as Array<[SectionKey, string]>).find(([, value]) => value === id)
+    if (entry) setSectionOpen(entry[0], true)
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        scrollSectionIntoView(id)
+      })
+    })
+  }
+
+  return (
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit((d) => mutation.mutate(d))}
+      className={cn('assessment-sheet flex flex-col gap-3', native && 'assessment-sheet-native gap-2')}
+    >
+      <div className="space-y-1">
+        <h2 className="font-display text-xl font-medium tracking-tight">{title}</h2>
+        {native ? null : (
+          <p className="text-sm text-[var(--color-muted-foreground)]">
+            {pt.clinicalRecord.assessmentFormHint}
+          </p>
+        )}
       </div>
 
-      <div className="space-y-1.5">
+      <div className="assessment-sheet-type space-y-1.5 rounded-[0.875rem] border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3">
         <Label htmlFor="sheetType">{pt.clinicalRecord.sheetType}</Label>
         {lockedType ? (
-          <p id="sheetType" className="rounded-2xl bg-[var(--color-muted)] px-3.5 py-2.5 text-sm">
+          <p id="sheetType" className="text-sm text-[var(--color-foreground)]">
             {getAssessmentSheet(lockedType)?.label}
-            <span className="mt-0.5 block text-xs text-[var(--color-muted-foreground)]">
-              {pt.clinicalRecord.sheetTypeLocked}
-            </span>
+            {native ? null : (
+              <span className="mt-0.5 block text-xs text-[var(--color-muted-foreground)]">
+                {pt.clinicalRecord.sheetTypeLocked}
+              </span>
+            )}
           </p>
         ) : (
           <Controller
@@ -178,12 +317,16 @@ export function AssessmentForm({
         ) : null}
       </div>
 
+      <AssessmentSectionMap items={mapItems} onSelect={openSectionFromMap} />
+
       <FormSection
-        step={1}
+        sectionId={SECTION_IDS.personal}
         title={pt.clinicalRecord.personalData}
         description={pt.clinicalRecord.personalDataHint}
+        open={openSections.personal}
+        onOpenChange={(open) => setSectionOpen('personal', open)}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className={cn('grid gap-3 sm:grid-cols-2', native && 'gap-2')}>
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="fullName">{pt.clinicalRecord.fullName}</Label>
             <Input id="fullName" {...register('personalData.fullName')} />
@@ -194,7 +337,8 @@ export function AssessmentForm({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="age">{pt.clinicalRecord.age}</Label>
-            <Input id="age" value={age} readOnly tabIndex={-1} />
+            <Input id="age" className="assessment-age-input" value={age} readOnly tabIndex={-1} />
+            <p className="text-xs text-[var(--color-muted-foreground)]">{pt.clinicalRecord.ageHint}</p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="sex">{pt.clinicalRecord.sex}</Label>
@@ -250,11 +394,13 @@ export function AssessmentForm({
       </FormSection>
 
       <FormSection
-        step={2}
+        sectionId={SECTION_IDS.anamnese}
         title={pt.clinicalRecord.anamnese}
         description={pt.clinicalRecord.anamneseHint}
+        open={openSections.anamnese}
+        onOpenChange={(open) => setSectionOpen('anamnese', open)}
       >
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4">
           {(
             [
               ['anamnese.chiefComplaint', pt.clinicalRecord.chiefComplaint],
@@ -267,7 +413,7 @@ export function AssessmentForm({
           ).map(([name, label]) => (
             <div key={name} className="space-y-1.5">
               <Label htmlFor={name}>{label}</Label>
-              <Textarea id={name} rows={2} {...register(name)} />
+              <Textarea id={name} rows={3} {...register(name)} />
             </div>
           ))}
           <YesNoDetail
@@ -282,9 +428,11 @@ export function AssessmentForm({
       </FormSection>
 
       <FormSection
-        step={3}
+        sectionId={SECTION_IDS.exams}
         title={pt.clinicalRecord.complementaryExams}
         description={pt.clinicalRecord.complementaryExamsHint}
+        open={openSections.exams}
+        onOpenChange={(open) => setSectionOpen('exams', open)}
       >
         <ComplementaryExamsFields
           physiotherapistId={physiotherapistId}
@@ -300,11 +448,13 @@ export function AssessmentForm({
       </FormSection>
 
       <FormSection
-        step={4}
+        sectionId={SECTION_IDS.physical}
         title={pt.clinicalRecord.physicalExam}
         description={pt.clinicalRecord.physicalExamHint}
+        open={openSections.physical}
+        onOpenChange={(open) => setSectionOpen('physical', open)}
       >
-        <div className="space-y-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)]/20 p-4">
+        <div className="space-y-3 rounded-[0.625rem] border border-[var(--color-border)] bg-[var(--color-card)] p-4">
           <p className="text-sm font-medium">{pt.clinicalRecord.vitalSigns}</p>
           <Controller
             name="physicalExam.vitals"
@@ -317,7 +467,7 @@ export function AssessmentForm({
 
         <div className="grid gap-3 lg:grid-cols-2">
           {sheetType === 'neurofunctional' ? null : (
-            <div className="space-y-3 rounded-lg border border-[var(--color-border)] p-3.5 lg:col-span-2">
+            <div className="space-y-3 rounded-[0.625rem] border border-[var(--color-border)] bg-[var(--color-card)] p-4 lg:col-span-2">
               <MrcBilateralField
                 value={watch('physicalExam.mrc')}
                 onChange={(next) => setValue('physicalExam.mrc', next, { shouldDirty: true })}
@@ -333,7 +483,7 @@ export function AssessmentForm({
           {EXAM_FINDINGS.map(({ key, label, options }) => (
             <div
               key={key}
-              className="space-y-3 rounded-lg border border-[var(--color-border)] p-3.5"
+              className="space-y-3 rounded-[0.625rem] border border-[var(--color-border)] bg-[var(--color-card)] p-4"
             >
               <p className="text-sm font-medium">{label}</p>
               <OptionChecklist
@@ -352,23 +502,34 @@ export function AssessmentForm({
       </FormSection>
 
       {sheet?.id === 'neurofunctional'
-        ? sheetBlocks.map((block, index) => (
-            <FormSection key={block.id} step={5 + index} title={block.title}>
-              <NeurofunctionalSheetFields
-                blockId={block.id as 'neurological' | 'respiratory'}
-                value={watch('sheetData.neurofunctional')}
-                onChange={(next) => setValue('sheetData.neurofunctional', next, { shouldDirty: true })}
-                mrc={watch('physicalExam.mrc')}
-                onMrcChange={(next) => setValue('physicalExam.mrc', next, { shouldDirty: true })}
-              />
-            </FormSection>
-          ))
+        ? sheetBlocks.map((block) => {
+            const key: SectionKey = block.id === 'neurological' ? 'neurological' : 'respiratory'
+            return (
+              <FormSection
+                key={block.id}
+                sectionId={SECTION_IDS[key]}
+                title={block.title}
+                open={openSections[key]}
+                onOpenChange={(open) => setSectionOpen(key, open)}
+              >
+                <NeurofunctionalSheetFields
+                  blockId={block.id as 'neurological' | 'respiratory'}
+                  value={watch('sheetData.neurofunctional')}
+                  onChange={(next) => setValue('sheetData.neurofunctional', next, { shouldDirty: true })}
+                  mrc={watch('physicalExam.mrc')}
+                  onMrcChange={(next) => setValue('physicalExam.mrc', next, { shouldDirty: true })}
+                />
+              </FormSection>
+            )
+          })
         : null}
 
       <FormSection
-        step={5 + sheetBlocks.length}
+        sectionId={SECTION_IDS.plan}
         title={pt.clinicalRecord.therapeuticPlan}
         description={pt.clinicalRecord.therapeuticPlanHint}
+        open={openSections.plan}
+        onOpenChange={(open) => setSectionOpen('plan', open)}
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
@@ -381,27 +542,12 @@ export function AssessmentForm({
           </div>
         </div>
 
-        <div className="rounded-lg border border-dashed border-[var(--color-border)] p-4">
+        <div className="space-y-3 rounded-[0.625rem] border border-[var(--color-border)] bg-[var(--color-card)] p-4">
           <NextEvaluationPicker value={nextEvaluationAt} onChange={setNextEvaluationAt} />
         </div>
       </FormSection>
 
-      <div className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-2 border-t border-[var(--color-border)] bg-[var(--color-background)]/95 px-1 py-4 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
-        {mutation.error ? (
-          <p className="text-sm text-red-600">{(mutation.error as Error).message}</p>
-        ) : (
-          <p className="text-sm text-[var(--color-muted-foreground)]">
-            {pt.clinicalRecord.saveHint}
-          </p>
-        )}
-        <Button
-          type="submit"
-          disabled={mutation.isPending}
-          className={cn('sm:min-w-44', native && NATIVE_TOUCH)}
-        >
-          {mutation.isPending ? pt.common.loading : pt.clinicalRecord.saveRecord}
-        </Button>
-      </div>
+      {saveBar}
     </form>
   )
 }
