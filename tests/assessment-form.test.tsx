@@ -52,12 +52,18 @@ describe('AssessmentForm', () => {
     const respiratory = screen.getByRole('heading', { name: 'Avaliação Respiratória (Se indicada)' }).closest('details')
     const plan = screen.getByRole('heading', { name: 'Plano Terapêutico' }).closest('details')
     const personal = screen.getByRole('heading', { name: 'Identificação do paciente' }).closest('details')
+    const anamnese = screen.getByRole('heading', { name: 'Anamnese' }).closest('details')
+    const exams = screen.getByRole('heading', { name: 'Exames Complementares' }).closest('details')
 
     expect(personal).toHaveAttribute('open')
-    expect(physical).toHaveAttribute('open')
+    expect(anamnese).toHaveAttribute('open')
+    expect(exams).toHaveAttribute('open')
+    expect(physical).not.toHaveAttribute('open')
     expect(neurological).not.toHaveAttribute('open')
     expect(respiratory).not.toHaveAttribute('open')
     expect(plan).not.toHaveAttribute('open')
+
+    physical?.setAttribute('open', '')
 
     for (const finding of [
       'Ausculta',

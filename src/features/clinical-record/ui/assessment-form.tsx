@@ -67,7 +67,7 @@ const INITIAL_OPEN: Record<SectionKey, boolean> = {
   personal: true,
   anamnese: true,
   exams: true,
-  physical: true,
+  physical: false,
   neurological: false,
   respiratory: false,
   plan: false,
