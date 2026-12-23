@@ -18,6 +18,8 @@ import { isNativeUi } from '@/shared/native'
 import { NATIVE_TOUCH } from '@/widgets/layout/mobile-physio/mobile-controls'
 import { cn } from '@/shared/lib/utils'
 import { VitalSignsFields } from './fields/vital-signs-fields'
+import { deleteFormDraft, readFormDraft, saveFormDraft } from '@/shared/lib/form-drafts'
+import { DraftNotice } from './draft-notice'
 import { AssessmentSummaryPanel } from './assessment-summary-panel'
 
 interface EvolutionFormProps {
@@ -45,11 +47,22 @@ export function EvolutionForm({
 }: EvolutionFormProps) {
   const native = isNativeUi()
   const queryClient = useQueryClient()
-  const prefilledRef = useRef(false)
+  const draftKey = ['evolution', physiotherapistId, patientId, appointmentId ?? ''].join(':')
+  const [draft, setDraft] = useState(() => readFormDraft<EvolutionStructuredData>(draftKey))
+  const prefilledRef = useRef(draft !== null)
+  const prefillingRef = useRef(false)
   const [wasPrefilled, setWasPrefilled] = useState(false)
-  const { control, handleSubmit, setValue, watch } = useForm<EvolutionStructuredData>({
-    defaultValues: emptyEvolutionData(),
+  const { control, handleSubmit, setValue, watch, getValues, reset } = useForm<EvolutionStructuredData>({
+    defaultValues: draft ?? emptyEvolutionData(),
   })
+
+  useEffect(() => {
+    const subscription = watch(() => {
+      // Text copied from the last session is not something the person wrote.
+      if (!prefillingRef.current) saveFormDraft(draftKey, getValues())
+    })
+    return () => subscription.unsubscribe()
+  }, [draftKey, getValues, watch])
 
   const sessionConducts = watch('sessionConducts') ?? ''
 
@@ -72,7 +85,9 @@ export function EvolutionForm({
     }
     const text = formatSessionConductsText(structured)
     if (text) {
+      prefillingRef.current = true
       setValue('sessionConducts', text)
+      prefillingRef.current = false
       setWasPrefilled(true)
     }
     prefilledRef.current = true
@@ -88,10 +103,17 @@ export function EvolutionForm({
         structuredData: data,
       }),
     onSuccess: () => {
+      deleteFormDraft(draftKey)
       queryClient.invalidateQueries({ queryKey: queryKeys.clinicalRecords(patientId) })
       onSuccess?.()
     },
   })
+
+  const discardDraft = () => {
+    reset(emptyEvolutionData())
+    setDraft(null)
+    deleteFormDraft(draftKey)
+  }
 
   const clearSessionConducts = () => {
     setValue('sessionConducts', '', { shouldDirty: true })
@@ -101,6 +123,7 @@ export function EvolutionForm({
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="order-2 space-y-4 lg:order-1">
+        {draft ? <DraftNotice onDiscard={discardDraft} /> : null}
         <Card>
           <CardHeader>
             <CardTitle>{pt.clinicalRecord.evolution}</CardTitle>

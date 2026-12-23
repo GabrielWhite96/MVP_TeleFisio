@@ -30,7 +30,7 @@ export function FormSection({
       open={open}
       onToggle={(event) => onOpenChange(event.currentTarget.open)}
       className={cn(
-        'group scroll-mt-20 overflow-hidden rounded-[0.875rem] border border-[var(--color-border)] bg-[var(--color-card)]',
+        'form-section group scroll-mt-[var(--app-sticky-stack,5rem)] overflow-hidden rounded-[0.875rem] border border-[var(--color-border)] bg-[var(--color-card)]',
         className
       )}
     >

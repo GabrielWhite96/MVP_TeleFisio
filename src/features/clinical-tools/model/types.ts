@@ -69,6 +69,10 @@ export interface ToolBase {
   slug: string
   name: string
   shortDescription: string
+  /** One short line for the library index. */
+  hint: string
+  /** What the tool gives back: a unit or a score range. Left out when there is no number. */
+  output?: string
   purpose: string
   categoryId: string
   subcategoryId: string

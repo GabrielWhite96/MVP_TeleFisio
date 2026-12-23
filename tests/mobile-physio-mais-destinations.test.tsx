@@ -82,17 +82,19 @@ describe('Mais destinations native readability', () => {
     ownedPatients.mockResolvedValue([])
   })
 
-  it('keeps the desktop tools heading and compact chips', () => {
+  it('keeps the browser tools heading and its single filter', () => {
     renderPage(<PhysioToolsPage />)
     expect(screen.getByRole('heading', { name: pt.tools.title })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Geriatria' }).className).not.toMatch(/min-h-\[var\(--mp-hit/)
+    expect(screen.getByRole('group', { name: pt.tools.topics })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Geriatria' })).not.toBeInTheDocument()
   })
 
-  it('drops the tools page title and enlarges filter chips when native', () => {
+  it('drops the tools page title and uses the list made for the phone when native', () => {
     isNativeUi.mockReturnValue(true)
     renderPage(<PhysioToolsPage />)
     expect(screen.queryByRole('heading', { name: pt.tools.title })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Geriatria' }).className).toMatch(/min-h-\[var\(--mp-hit/)
+    expect(screen.getByText(pt.tools.swipeHint)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Calculadoras' })).toBeInTheDocument()
   })
 
   it('keeps the desktop reports title', async () => {

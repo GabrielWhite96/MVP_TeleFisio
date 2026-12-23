@@ -80,7 +80,7 @@ export function AgendaToolbar({
         </div>
 
         <Tabs value={view} onValueChange={(v) => onViewChange(v as AgendaView)}>
-          <TabsList className="w-full justify-between sm:w-auto">
+          <TabsList variant="glass" className="w-full sm:w-auto">
             <TabsTrigger value="day">{pt.agenda.viewDay}</TabsTrigger>
             <TabsTrigger value="week">{pt.agenda.viewWeek}</TabsTrigger>
             <TabsTrigger value="month">{pt.agenda.viewMonth}</TabsTrigger>

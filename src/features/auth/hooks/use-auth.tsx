@@ -2,6 +2,7 @@ import { createContext, use, useEffect, useMemo, useState, type ReactNode } from
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '@/shared/api/supabase'
+import { clearFormDrafts } from '@/shared/lib/form-drafts'
 import { queryKeys } from '@/shared/api/query-keys'
 import { identifyRevenueCatUser, logoutRevenueCat } from '@/shared/native'
 import { getProfile } from '../api/auth-api'
@@ -39,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         queryClient.invalidateQueries({ queryKey: queryKeys.profile(newSession.user.id) })
         void identifyRevenueCatUser(newSession.user.id)
       } else {
+        clearFormDrafts()
         void logoutRevenueCat()
       }
     })

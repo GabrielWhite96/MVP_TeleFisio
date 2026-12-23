@@ -263,7 +263,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
           className="pointer-events-none absolute -right-16 -bottom-16 w-56 text-[var(--color-primary)] opacity-50"
         />
         <div className="relative flex h-16 shrink-0 items-center px-5">
-          <BrandMark size="sm" layout="horizontal" tone="onDark" className="max-w-[12.5rem]" />
+          <BrandMark size="sm" layout="horizontal" tone="onDark" className="max-w-[12.5rem] self-center" />
         </div>
         <nav className="relative flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3">
           <NavLinks surface="dock" />
@@ -281,7 +281,12 @@ export function AppLayout({ children }: { children?: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden print:overflow-visible">
+      <div className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden print:overflow-visible">
+        <div className="app-atmosphere" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
         <MobileTopBar
           title={topTitle}
           notificationsHref={notificationsHref}
