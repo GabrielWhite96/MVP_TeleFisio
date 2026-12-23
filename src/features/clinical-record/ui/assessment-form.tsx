@@ -33,6 +33,8 @@ import { OptionChecklist } from './fields/option-checklist'
 import { MrcBilateralField } from './fields/mrc-bilateral-field'
 import { FormSection } from './fields/form-section'
 import { ComplementaryExamsFields } from './fields/complementary-exams-fields'
+import { deleteFormDraft, readFormDraft, saveFormDraft } from '@/shared/lib/form-drafts'
+import { DraftNotice } from './draft-notice'
 import { NextEvaluationPicker } from './next-evaluation-picker'
 import type { ClinicalRecordType } from '@/shared/types/database'
 import { isAssessmentSheetType } from '@/entities/clinical-record/model/assessment-sheets'
@@ -71,6 +73,11 @@ const INITIAL_OPEN: Record<SectionKey, boolean> = {
   neurological: false,
   respiratory: false,
   plan: false,
+}
+
+interface AssessmentDraft {
+  values: AssessmentStructuredData
+  nextEvaluationAt: string | null
 }
 
 interface AssessmentFormProps {
@@ -116,7 +123,8 @@ function keepFocusedFieldVisible(target: HTMLElement) {
   const box = field.getBoundingClientRect()
   const scrollerTop = scroller.getBoundingClientRect().top
   const limit = visibleScrollerBottom(scroller)
-  const topGap = 72
+  // Space taken by the sticky bars, kept in CSS as the scroller's scroll padding.
+  const topGap = Number.parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 72
   const bottomGap = 16
   const behavior = prefersReducedMotion() ? 'auto' : 'smooth'
   if (box.bottom > limit - bottomGap) {
@@ -153,7 +161,9 @@ export function AssessmentForm({
     form.addEventListener('focusin', onFocusIn)
     return () => form.removeEventListener('focusin', onFocusIn)
   }, [])
-  const [nextEvaluationAt, setNextEvaluationAt] = useState<string | null>(null)
+  const draftKey = ['assessment', recordType, physiotherapistId, patientId, appointmentId ?? ''].join(':')
+  const [draft, setDraft] = useState(() => readFormDraft<AssessmentDraft>(draftKey))
+  const [nextEvaluationAt, setNextEvaluationAt] = useState<string | null>(draft?.nextEvaluationAt ?? null)
   const [openSections, setOpenSections] = useState(INITIAL_OPEN)
   const lockedType = isAssessmentSheetType(lockedSheetType) ? lockedSheetType : ''
   const initialValues = useMemo(() => {
@@ -174,9 +184,29 @@ export function AssessmentForm({
     }
     return next
   }, [defaultValues, lockedType])
-  const { register, control, handleSubmit, watch, setValue } = useForm<AssessmentStructuredData>({
-    defaultValues: initialValues,
+  const { register, control, handleSubmit, watch, setValue, getValues, reset } = useForm<AssessmentStructuredData>({
+    defaultValues: draft ? { ...draft.values, sheetType: lockedType || draft.values.sheetType } : initialValues,
   })
+
+  useEffect(() => {
+    const subscription = watch(() => {
+      saveFormDraft(draftKey, { values: getValues(), nextEvaluationAt } satisfies AssessmentDraft)
+    })
+    return () => subscription.unsubscribe()
+  }, [draftKey, getValues, nextEvaluationAt, watch])
+
+  const changeNextEvaluation = (value: string | null) => {
+    setNextEvaluationAt(value)
+    saveFormDraft(draftKey, { values: getValues(), nextEvaluationAt: value } satisfies AssessmentDraft)
+  }
+
+  const discardDraft = () => {
+    reset(initialValues)
+    setNextEvaluationAt(null)
+    setDraft(null)
+    // Last, because the reset itself counts as a change.
+    deleteFormDraft(draftKey)
+  }
 
   const storageKey = watch('complementaryExams.storageKey')
 
@@ -196,6 +226,7 @@ export function AssessmentForm({
       })
     },
     onSuccess: () => {
+      deleteFormDraft(draftKey)
       queryClient.invalidateQueries({ queryKey: queryKeys.clinicalRecords(patientId) })
       queryClient.invalidateQueries({ queryKey: ['patient-with-profile', patientId] })
       onSuccess?.()
@@ -211,19 +242,19 @@ export function AssessmentForm({
   const age = ageFromDateOfBirth(dateOfBirth)
   const sheetType = watch('sheetType')
   const sheet = getAssessmentSheet(sheetType)
-  const sheetBlocks = sheet?.blocks ?? []
 
-  const mapItems = [
+  const sheetBlocks = sheet?.blocks ?? []
+  const mapItems = useMemo(() => [
     { id: SECTION_IDS.personal, title: pt.clinicalRecord.personalData },
     { id: SECTION_IDS.anamnese, title: pt.clinicalRecord.anamnese },
     { id: SECTION_IDS.exams, title: pt.clinicalRecord.complementaryExams },
     { id: SECTION_IDS.physical, title: pt.clinicalRecord.physicalExam },
-    ...sheetBlocks.map((block) => ({
+    ...(sheet?.blocks ?? []).map((block) => ({
       id: block.id === 'neurological' ? SECTION_IDS.neurological : SECTION_IDS.respiratory,
       title: block.title,
     })),
     { id: SECTION_IDS.plan, title: pt.clinicalRecord.therapeuticPlan },
-  ]
+  ], [sheet])
 
   const setSectionOpen = (key: SectionKey, open: boolean) => {
     setOpenSections((current) => (current[key] === open ? current : { ...current, [key]: open }))
@@ -255,10 +286,14 @@ export function AssessmentForm({
 
   const openSectionFromMap = (id: string) => {
     const entry = (Object.entries(SECTION_IDS) as Array<[SectionKey, string]>).find(([, value]) => value === id)
+    // The block has to reach its full height at once, or the scroll would stop short of it.
+    const section = document.getElementById(id)
+    section?.setAttribute('data-instant', '')
     if (entry) setSectionOpen(entry[0], true)
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         scrollSectionIntoView(id)
+        section?.removeAttribute('data-instant')
       })
     })
   }
@@ -277,6 +312,8 @@ export function AssessmentForm({
           </p>
         )}
       </div>
+
+      {draft ? <DraftNotice onDiscard={discardDraft} /> : null}
 
       <div className="assessment-sheet-type space-y-1.5 rounded-[0.875rem] border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3">
         <Label htmlFor="sheetType">{pt.clinicalRecord.sheetType}</Label>
@@ -543,7 +580,7 @@ export function AssessmentForm({
         </div>
 
         <div className="space-y-3 rounded-[0.625rem] border border-[var(--color-border)] bg-[var(--color-card)] p-4">
-          <NextEvaluationPicker value={nextEvaluationAt} onChange={setNextEvaluationAt} />
+          <NextEvaluationPicker value={nextEvaluationAt} onChange={changeNextEvaluation} />
         </div>
       </FormSection>
 

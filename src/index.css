@@ -38,6 +38,9 @@
 }
 
 @import "./widgets/layout/mobile-physio/mobile-tokens.css";
+@import "./shared/ui/liquid-glass/liquid-glass.css";
+@import "./features/clinical-tools/ui/tools-library.css";
+@import "./features/clinical-tools/ui/native-tools.css";
 
 .seo-prerender {
   max-width: 48rem;
@@ -1260,7 +1263,8 @@ html.is-native main {
 }
 
 .app-main {
-  animation: app-main-fade 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  /* Must not fill forwards: a kept opacity would cut the glass bars off from the background. */
+  animation: app-main-fade 180ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
 }
 
 @keyframes app-main-fade {
@@ -1499,12 +1503,12 @@ html.is-native main {
 }
 
 .app-main:has(.assessment-sheet) {
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: var(--app-sticky-stack, 4.5rem);
   scroll-padding-bottom: 1.25rem;
 }
 
 @media (min-width: 768px) {
-  .app-main:has(.assessment-sheet) {
+  .app-main:has(.assessment-sheet):not(:has(.patient-page)) {
     padding-top: 1.25rem;
     padding-bottom: 1.25rem;
   }
@@ -1618,5 +1622,239 @@ html.is-native main {
   .mrc-grade-btn,
   .mrc-help-btn {
     transition: none !important;
+  }
+}
+
+/*
+ * Signed-in web app: pale mist with slow light behind the glass bars.
+ * Set on the body because dialogs and selects render outside .app-shell. The native
+ * apps also use .app-shell and keep their own palette.
+ */
+html:not(.is-native) body:has(.app-shell) {
+  --color-background: #f5f8fa;
+  --color-card: #ffffff;
+  --color-secondary: #d5ebe9;
+  --color-muted: #e9eff2;
+  --color-muted-foreground: #4a5f66;
+  --color-accent: #d8efed;
+  --color-border: #e0e7eb;
+  --color-input: #c3d0d6;
+  --shadow-card: 0 1px 2px rgb(7 36 48 / 0.04), 0 16px 36px -26px rgb(7 36 48 / 0.24);
+  background-image: none;
+}
+
+.app-atmosphere {
+  display: none;
+}
+
+html:not(.is-native) .app-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.app-atmosphere > span {
+  position: absolute;
+  border-radius: 999px;
+  animation: app-light-drift 38s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+.app-atmosphere > span:nth-child(1) {
+  top: -24rem;
+  left: -12rem;
+  width: 58rem;
+  height: 44rem;
+  background: radial-gradient(closest-side, rgb(26 167 161 / 0.2), transparent);
+}
+
+.app-atmosphere > span:nth-child(2) {
+  top: -20rem;
+  right: -16rem;
+  width: 60rem;
+  height: 48rem;
+  background: radial-gradient(closest-side, rgb(124 196 240 / 0.28), transparent);
+  animation-duration: 46s;
+  animation-direction: alternate-reverse;
+}
+
+.app-atmosphere > span:nth-child(3) {
+  right: 8%;
+  bottom: -30rem;
+  width: 64rem;
+  height: 46rem;
+  background: radial-gradient(closest-side, rgb(26 167 161 / 0.12), transparent);
+  animation-duration: 54s;
+}
+
+@keyframes app-light-drift {
+  from {
+    transform: translate3d(-5%, -3%, 0);
+  }
+  to {
+    transform: translate3d(9%, 7%, 0);
+  }
+}
+
+/* Nothing moves in the background while someone is typing. */
+.app-shell:has(:is(input, textarea):focus) .app-atmosphere > span {
+  animation-play-state: paused;
+}
+
+html:not(.is-native) .app-shell .app-main :is(button, a):not(.lg-item, [role='combobox']) {
+  transition-property: transform, color, background-color, border-color, box-shadow, opacity;
+}
+
+html:not(.is-native) .app-shell .app-main button:not(.lg-item, [role='combobox'], :disabled):active {
+  transform: scale(0.97);
+}
+
+/* Heights of the sticky bars. Section scroll margins and focus scrolling read the total. */
+.app-main:has(.assessment-section-dock) {
+  --app-sticky-stack: 4.75rem;
+}
+
+@media (min-width: 768px) {
+  /* The top space sits on the content, because padding here would push the sticky bars down. */
+  .app-main:has(.patient-page) {
+    /* A scrollbar that comes and goes would resize the bars in the middle of the motion. */
+    scrollbar-gutter: stable;
+    padding-block: 0 2.5rem;
+  }
+
+  .app-main:has(.patient-page) > :first-child {
+    margin-top: 1.75rem;
+  }
+
+  .patient-page {
+    --glass-dock-top: 0.75rem;
+  }
+
+  .patient-page .assessment-section-dock {
+    --glass-dock-top: 4.25rem;
+  }
+
+  /* Two bars in a row: the content has to be gone in the gap, or cut words show between them. */
+  .patient-page .assessment-section-dock::before {
+    inset-block: -4.5rem 40%;
+    background: linear-gradient(
+      180deg,
+      var(--color-background) 72%,
+      transparent
+    );
+  }
+
+  .app-main:has(.patient-page):has(.assessment-section-dock) {
+    --app-sticky-stack: 8.25rem;
+  }
+}
+
+.patient-dock {
+  z-index: 30;
+}
+
+@media (max-width: 767px) {
+  .patient-dock {
+    position: relative;
+  }
+}
+
+/* White fields on white cards need a clearer edge than the dividers around them. */
+html:not(.is-native) .app-shell .assessment-sheet :is(input, textarea, button[role='combobox']) {
+  border-color: var(--color-input);
+}
+
+.patient-panels {
+  min-height: 60vh;
+  padding-top: 0.375rem;
+  scroll-margin-top: 4.5rem;
+}
+
+/* Panels arrive from the side the highlight is moving to. */
+.app-shell .tab-panel > * {
+  animation: tab-panel-in 520ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+
+.app-shell .tab-panel > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.app-shell .tab-panel > *:nth-child(n + 3) {
+  animation-delay: 80ms;
+}
+
+[data-direction='back'] > .patient-panels > .tab-panel {
+  --tab-panel-shift: -24px;
+}
+
+@keyframes tab-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--tab-panel-shift, 24px));
+  }
+}
+
+.patient-header > * {
+  animation: patient-header-in 360ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+
+.patient-header > *:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+@keyframes patient-header-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Opens and closes with its real height where the browser can animate to auto. */
+@supports (interpolate-size: allow-keywords) {
+  .app-shell .form-section {
+    interpolate-size: allow-keywords;
+  }
+
+  .app-shell .form-section::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      block-size 440ms cubic-bezier(0.77, 0, 0.175, 1),
+      opacity 320ms ease,
+      content-visibility 440ms allow-discrete;
+  }
+
+  .app-shell .form-section[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+  .app-shell .form-section[data-instant]::details-content {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-atmosphere > span,
+  .app-shell .tab-panel > *,
+  .patient-header > * {
+    animation: none;
+  }
+
+  .app-shell .app-main button:active {
+    transform: none !important;
+  }
+
+  .app-shell .form-section::details-content {
+    transition: none;
+  }
+}
+
+@media print {
+  .app-atmosphere {
+    display: none !important;
   }
 }

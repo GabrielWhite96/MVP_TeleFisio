@@ -5,7 +5,8 @@ import { predictSixMinuteWalk } from '@/features/clinical-tools/model/calculator
 import { estimateMaxHeartRate, karvonenTarget, computeTrainingHeartRate } from '@/features/clinical-tools/model/calculators/training-heart-rate'
 import { classifyWaist, classifyWaistHip, computeWaist, waistHipRatio } from '@/features/clinical-tools/model/calculators/waist'
 import { CLINICAL_TOOLS, catalogIssues, getToolBySlug } from '@/features/clinical-tools/model/catalog'
-import { filterTools, normalizeSearch } from '@/features/clinical-tools/model/search'
+import { TOOL_GROUPS, TOOL_TOPICS } from '@/features/clinical-tools/model/categories'
+import { filterTools, normalizeSearch, toolMatchesTopic } from '@/features/clinical-tools/model/search'
 import { pushRecent, readFavorites, readRecents, toggleFavorite } from '@/features/clinical-tools/model/storage'
 
 describe('clinical tools catalog', () => {
@@ -51,6 +52,26 @@ describe('clinical tools catalog', () => {
     expect(protocols.map((tool) => tool.id)).toContain('timed-up-and-go')
     expect(protocols.map((tool) => tool.id)).not.toContain('imc')
     expect(protocols.every((tool) => tool.kind === 'clinical_test' && (tool.steps?.length ?? 0) > 0)).toBe(true)
+  })
+
+  it('matches words from their start and in any order', () => {
+    const ids = (text: string) => filterTools(CLINICAL_TOOLS, { text }).map((tool) => tool.id)
+    expect(ids('dor')).toContain('nprs')
+    expect(ids('dor')).not.toContain('imc')
+    expect(ids('dor joelho')).toEqual(expect.arrayContaining(['womac', 'osteoartrite-joelho']))
+    expect(ids('teste de força')).toContain('forca-muscular-mrc')
+    expect(ids('idoso queda')).toContain('timed-up-and-go')
+    expect(ids('tug')).toEqual(['timed-up-and-go'])
+  })
+
+  it('places every tool in one group and gives every topic a choice', () => {
+    for (const tool of CLINICAL_TOOLS) {
+      expect(TOOL_GROUPS.filter((group) => group.categoryIds.includes(tool.categoryId)), tool.id).toHaveLength(1)
+    }
+    for (const topic of TOOL_TOPICS) {
+      const count = CLINICAL_TOOLS.filter((tool) => toolMatchesTopic(tool, topic)).length
+      expect(count, topic.label).toBeGreaterThan(1)
+    }
   })
 
   it('does not reproduce copyrighted questionnaire items', () => {

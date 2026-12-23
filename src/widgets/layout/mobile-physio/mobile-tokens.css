@@ -87,9 +87,18 @@
   box-shadow: var(--mp-glass-rim), var(--mp-glass-shadow);
 }
 
-/* Glass sets position:relative; the floating sheet still has to pin to the bottom. */
+/* Glass sets position:relative; the floating sheet and the tab bar still have to pin to the bottom. */
 .mp-sheet .mp-sheet-panel.mp-liquid-glass {
   position: absolute;
+}
+
+.mp-floating-tab-bar.mp-liquid-glass {
+  position: fixed;
+}
+
+/* Content runs under the floating tabs, so a focused field has to stop above them. */
+.mp-shell-main:has(+ .mp-floating-tab-bar) {
+  scroll-padding-bottom: var(--mp-content-pad-bottom);
 }
 
 /* Milky: denser fill for tab bars that hold labels */

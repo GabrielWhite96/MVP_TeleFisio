@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { isNativeUi } from '@/shared/native'
 import { cn } from '@/shared/lib/utils'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { pt } from '@/shared/config/i18n/pt'
 import { ROUTES } from '@/shared/config/routes'
 import { Badge } from '@/shared/ui/badge'
@@ -78,6 +78,8 @@ function stepsTitle(tool: ClinicalTool): string {
 
 export function PhysioToolDetailPage() {
   const { slug } = useParams()
+  /** The search or topic the person came from, so going back does not start over. */
+  const { state: libraryView } = useLocation()
   const tool = slug ? getToolBySlug(slug) : undefined
   const { favorites, toggle, markRecent } = useToolPrefs()
 
@@ -115,7 +117,7 @@ export function PhysioToolDetailPage() {
       >
         {!nativeDense ? (
           <Button variant="ghost" size="sm" asChild>
-            <Link to={ROUTES.physio.tools}>{pt.tools.back}</Link>
+            <Link to={ROUTES.physio.tools} state={libraryView}>{pt.tools.back}</Link>
           </Button>
         ) : null}
 
@@ -237,6 +239,7 @@ export function PhysioToolDetailPage() {
                 <li key={item.id}>
                   <Link
                     to={ROUTES.physio.tool(item.slug)}
+                    state={libraryView}
                     className={cn(
                       'text-sm font-medium underline-offset-2 hover:underline',
                       nativeDense && 'flex min-h-[var(--mp-hit,2.75rem)] items-center',

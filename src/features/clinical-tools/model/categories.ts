@@ -2,6 +2,8 @@ export interface ToolTaxon {
   id: string
   label: string
   description?: string
+  /** Everyday words that should find this in the search. */
+  keywords?: string
 }
 
 export interface ToolCategory extends ToolTaxon {
@@ -137,9 +139,9 @@ export const TOOL_SPECIALTIES: ToolTaxon[] = [
   { id: 'musculoesqueletica', label: 'Musculoesquelética' },
   { id: 'ortopedia', label: 'Ortopedia' },
   { id: 'neurologia', label: 'Neurologia' },
-  { id: 'geriatria', label: 'Geriatria' },
-  { id: 'esportiva', label: 'Esportiva' },
-  { id: 'respiratoria', label: 'Respiratória' },
+  { id: 'geriatria', label: 'Geriatria', keywords: 'idoso idosa' },
+  { id: 'esportiva', label: 'Esportiva', keywords: 'esporte atleta' },
+  { id: 'respiratoria', label: 'Respiratória', keywords: 'respiração pulmão' },
   { id: 'cardiometabolica', label: 'Cardiometabólica' },
 ]
 
@@ -159,12 +161,49 @@ export const TOOL_PURPOSES: ToolTaxon[] = [
   { id: 'amplitude', label: 'Amplitude de movimento' },
 ]
 
+export interface ToolGroup extends ToolTaxon {
+  categoryIds: string[]
+}
+
+/** How the library index is laid out: by what the person is about to do. */
+export const TOOL_GROUPS: ToolGroup[] = [
+  { id: 'assess', label: 'Testes e medidas', categoryIds: ['clinical_tests', 'physical_assessment'] },
+  { id: 'scales', label: 'Escalas e questionários', categoryIds: ['scales'] },
+  { id: 'calculators', label: 'Calculadoras', categoryIds: ['calculators'] },
+  {
+    id: 'treat',
+    label: 'Tratamento e condutas',
+    categoryIds: ['rehab_protocols', 'therapeutic_resources', 'clinical_references'],
+  },
+  { id: 'templates', label: 'Modelos e roteiros', categoryIds: ['professional_templates'] },
+]
+
+export interface ToolTopic extends ToolTaxon {
+  purposeIds?: string[]
+  bodyRegions?: string[]
+}
+
+/** The patient in front of the physiotherapist. Every topic has to match at least two tools. */
+export const TOOL_TOPICS: ToolTopic[] = [
+  { id: 'dor', label: 'Dor', purposeIds: ['dor'] },
+  { id: 'lombar', label: 'Coluna lombar', bodyRegions: ['Coluna lombar'] },
+  { id: 'joelho-tornozelo', label: 'Joelho e tornozelo', bodyRegions: ['Joelho', 'Tornozelo'] },
+  { id: 'equilibrio', label: 'Equilíbrio e quedas', purposeIds: ['equilibrio', 'quedas'] },
+  { id: 'forca', label: 'Força', purposeIds: ['forca'] },
+  { id: 'caminhada', label: 'Caminhada e fôlego', purposeIds: ['mobilidade', 'capacidade_aerobia'] },
+  { id: 'medidas', label: 'Peso e medidas', purposeIds: ['antropometria'] },
+]
+
 const categoryById = new Map(TOOL_CATEGORIES.map((category) => [category.id, category]))
 const specialtyById = new Map(TOOL_SPECIALTIES.map((item) => [item.id, item]))
 const purposeById = new Map(TOOL_PURPOSES.map((item) => [item.id, item]))
 
 export function getCategory(id: string): ToolCategory | undefined {
   return categoryById.get(id)
+}
+
+export function getToolGroup(categoryId: string): ToolGroup | undefined {
+  return TOOL_GROUPS.find((group) => group.categoryIds.includes(categoryId))
 }
 
 export function getSubcategory(categoryId: string, subcategoryId: string): ToolTaxon | undefined {

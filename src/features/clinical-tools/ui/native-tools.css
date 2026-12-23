@@ -1,0 +1,313 @@
+/* Tools library in the iOS and Android apps. Spacing and touch sizes follow mobile-tokens.css. */
+.mp-tools {
+  /* Same color as the shell, for the parts that content scrolls under. */
+  --mp-tools-bg: color-mix(in oklab, white 94%, var(--color-secondary) 6%);
+  display: flex;
+  max-width: 32rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-inline: auto;
+  padding-inline: 0.25rem;
+}
+
+/* The scroller's own padding offsets sticky items, so the bar takes that space back. */
+.mp-tools-search {
+  position: sticky;
+  top: -0.75rem;
+  z-index: 20;
+  display: flex;
+  overflow: hidden;
+  margin: -0.75rem -1rem -0.25rem;
+  padding: 0.75rem 1rem 0.5rem;
+  background: var(--mp-tools-bg);
+}
+
+.mp-tools-field {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+}
+
+.mp-tools-field > svg {
+  position: absolute;
+  left: 0.875rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--color-muted-foreground);
+  pointer-events: none;
+}
+
+.mp-tools-field input {
+  width: 100%;
+  height: 3rem;
+  padding-inline: 2.625rem 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: white;
+  font-size: 1rem;
+}
+
+.mp-tools-field input::placeholder {
+  color: var(--color-muted-foreground);
+}
+
+.mp-tools-field input:focus-visible {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.mp-tools-field button {
+  position: absolute;
+  right: 0.125rem;
+  display: inline-flex;
+  width: var(--mp-hit, 2.75rem);
+  height: var(--mp-hit, 2.75rem);
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted-foreground);
+}
+
+.mp-tools-field button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.mp-tools-cancel {
+  flex: none;
+  width: 5.25rem;
+  min-height: var(--mp-hit, 2.75rem);
+  margin-right: -5.25rem;
+  color: color-mix(in oklab, var(--color-primary) 70%, var(--color-ink));
+  font-size: 0.9375rem;
+  font-weight: 700;
+  opacity: 0;
+  text-align: right;
+  transition:
+    margin-right var(--mp-enter-ms, 280ms) var(--mp-ease-out, ease-out),
+    opacity 160ms ease;
+}
+
+.mp-tools-search[data-searching] .mp-tools-cancel {
+  margin-right: 0;
+  opacity: 1;
+}
+
+.mp-tools .mp-tools-topics {
+  width: 100%;
+  background: color-mix(in oklab, var(--color-ink) 6%, transparent);
+  --lg-pill: white;
+  --lg-text-active: color-mix(in oklab, var(--color-primary) 60%, var(--color-ink));
+}
+
+/* Hides the labels before they reach the round ends. */
+.mp-tools .mp-tools-topics .lg-scroller {
+  clip-path: inset(0 3px);
+}
+
+.mp-tools .mp-tools-topics .lg-more {
+  --mp-tools-bar: color-mix(in oklab, var(--color-ink) 6%, var(--mp-tools-bg));
+  top: 0;
+  bottom: 0;
+  display: block;
+}
+
+.mp-tools .mp-tools-topics .lg-more-start {
+  left: 0;
+  background: linear-gradient(90deg, var(--mp-tools-bar) 30%, transparent);
+}
+
+.mp-tools .mp-tools-topics .lg-more-end {
+  right: 0;
+  background: linear-gradient(270deg, var(--mp-tools-bar) 30%, transparent);
+}
+
+/* Android WebViews paint backdrop filters poorly, as in the rest of the shell. */
+.mp-android-opaque-glass .mp-tools .lg-lens-body {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.mp-tools h2 {
+  padding: 0.5rem 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.mp-tools-pinned {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 10;
+  background: var(--mp-tools-bg);
+}
+
+.mp-tools section + section {
+  margin-top: 0.75rem;
+}
+
+.mp-tools-count {
+  margin-top: -0.5rem;
+  padding: 0 0.25rem 0.5rem;
+  color: var(--color-muted-foreground);
+  font-size: 0.875rem;
+}
+
+.mp-tools-hint {
+  padding: 0.25rem;
+  color: var(--color-muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.mp-tools-panel {
+  overflow: hidden;
+  border: 0.5px solid var(--mp-panel-border);
+  border-radius: var(--mp-panel-radius, 1.35rem);
+  background: white;
+}
+
+.mp-tool-row {
+  position: relative;
+  overflow: hidden;
+}
+
+.mp-tool-row > a {
+  position: relative;
+  display: flex;
+  min-height: 3.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5625rem 0.75rem 0.5625rem 1rem;
+  background: white;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform 260ms var(--mp-ease-out, ease-out),
+    background-color 160ms ease;
+}
+
+.mp-tool-row[data-swiping] > a {
+  transition: none;
+}
+
+.mp-tool-row:not([data-swiping]) > a:active {
+  background: color-mix(in oklab, var(--color-primary) 10%, white);
+}
+
+.mp-tool-row > a:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: -2px;
+}
+
+/* Starts at the text, as in a system list. */
+.mp-tool-row + .mp-tool-row > a::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 1rem;
+  height: 1px;
+  background: color-mix(in oklab, var(--color-border) 60%, transparent);
+}
+
+.mp-tool-action {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 1.875rem;
+  background: color-mix(in oklab, var(--color-primary) 30%, white);
+  color: white;
+  visibility: hidden;
+  transition: background-color 160ms ease;
+}
+
+.mp-tool-row[data-swiping] .mp-tool-action {
+  visibility: visible;
+}
+
+.mp-tool-row[data-armed] .mp-tool-action {
+  background: var(--color-primary);
+}
+
+.mp-tool-action svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  transform: scale(0.8);
+  transition: transform 220ms var(--mp-ease-out, ease-out);
+}
+
+.mp-tool-row[data-armed] .mp-tool-action svg {
+  transform: scale(1.15);
+}
+
+.mp-tool-text {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.mp-tool-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.mp-tool-name svg {
+  display: inline-block;
+  width: 0.8125rem;
+  height: 0.8125rem;
+  margin: -0.125rem 0 0 0.375rem;
+  color: var(--color-primary);
+}
+
+.mp-tool-hint {
+  color: var(--color-muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.mp-tool-output {
+  flex: none;
+  color: color-mix(in oklab, var(--color-primary) 60%, var(--color-ink));
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.mp-tool-chevron {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  color: color-mix(in oklab, var(--color-muted-foreground) 60%, transparent);
+}
+
+/* The shortcuts run off the edge of the screen, which shows that they scroll. */
+.mp-tools .tools-shortcuts {
+  margin: 0 -1rem 0.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.mp-tools .tools-shortcuts ul {
+  flex-wrap: nowrap;
+  padding-inline: 1rem;
+}
+
+.mp-tools .tools-shortcuts a {
+  border: 0.5px solid var(--mp-panel-border);
+  background: white;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-tools-cancel,
+  .mp-tool-row > a,
+  .mp-tool-action svg {
+    transition: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { memo, startTransition, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type MouseEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useParams, Link, useSearchParams, useLocation } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
@@ -50,6 +50,7 @@ import { PageHeader } from '@/shared/ui/page-header'
 import { Input, Label, Textarea } from '@/shared/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
+import { GlassDock } from '@/shared/ui/liquid-glass'
 import { Badge } from '@/shared/ui/badge'
 import { LoadingSpinner, ErrorState, EmptyState } from '@/shared/ui/states'
 import {
@@ -786,12 +787,72 @@ export function PhysioPatientNewPage() {
   )
 }
 
+/** Stays mounted behind the other tabs, so it must not render again on every tab change. */
+const RecordsPanel = memo(ClinicalRecordWorkspace)
+
+const PATIENT_TABS = [
+  { value: 'summary', label: 'Resumo' },
+  { value: 'records', label: pt.physio.clinicalRecord },
+  { value: 'plan', label: pt.physio.treatmentPlan },
+  { value: 'appointments', label: 'Consultas' },
+  { value: 'billing', label: pt.physio.billing },
+  { value: 'timeline', label: pt.physio.timeline },
+  { value: 'exercises', label: 'Exercícios' },
+  { value: 'assign', label: pt.physio.assignExercise },
+  { value: 'invite', label: 'Convite' },
+]
+
+const patientTabIndex = (value: string) => PATIENT_TABS.findIndex((item) => item.value === value)
+
+/**
+ * The tab moves at once and its panel mounts in a deferred render. After that the panel
+ * stays mounted, so what was typed survives a tab change and coming back costs nothing.
+ */
+function PatientTabPanel({
+  opened,
+  children,
+  ...props
+}: ComponentProps<typeof TabsContent> & { opened: ReadonlySet<string> }) {
+  const mounted = opened.has(props.value)
+  return (
+    <TabsContent {...props} forceMount={mounted || undefined}>
+      {mounted ? children : null}
+    </TabsContent>
+  )
+}
+
 export function PhysioPatientDetailPage() {
   const { id } = useParams<{ id: string }>()
   const location = useLocation()
   const inviteSent = (location.state as { inviteSent?: boolean } | null)?.inviteSent
   const [searchParams] = useSearchParams()
-  const defaultTab = searchParams.get('tab') ?? 'summary'
+  const [tab, setTab] = useState(() => searchParams.get('tab') ?? 'summary')
+  const [direction, setDirection] = useState<'forward' | 'back'>('forward')
+  const shownTab = useDeferredValue(tab)
+  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set([tab]))
+  if (!opened.has(shownTab)) setOpened(new Set([...opened, shownTab]))
+  const panelsRef = useRef<HTMLDivElement>(null)
+
+  // A tab opened from the middle of a long page starts at the top of its own panel.
+  useLayoutEffect(() => {
+    const panels = panelsRef.current
+    const scroller = panels?.closest('.app-main')
+    if (!panels || !scroller) return
+    const gap = Number.parseFloat(getComputedStyle(panels).scrollMarginTop) || 0
+    const top = panels.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - gap
+    if (scroller.scrollTop > top) scroller.scrollTop = Math.max(0, top)
+  }, [shownTab])
+
+  const changeTab = (next: string) => {
+    setDirection(patientTabIndex(next) >= patientTabIndex(tab) ? 'forward' : 'back')
+    setTab(next)
+  }
+
+  const openRecordsInPlace = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    changeTab('records')
+  }
   const { user } = useAuth()
 
   const physioQuery = useQuery({
@@ -817,6 +878,21 @@ export function PhysioPatientDetailPage() {
     queryFn: () => hasInitialAssessment(id!),
     enabled: !!id,
   })
+
+  const ready = !!physioQuery.data && !!patientQuery.data
+
+  // The clinical form is the heaviest panel. It is built while the page is idle, not during the click.
+  useEffect(() => {
+    if (!ready || isNativeUi()) return
+    const prepare = () =>
+      startTransition(() => setOpened((current) => (current.has('records') ? current : new Set([...current, 'records']))))
+    if (typeof window.requestIdleCallback !== 'function') {
+      const timer = window.setTimeout(prepare, 600)
+      return () => window.clearTimeout(timer)
+    }
+    const handle = window.requestIdleCallback(prepare, { timeout: 2000 })
+    return () => window.cancelIdleCallback(handle)
+  }, [ready])
 
   if (!physioQuery.data || patientQuery.isLoading) {
     if (isNativeUi()) return <MobileFirstPaintLoader label="Carregando paciente" />
@@ -850,7 +926,7 @@ export function PhysioPatientDetailPage() {
   }
 
   return (
-    <div className="space-y-3 md:space-y-6">
+    <div className="patient-page space-y-3 md:space-y-6">
         {inviteSent === true && (
           <p className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
             {pt.physio.inviteSentOnCreate}
@@ -861,7 +937,7 @@ export function PhysioPatientDetailPage() {
             {pt.physio.inviteNotSentOnCreate}
           </p>
         )}
-        <div className="flex flex-wrap items-start justify-between gap-3 md:gap-4">
+        <div className="patient-header flex flex-wrap items-start justify-between gap-3 md:gap-4">
           <div className="space-y-2">
             <h1 className="page-title app-keep-title">{patient.full_name}</h1>
             <div className="flex flex-wrap gap-2">
@@ -877,7 +953,7 @@ export function PhysioPatientDetailPage() {
           <div className="flex flex-wrap gap-2">
             {!assessmentQuery.data && (
               <Button asChild>
-                <Link to={`${ROUTES.physio.patient(patient.id)}?tab=records`}>
+                <Link to={`${ROUTES.physio.patient(patient.id)}?tab=records`} onClick={openRecordsInPlace}>
                   {pt.physio.startAssessment}
                 </Link>
               </Button>
@@ -900,105 +976,105 @@ export function PhysioPatientDetailPage() {
           </div>
         </div>
 
-        <Tabs key={defaultTab} defaultValue={defaultTab}>
-          <TabsList className="flex h-auto flex-wrap">
-            <TabsTrigger value="summary">Resumo</TabsTrigger>
-            <TabsTrigger value="records">{pt.physio.clinicalRecord}</TabsTrigger>
-            <TabsTrigger value="plan">{pt.physio.treatmentPlan}</TabsTrigger>
-            <TabsTrigger value="appointments">Consultas</TabsTrigger>
-            <TabsTrigger value="billing">{pt.physio.billing}</TabsTrigger>
-            <TabsTrigger value="timeline">{pt.physio.timeline}</TabsTrigger>
-            <TabsTrigger value="exercises">Exercícios</TabsTrigger>
-            <TabsTrigger value="assign">{pt.physio.assignExercise}</TabsTrigger>
-            <TabsTrigger value="invite">Convite</TabsTrigger>
-          </TabsList>
+        <Tabs value={tab} onValueChange={changeTab} data-direction={direction}>
+          <GlassDock className="patient-dock">
+            <TabsList variant="glass" className="w-full">
+              {PATIENT_TABS.map((item) => (
+                <TabsTrigger key={item.value} value={item.value}>
+                  {item.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </GlassDock>
 
-          <TabsContent value="summary" className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Card>
-                <CardHeader><CardTitle className="text-base">{pt.physio.treatmentStatus}</CardTitle></CardHeader>
-                <CardContent>
-                  <p className="text-lg font-semibold">{CLINICAL_STATUS_LABELS[patient.clinical_status]}</p>
-                  <p className="text-sm text-[var(--color-muted-foreground)]">
-                    {pt.physio.accountLabel}: {ACCOUNT_STATUS_LABELS[patient.account_status]}
-                  </p>
-                  <ClinicalStatusActions
-                    patientId={patient.id}
-                    physiotherapistId={physioQuery.data.id}
-                    status={patient.clinical_status}
-                  />
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader><CardTitle className="text-base">{pt.patient.nextAppointment}</CardTitle></CardHeader>
-                <CardContent>
-                  {nextAppointment ? (
-                    <Link to={ROUTES.physio.appointment(nextAppointment.id)} className="text-[var(--color-primary)] hover:underline">
-                      {new Date(nextAppointment.scheduled_at).toLocaleString('pt-BR')}
-                    </Link>
-                  ) : (
-                    <p className="text-sm text-[var(--color-muted-foreground)]">{pt.common.noAppointment}</p>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-            <TreatmentPlanCard patientId={patient.id} />
-            {!assessmentQuery.data && (
-              <Card>
-                <CardContent className="flex items-center justify-between gap-4 pt-6">
-                  <div>
-                    <p className="font-medium">{pt.physio.awaitingAssessment}</p>
+          <div ref={panelsRef} className="patient-panels">
+            <PatientTabPanel opened={opened} value="summary" className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Card>
+                  <CardHeader><CardTitle className="text-base">{pt.physio.treatmentStatus}</CardTitle></CardHeader>
+                  <CardContent>
+                    <p className="text-lg font-semibold">{CLINICAL_STATUS_LABELS[patient.clinical_status]}</p>
                     <p className="text-sm text-[var(--color-muted-foreground)]">
-                      Realize a avaliação inicial para iniciar o plano terapêutico.
+                      {pt.physio.accountLabel}: {ACCOUNT_STATUS_LABELS[patient.account_status]}
                     </p>
-                  </div>
-                  <Button asChild>
-                    <Link to={`${ROUTES.physio.patient(patient.id)}?tab=records`}>
-                      {pt.physio.startAssessment}
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
+                    <ClinicalStatusActions
+                      patientId={patient.id}
+                      physiotherapistId={physioQuery.data.id}
+                      status={patient.clinical_status}
+                    />
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader><CardTitle className="text-base">{pt.patient.nextAppointment}</CardTitle></CardHeader>
+                  <CardContent>
+                    {nextAppointment ? (
+                      <Link to={ROUTES.physio.appointment(nextAppointment.id)} className="text-[var(--color-primary)] hover:underline">
+                        {new Date(nextAppointment.scheduled_at).toLocaleString('pt-BR')}
+                      </Link>
+                    ) : (
+                      <p className="text-sm text-[var(--color-muted-foreground)]">{pt.common.noAppointment}</p>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+              <TreatmentPlanCard patientId={patient.id} />
+              {!assessmentQuery.data && (
+                <Card>
+                  <CardContent className="flex items-center justify-between gap-4 py-5 md:pt-5">
+                    <div>
+                      <p className="font-medium">{pt.physio.awaitingAssessment}</p>
+                      <p className="text-sm text-[var(--color-muted-foreground)]">
+                        Realize a avaliação inicial para iniciar o plano terapêutico.
+                      </p>
+                    </div>
+                    <Button asChild>
+                      <Link to={`${ROUTES.physio.patient(patient.id)}?tab=records`} onClick={openRecordsInPlace}>
+                        {pt.physio.startAssessment}
+                      </Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+            </PatientTabPanel>
 
-          <TabsContent value="records" className="space-y-4">
-            <ClinicalRecordWorkspace physiotherapistId={physioQuery.data.id} patientId={patient.id} />
-          </TabsContent>
-          <TabsContent value="plan" className="space-y-4">
-            <TreatmentPlanCard patientId={patient.id} />
-            <DischargePlanButton patientId={patient.id} />
-            <TreatmentPlanForm physiotherapistId={physioQuery.data.id} patientId={patient.id} />
-          </TabsContent>
-          <TabsContent value="appointments">
-            <AppointmentList
-              appointments={appointmentsQuery.data ?? []}
-              loading={appointmentsQuery.isLoading}
-              role="physiotherapist"
-            />
-          </TabsContent>
-          <TabsContent value="billing">
-            <PatientBillingPanel patientId={patient.id} physiotherapistId={physioQuery.data.id} />
-          </TabsContent>
-          <TabsContent value="timeline">
-            <ClinicalTimeline patientId={patient.id} />
-          </TabsContent>
-          <TabsContent value="exercises">
-            <PatientExerciseList patientId={patient.id} />
-          </TabsContent>
-          <TabsContent value="assign" className="space-y-4">
-            <AssignExerciseForm patientId={patient.id} physiotherapistId={physioQuery.data.id} />
-            <ExerciseLibraryEditor />
-          </TabsContent>
-          <TabsContent value="invite">
-            <PatientInvitePanel
-              patientId={patient.id}
-              physiotherapistId={physioQuery.data.id}
-              invitedBy={user!.id}
-              email={patient.email}
-              accountStatus={patient.account_status}
-            />
-          </TabsContent>
+            <PatientTabPanel opened={opened} value="records" className="space-y-4">
+              <RecordsPanel physiotherapistId={physioQuery.data.id} patientId={patient.id} />
+            </PatientTabPanel>
+            <PatientTabPanel opened={opened} value="plan" className="space-y-4">
+              <TreatmentPlanCard patientId={patient.id} />
+              <DischargePlanButton patientId={patient.id} />
+              <TreatmentPlanForm physiotherapistId={physioQuery.data.id} patientId={patient.id} />
+            </PatientTabPanel>
+            <PatientTabPanel opened={opened} value="appointments">
+              <AppointmentList
+                appointments={appointmentsQuery.data ?? []}
+                loading={appointmentsQuery.isLoading}
+                role="physiotherapist"
+              />
+            </PatientTabPanel>
+            <PatientTabPanel opened={opened} value="billing">
+              <PatientBillingPanel patientId={patient.id} physiotherapistId={physioQuery.data.id} />
+            </PatientTabPanel>
+            <PatientTabPanel opened={opened} value="timeline">
+              <ClinicalTimeline patientId={patient.id} />
+            </PatientTabPanel>
+            <PatientTabPanel opened={opened} value="exercises">
+              <PatientExerciseList patientId={patient.id} />
+            </PatientTabPanel>
+            <PatientTabPanel opened={opened} value="assign" className="space-y-4">
+              <AssignExerciseForm patientId={patient.id} physiotherapistId={physioQuery.data.id} />
+              <ExerciseLibraryEditor />
+            </PatientTabPanel>
+            <PatientTabPanel opened={opened} value="invite">
+              <PatientInvitePanel
+                patientId={patient.id}
+                physiotherapistId={physioQuery.data.id}
+                invitedBy={user!.id}
+                email={patient.email}
+                accountStatus={patient.account_status}
+              />
+            </PatientTabPanel>
+          </div>
         </Tabs>
       </div>
     

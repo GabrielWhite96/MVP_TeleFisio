@@ -7,6 +7,7 @@ export const referenceTools: ClinicalTool[] = [
     kind: 'clinical_reference',
     name: 'Sinais de alerta na dor lombar',
     shortDescription: 'Quando pensar em encaminhamento, e por que um sinal isolado quase nunca fecha o diagnóstico.',
+    hint: 'Quando pensar em encaminhar',
     purpose: 'Apoiar a decisão de encaminhar pessoa com dor lombar diante de sinais de alerta, sem transformar a lista em um escore.',
     categoryId: 'clinical_references',
     subcategoryId: 'sinais-de-alerta',
